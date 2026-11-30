@@ -635,6 +635,7 @@ RULE_SKIP_RES = tuple(re.compile(r) for r in (
     r"^no race declaration \(data/barrier_bands\.json params\): .*$",         # a layout plate with no walls to stand behind
 ))
 SIGNS_JSON_SKIP_RE = re.compile(r"^signs\.json skip: (?P<reason>.*)$")
+SIGNS_JSON_SHARED_RE = re.compile(r"^signs\.json shared: false \(.+\)$")   # a per_layout corner's race-layout plates only
 
 
 def entry_skip_reason(entry, direction):
@@ -654,6 +655,12 @@ def coverage_reason(r, entry, direction):
     """(counts as coverage, why not). A rule reason, or a signs.json skip that carries a real reason —
     and, when signs.json was read, one that signs.json itself still makes for this approach."""
     if any(rx.match(r) for rx in RULE_SKIP_RES):
+        return True, None
+    if SIGNS_JSON_SHARED_RE.match(r):
+        # the shared plate signs.json itself declines (shared: false with per_layout): covers the street layout; a race
+        # layout is still owed its own plate, whose failure is a skip record of its own and is judged on its own reasons
+        if entry is not False and not (entry and entry.get("shared") is False and entry.get("per_layout")):
+            return False, "a shared: false skip that signs.json does not make for this corner"
         return True, None
     m = SIGNS_JSON_SKIP_RE.match(r)
     if m:

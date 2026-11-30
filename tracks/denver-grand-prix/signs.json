@@ -25,7 +25,8 @@
    "expect_arrow": "left",
    "where": "W 14th Ave -> N Santa Fe Dr (the hairpin, T8)",
    "per_layout": true,
-   "note": "the race layout's plate, behind its sealing K-rail; the street layout has none"
+   "shared": false,
+   "note": "the race layout's plate, behind its sealing K-rail; the street layout has none (shared false since 2026-11-30: with Kevin's reviewed curbs at the hairpin the shared attempt stood where the mesh march refused it, and its second arrow stood in both layouts)"
   },
   "DGP-V441": {
    "ribbon": "MAINLINE",

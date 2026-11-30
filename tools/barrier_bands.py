@@ -87,6 +87,7 @@ HERE = Path(__file__).resolve().parent
 AIROSO = HERE.parent
 
 CAR_HALF_W_M = 0.95          # a 1.9 m car, for the grid clearance check (race_furniture.CAR_HALF_W)
+SPAWN_CAR_REACH_M = 3.0      # [invented] opt-in pit_offset_right_m: each spawn zone reaches this far past its end slot
 
 
 def _load_tool(stem, alias):
@@ -349,9 +350,16 @@ def build(project_dir, out_name: str | None = None, config_path=None, *, planned
         mouths = [dict(mo) for mo in lap_rec.get("mouths") or []]
     else:
         mb = data / "median_bands.json"
-        island_w = json.loads(mb.read_text(encoding="utf-8")).get("island_w_by_vertex", []) if mb.exists() else [0.0] * n
+        mbj = json.loads(mb.read_text(encoding="utf-8")) if mb.exists() else {}
+        island_w = mbj.get("island_w_by_vertex", []) if mb.exists() else [0.0] * n
         if len(island_w) != n:
             raise SystemExit(f"[bands] median_bands.json ({len(island_w)}) vs centreline ({n}) length mismatch")
+        # OFFSET ISLAND (opt-in): the mainline's island_off_by_vertex (tools/declared_medians.py; + = forward-left, a
+        # lap's island_off_by_vertex frame) - the corridor's island faces move with it exactly as on a lap; absent = None
+        main_island_off = mbj.get("island_off_by_vertex")
+        if main_island_off is not None and len(main_island_off) != n:
+            raise SystemExit(f"[bands] median_bands.json island_off_by_vertex ({len(main_island_off)}) vs centreline "
+                             f"({n}) length mismatch")
         bsp = data / "bridge.spans.auto.json"
         spans = [tuple(map(float, s)) for s in json.loads(bsp.read_text(encoding="utf-8"))] if bsp.exists() else []
         mp = data / "mouths.json"
@@ -385,6 +393,14 @@ def build(project_dir, out_name: str | None = None, config_path=None, *, planned
     height = float(race.get("barrier_height_m", 1.2))
     strip_c = edge_inset - bhalf                   # 0.485: the strip centre from the curb line
     P = _RC.params_from(cor_cfg)
+    # race.corridor.hard_min_zones (opt-in; absent = the one clear_hard_min_m everywhere, as before): a declared stretch
+    # whose race lane may be narrower than clear_hard_min_m, each with its own floor and the call that allowed it
+    hard_min_zones, hmz_fails = _hard_min_zones(cor_cfg.get("hard_min_zones"), P)
+    fails += hmz_fails
+    # race.corridor.radius_zones (opt-in; absent = RADIUS_MIN_M for every closure vertex, as before): a declared stretch
+    # whose closure may bend tighter than RADIUS_MIN_M, each with its own minimum and the call that allowed it
+    radius_zones, rz_fails = _radius_zones(cor_cfg.get("radius_zones"))
+    fails += rz_fails
     island_mode = str(cor_cfg.get("island_mode", "pavement"))
     if island_mode != "pavement":
         fails.append(f"race.corridor.island_mode {island_mode!r}: only \"pavement\" is part of this ship "
@@ -463,7 +479,7 @@ def build(project_dir, out_name: str | None = None, config_path=None, *, planned
         fails.append("no layouts[].race_furniture — no corridor to declare")
     # ledger 0054 Phase 2 (opt-in, race.laps.<id>.island_offsets): a lap's island standing off its line (race_lap's
     # island_off_by_vertex); absent on the mainline and on every lap that declares none — nothing below changes then
-    island_off = lap_rec.get("island_off_by_vertex") if lap_rec is not None else None
+    island_off = lap_rec.get("island_off_by_vertex") if lap_rec is not None else main_island_off
     ctx = _RC.prepare(pts, widths, island_w, P, **({"island_off": island_off} if island_off else {}))
     half_auth = ctx["half_auth"]
     # ledger 0054 Phase 2 (opt-in, race.corridor.noses; absent = nothing below changes): closure-run ends declared at a
@@ -499,7 +515,8 @@ def build(project_dir, out_name: str | None = None, config_path=None, *, planned
         fails += [f"chicanes {lid}: {f_}" for f_ in ch_fails]
         corridors[lid] = _corridor_record(lid, tok, direction, sol, ctx, P, pts, widths, n, m, st, street_at,
                                           edge_inset, bhalf, strip_c, wholes, chicane_lane=ch_lane,
-                                          **({"noses": noses} if noses else {}))
+                                          **({"noses": noses} if noses else {}),
+                                          nose_own_face=bool(cor_cfg.get("nose_neighbour_own_face")))
         _chicane_record(corridors[lid], walls, mine, direction, pts, widths, n, m, st, edge_inset, bhalf, P)
 
     # ---- kerbs: outside + inside at every corner, clipped against EVERY layout's closure --------------
@@ -603,13 +620,33 @@ def build(project_dir, out_name: str | None = None, config_path=None, *, planned
         reverse = str(lo.get("direction", "forward")) == "reverse"
         behind = PIT_SETBACK_M + PIT_PITCH_M * pit_slots
         s_pole = st[gv]
-        s0, s1 = (s_pole, min(lap, s_pole + behind)) if reverse else (max(0.0, s_pole - behind), s_pole)
-        vs = [v for v in range(m) if s0 - 1e-6 <= st[v] <= s1 + 1e-6]
-        if not vs:
+        if start.get("pit_offset_right_m") is None:
+            s0, s1 = (s_pole, min(lap, s_pole + behind)) if reverse else (max(0.0, s_pole - behind), s_pole)
+            vs = [v for v in range(m) if s0 - 1e-6 <= st[v] <= s1 + 1e-6]
+            if not vs:
+                continue
+            no_gap.append({"layout": lo.get("id"), "i": vs[0], "j": vs[-1], "station_from_m": round(s0, 1),
+                           "station_to_m": round(s1, 1), "offset_right_m": off, "reverse": reverse,
+                           "grid_slots": grid_slots, "pit_slots": pit_slots})
             continue
-        no_gap.append({"layout": lo.get("id"), "i": vs[0], "j": vs[-1], "station_from_m": round(s0, 1),
-                       "station_to_m": round(s1, 1), "offset_right_m": off, "reverse": reverse,
-                       "grid_slots": grid_slots, "pit_slots": pit_slots})
+        # opt-in start.pit_offset_right_m (tools/layout_dummies.py): the pits stand single file at their own offset — two
+        # zones, the grid's (pole .. last slot + a car, two columns) and the pits' (first .. last pit +- a car, one column)
+        pit_off = float(start["pit_offset_right_m"])
+        if pit_off < 0.0:
+            # Codex review of 582aa6e2: layout_dummies places a signed pit offset, so an abs() here would check the mirrored
+            # side in an asymmetric corridor. The opt-in is right-of-travel only; a negative declaration is refused in both tools.
+            raise SystemExit(f"[bands] layout {lo.get('id')}: start.pit_offset_right_m {pit_off} < 0 is refused "
+                             f"(the opt-in pit offset is right of travel, as tools/layout_dummies.py places it)")
+        car = SPAWN_CAR_REACH_M
+        for kind, a_, b_, o_, cols in (("grid", 0.0, GRID_PITCH_M * (grid_slots - 1) + car, off, 2),
+                                       ("pits", PIT_SETBACK_M + PIT_PITCH_M - car, behind + car, pit_off, 1)):
+            s0, s1 = (min(lap, s_pole + a_), min(lap, s_pole + b_)) if reverse else (max(0.0, s_pole - b_), s_pole - a_)
+            vs = [v for v in range(m) if s0 - 1e-6 <= st[v] <= s1 + 1e-6]
+            if not vs:
+                continue
+            no_gap.append({"layout": lo.get("id"), "i": vs[0], "j": vs[-1], "station_from_m": round(s0, 1),
+                           "station_to_m": round(s1, 1), "offset_right_m": o_, "reverse": reverse,
+                           "grid_slots": grid_slots, "pit_slots": pit_slots, "spawns": kind, "columns": cols})
 
     out = {
         "version": 2,
@@ -678,6 +715,10 @@ def build(project_dir, out_name: str | None = None, config_path=None, *, planned
             "edge_inset": edge_inset, "bhalf": bhalf, "strip_c": strip_c}
     if ctx.get("island_off") is not None:
         vctx["island_off"] = ctx["island_off"]           # ledger 0054 Phase 2 (opt-in): the islands gate reads it
+    if hard_min_zones:
+        vctx["hard_min_zones"] = hard_min_zones          # opt-in: the clear gates read the zone's own floor
+    if radius_zones:
+        vctx["radius_zones"] = radius_zones              # opt-in: the shape gate reads the zone's own minimum
     if noses:
         # ledger 0054 Phase 2: the declared nose ends (the self-gates read them; nothing is added when none is declared)
         out["zones"]["noses"] = [{k: nz[k] for k in ("end", "median", "pin", "run")} for nz in noses]
@@ -728,11 +769,73 @@ def _corridor_params_echo(cor_cfg, P, measured_clear, island_mode):
     echo.update({"island_mode": island_mode, "clear_width_source": cor_cfg.get("clear_width_source"),
                  "clear_width_measured_m": measured_clear, "whole": cor_cfg.get("whole"),
                  "boxes": cor_cfg.get("boxes"), "closure_runs": cor_cfg.get("closure_runs")})
+    if cor_cfg.get("hard_min_zones"):
+        echo["hard_min_zones"] = cor_cfg.get("hard_min_zones")   # opt-in: absent on every declaration without one
+    if cor_cfg.get("radius_zones"):
+        echo["radius_zones"] = cor_cfg.get("radius_zones")       # opt-in: absent on every declaration without one
+    if cor_cfg.get("nose_neighbour_own_face"):
+        echo["nose_neighbour_own_face"] = True                   # opt-in: absent on every declaration without one
     return echo
 
 
+def _hard_min_zones(spec, P):
+    """race.corridor.hard_min_zones (opt-in, 2026-11-27; first use Denver's Colfax median block, Kevin: "allow it narrow
+    there"): [{from, to, clear_hard_min_m, why}] -> ([{from, to, min}], fails). Each zone LOWERS the race lane's hard
+    minimum over its vertices (inclusive, wrapping on a closed lap) and only there; it may not raise it, may not go to 0,
+    and must say why (the call that allowed it). Absent = []: every clear gate reads clear_hard_min_m, byte for byte."""
+    if not spec:
+        return [], []
+    out, fails = [], []
+    glob = float(P["clear_hard_min_m"])
+    for z in spec if isinstance(spec, list) else [spec]:
+        try:
+            a, b, mn = int(z["from"]), int(z["to"]), float(z["clear_hard_min_m"])
+        except (KeyError, TypeError, ValueError) as e_:
+            fails.append(f"hard_min_zones: an entry needs integer from / to and clear_hard_min_m ({e_!r}): {z!r}")
+            continue
+        if not (0.0 < mn <= glob):
+            fails.append(f"hard_min_zones: v{a}-v{b} minimum {mn} m must be in (0, clear_hard_min_m {glob}]")
+            continue
+        if not str(z.get("why") or "").strip():
+            fails.append(f"hard_min_zones: v{a}-v{b} says no why (the call that allowed a narrower lane there)")
+            continue
+        out.append({"from": a, "to": b, "min": mn})
+    return out, fails
+
+
+def _radius_zones(spec):
+    """race.corridor.radius_zones (opt-in, 2026-11-27; first use Denver's Colfax median Grant nose, Kevin: "Yes, both"):
+    [{from, to, radius_min_m, why}] -> ([{from, to, min}], fails). Each zone LOWERS the closure's plan-radius minimum
+    (RADIUS_MIN_M) over its vertices only; it may not raise it, may not reach 0, and must say why. Absent = []."""
+    if not spec:
+        return [], []
+    out, fails = [], []
+    for z in spec if isinstance(spec, list) else [spec]:
+        try:
+            a, b, mn = int(z["from"]), int(z["to"]), float(z["radius_min_m"])
+        except (KeyError, TypeError, ValueError) as e_:
+            fails.append(f"radius_zones: an entry needs integer from / to and radius_min_m ({e_!r}): {z!r}")
+            continue
+        if not (0.0 < mn <= RADIUS_MIN_M):
+            fails.append(f"radius_zones: v{a}-v{b} minimum {mn} m must be in (0, RADIUS_MIN_M {RADIUS_MIN_M}]")
+            continue
+        if not str(z.get("why") or "").strip():
+            fails.append(f"radius_zones: v{a}-v{b} says no why (the call that allowed a tighter bend there)")
+            continue
+        out.append({"from": a, "to": b, "min": mn})
+    return out, fails
+
+
+def _hard_min_at(ctx, k):
+    """the race lane's hard minimum at vertex k: a declared hard_min_zones floor there, else clear_hard_min_m"""
+    for z in ctx.get("hard_min_zones") or ():
+        if _RC.in_rng(k, z["from"], z["to"], ctx["m"]):
+            return z["min"]
+    return float(ctx["params"]["clear_hard_min_m"])
+
+
 def _corridor_record(lid, tok, direction, sol, ctx, P, pts, widths, n, m, st, street_at, inset, bhalf, strip_c,
-                     whole, chicane_lane=None, noses=None):
+                     whole, chicane_lane=None, noses=None, nose_own_face=False):
     """corridors.<lid>: the solved closure as a declaration (forward-frame laterals per vertex). chicane_lane
     {vertex: (y_lo, y_hi)}: the declared chicanes' lane (ledger 0055) — zone 'chicane' there, the lane between the
     closure and the chicane's race-side wall (or a curb strip). noses (ledger 0054 Phase 2, opt-in): the declared
@@ -767,7 +870,16 @@ def _corridor_record(lid, tok, direction, sol, ctx, P, pts, widths, n, m, st, st
         # its far-side wheel paths through the K-rail in the last metres before it. The far carriageway up to the
         # K-rail stays reachable (no_route allows the open walk at full width: Corridor.nose_walls)
         nb = (k - 1) % m if (nz["median"] - k) % m == 1 else (k + 1) % m
+        own = list(lane[nb])
         lane[nb] = list(lane[k])
+        # opt-in race.corridor.nose_neighbour_own_face (2026-11-27, Denver's Colfax Grant nose: the street narrows toward
+        # the box, and the pin's race face stood 0.67 m past v26's own K-rail): never past the neighbour's OWN race-side
+        # strip, the narrower of the two faces. Absent = the pin's whole lane, exactly as before
+        if nose_own_face:
+            if race_side == "R":
+                lane[nb][0] = max(lane[nb][0], own[0])
+            else:
+                lane[nb][1] = min(lane[nb][1], own[1])
     for v, lh in (chicane_lane or {}).items():
         lane[v] = [float(lh[0]), float(lh[1])]
         zone[v] = "chicane"
@@ -1600,7 +1712,7 @@ def _validate_chicanes(out: dict, ctx: dict) -> list[str]:
                 if not (-face - 1e-6 <= lo_ < hi_ <= face + 1e-6):
                     fails.append(f"chicanes {lid} {name}: v{k} lane [{lo_:.2f}, {hi_:.2f}] leaves the strip faces +-{face:.2f}")
                     break
-                if hi_ - lo_ < min(floor_, w_ends) - 1e-3 or hi_ - lo_ < hard_min:
+                if hi_ - lo_ < min(floor_, w_ends) - 1e-3 or hi_ - lo_ < _hard_min_at(ctx, k):
                     fails.append(f"chicanes {lid} {name}: v{k} lane {hi_ - lo_:.2f} m < min(the clear floor {floor_} m, "
                                  f"the corridor's own width at the chicane's ends {w_ends:.2f} m)")
                     break
@@ -1673,9 +1785,9 @@ def _validate_nose(lid, c, nz, ctx) -> list[str]:
         fails.append(f"noses {lid}: v{k} is a trimmed fold vertex of edge_{c['closure_side']} — no strip ring to bury "
                      f"the K-rail in")
     lo_, hi_ = c["lane_by_vertex"][k]
-    if hi_ - lo_ < float(ctx["params"]["clear_hard_min_m"]):
+    if hi_ - lo_ < _hard_min_at(ctx, k):
         fails.append(f"noses {lid}: the lane at the nose pin v{k} is {hi_ - lo_:.2f} m (< the hard minimum "
-                     f"{ctx['params']['clear_hard_min_m']} m)")
+                     f"{_hard_min_at(ctx, k)} m)")
     return fails
 
 
@@ -1856,15 +1968,29 @@ def validate(out: dict, ctx: dict) -> list[str]:
             rad, rad_v, back = _RC.plan_radius(pts, m, vs, y)
             if back:
                 fails.append(f"shape {lid}: run v{r['i']}-v{r['j']} has {back} backward steps (a fold)")
-            if rad < RADIUS_MIN_M:
-                fails.append(f"shape {lid}: run v{r['i']}-v{r['j']} plan radius {rad:.1f} m at v{rad_v} < {RADIUS_MIN_M} m")
+            rzs = ctx.get("radius_zones") or []
+            if not rzs:
+                if rad < RADIUS_MIN_M:
+                    fails.append(f"shape {lid}: run v{r['i']}-v{r['j']} plan radius {rad:.1f} m at v{rad_v} < {RADIUS_MIN_M} m")
+            else:
+                # opt-in radius_zones: each zone's vertices against its own minimum, every other vertex against RADIUS_MIN_M
+                def _in_z(v, z):
+                    return _RC.in_rng(v, z["from"], z["to"], m)
+                rad_o, v_o, _ = _RC.plan_radius(pts, m, vs, y, only=lambda v: not any(_in_z(v, z) for z in rzs))
+                if rad_o < RADIUS_MIN_M:
+                    fails.append(f"shape {lid}: run v{r['i']}-v{r['j']} plan radius {rad_o:.1f} m at v{v_o} < {RADIUS_MIN_M} m")
+                for z in rzs:
+                    rad_z, v_z, _ = _RC.plan_radius(pts, m, vs, y, only=lambda v, z=z: _in_z(v, z))
+                    if rad_z < z["min"]:
+                        fails.append(f"shape {lid}: run v{r['i']}-v{r['j']} plan radius {rad_z:.1f} m at v{v_z} < the zone "
+                                     f"v{z['from']}-v{z['to']} minimum {z['min']} m")
             # 4. clear width / pocket ; 5. islands
             for q in range(1, len(vs) - 1):
                 k = vs[q]
                 lo_, hi_ = lane[k]
                 clear = hi_ - lo_
-                if clear < hard_min:
-                    fails.append(f"clear {lid}: v{k} lane {clear:.2f} m < the hard minimum {hard_min} m")
+                if clear < _hard_min_at(ctx, k):
+                    fails.append(f"clear {lid}: v{k} lane {clear:.2f} m < the hard minimum {_hard_min_at(ctx, k)} m")
                     break
                 if clear < floor_ - 1e-6:
                     why = listed.get(k)
@@ -1941,8 +2067,9 @@ def validate(out: dict, ctx: dict) -> list[str]:
                 face = widths[k] / 2.0 - inset
                 lo_, hi_ = -face, face
             r_lo, r_hi = (lo_, hi_) if reverse else (-hi_, -lo_)
-            outer = off + GRID_STAGGER_M + CAR_HALF_W_M
-            inner = off - GRID_STAGGER_M - CAR_HALF_W_M
+            stagger = 0.0 if int(z.get("columns", 2)) == 1 else GRID_STAGGER_M     # opt-in pits zone: single file
+            outer = off + stagger + CAR_HALF_W_M
+            inner = off - stagger - CAR_HALF_W_M
             cl_out, cl_in = r_hi - outer, inner - r_lo
             z.setdefault("grid_clearance_m", round(min(cl_out, cl_in), 2))
             z["grid_clearance_m"] = round(min(z["grid_clearance_m"], cl_out, cl_in), 2)

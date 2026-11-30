@@ -73,7 +73,8 @@ Per sign (a paired post is checked once per plate where a plate matters):
       its own LAYOUT PLATE (id <corner>-<dir>@<layout>, built into its closure kn5) — or a skip record for
       that direction that applies to it (a shared skip, or one carrying its layout id) whose reasons (k)
       counts as coverage. A plate for another layout is never this one's (v0.19.0: M3 / M4 skipped in every
-      layout; the Speedways turn at J1 / J5 and had no arrow).
+      layout; the Speedways turn at J1 / J5 and had no arrow). At a `shared: false` corner only the
+      street layout can use the shared skip. Each approaching race layout needs its own record.
   LAYOUT PLATES (ledger 0054 P4): a record with "layout" is measured against the walls that layout loads
       (the scan: tools/signs_mesh.load_wall_bvhs[token], the common curb strips + its closure): (c) is its
       clearance to that wall, 1.3-3.0 m (the wall's far face stands in for the curb face; polyline-only: the
@@ -635,6 +636,7 @@ RULE_SKIP_RES = tuple(re.compile(r) for r in (
     r"^no race declaration \(data/barrier_bands\.json params\): .*$",         # a layout plate with no walls to stand behind
 ))
 SIGNS_JSON_SKIP_RE = re.compile(r"^signs\.json skip: (?P<reason>.*)$")
+SIGNS_JSON_SHARED_RE = re.compile(r"^signs\.json shared: false \(.+\)$")   # a per_layout corner's race-layout plates only
 
 
 def entry_skip_reason(entry, direction):
@@ -650,10 +652,18 @@ def entry_skip_reason(entry, direction):
     return reason.strip()
 
 
-def coverage_reason(r, entry, direction):
+def coverage_reason(r, entry, direction, *, allow_shared_skip=True):
     """(counts as coverage, why not). A rule reason, or a signs.json skip that carries a real reason —
     and, when signs.json was read, one that signs.json itself still makes for this approach."""
     if any(rx.match(r) for rx in RULE_SKIP_RES):
+        return True, None
+    if SIGNS_JSON_SHARED_RE.match(r):
+        # the shared plate signs.json itself declines (shared: false with per_layout): covers the street layout; a race
+        # layout is still owed its own plate, whose failure is a skip record of its own and is judged on its own reasons
+        if not allow_shared_skip:
+            return False, "a shared: false skip covers only layouts without race furniture"
+        if entry is not False and not (entry and entry.get("shared") is False and entry.get("per_layout")):
+            return False, "a shared: false skip that signs.json does not make for this corner"
         return True, None
     m = SIGNS_JSON_SKIP_RE.match(r)
     if m:
@@ -878,13 +888,13 @@ def named_coverage(d, driven, entries):
     return fails, rows
 
 
-def layout_coverage(d, driven, entries, on_laps=None):
+def layout_coverage(d, driven, entries, on_laps=None, *, race_layouts=()):
     """check (m) (ledger 0054 P4): per layout, in the direction it drives, every MAINLINE corner with a plate anywhere
     has a plate THAT layout loads — shared (no "layout") or its own (record.layout == the id) — or a skip record for
     that direction that applies to it (shared, or carrying its id) whose reasons are coverage as (k) words them.
     -> (fails, rows). driven = {direction: [layout ids]} (driven_directions). on_laps = lap_driven(): the layouts on
     a lap owed a plate at a per_layout corner, judged at that corner exactly as a mainline layout is (ledger 0055
-    round 2); None / {} = as before."""
+    round 2); None / {} = as before. race_layouts gives the ids with race furniture."""
     on_laps = on_laps or {}
     fails, rows = [], []
     placed = {s["id"] for s in d["signs"]} | {p["id"] for s in d["signs"] for p in (s.get("plates") or []) if "id" in p}
@@ -905,20 +915,27 @@ def layout_coverage(d, driven, entries, on_laps=None):
         skips.setdefault(base, {}).setdefault(direction, []).append((sk.get("layout"), list(sk.get("reasons") or [])))
     by_layout = {}
     for base in sorted(plates):
+        entry = False if entries is None else entries.get(base)
+        race_only = bool(entry and entry.get("shared") is False and entry.get("per_layout"))
         for dr in sorted(set(driven) | set(on_laps.get(base, {}))):
+            if race_only and any(lay is None for _pid, lay in plates[base].get(dr, [])):
+                fails.append("m_layout_coverage: MAINLINE corner %s (%s) placed a shared plate despite signs.json "
+                             "shared: false" % (base, dr))
             for lid in list(driven.get(dr, [])) + [l_ for l_ in on_laps.get(base, {}).get(dr, []) if l_ not in driven.get(dr, [])]:
+                own_only = race_only and (lid in race_layouts or lid in on_laps.get(base, {}).get(dr, []))
                 mine = [pid for pid, lay in plates[base].get(dr, []) if lay is None or lay == lid]
                 if mine:
                     by_layout.setdefault(lid, []).append("%s %s" % (base, "/".join(mine)))
                     continue
-                entry = False if entries is None else entries.get(base)
-                cov = [rs for lay, rs in skips.get(base, {}).get(dr, []) if lay is None or lay == lid]
+                cov = [rs for lay, rs in skips.get(base, {}).get(dr, []) if lay == lid or (lay is None and not own_only)]
                 if not cov:
                     others = [pid for pid, lay in plates[base].get(dr, []) if lay not in (None, lid)]
                     fails.append("m_layout_coverage: layout %s (%s) loads no plate of MAINLINE corner %s and has no skip record for "
                                  "that approach%s" % (lid, dr, base, (" — only other layouts' plates %s" % ", ".join(others)) if others else ""))
                     continue
-                bad = ["%s (%s)" % (r, why) for rs in cov for r in rs for ok, why in [coverage_reason(r, entry, dr)] if not ok]
+                judged = ((r, *coverage_reason(r, entry, dr, allow_shared_skip=not own_only))
+                          for rs in cov for r in rs)
+                bad = ["%s (%s)" % (r, why) for r, ok, why in judged if not ok]
                 if bad:
                     fails.append("m_layout_coverage: layout %s (%s) loads no plate of MAINLINE corner %s and its skip is not the rule's own: %s"
                                  % (lid, dr, base, "; ".join(bad)))
@@ -1170,7 +1187,8 @@ def main():
         k_fails, k_rows = direction_coverage(d, driven, entries=entries if sj is not None else None)
         l_fails, l_rows = named_coverage(d, driven, entries if sj is not None else None)
         m_fails, m_rows = layout_coverage(d, driven, entries if sj is not None else None,
-                                          lap_driven(proj, entries if sj is not None else None))
+                                          lap_driven(proj, entries if sj is not None else None),
+                                          race_layouts=layout_tokens(proj))
     except ValueError as e:
         k_fails, k_rows = ["k_direction_coverage: %s" % e], []
         l_fails, l_rows = [], []

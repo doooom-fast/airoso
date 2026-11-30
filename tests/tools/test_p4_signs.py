@@ -434,3 +434,69 @@ def test_a_layout_on_a_lap_that_walks_the_mainline_through_a_per_layout_corner_g
     assert vs.lap_driven(d, corners) == {}
     (d / "track.config.json").write_text(json.dumps(cfg_t))
 
+
+
+def test_shared_false_gives_a_per_layout_corner_race_plates_only():
+    """signs.json shared: false (Denver's hairpin, 2026-11-30): the shared plate is never placed, even where the rule
+    would stand one, so the street layout loads none and each race layout driving the approach gets its own plate
+    behind its sealing wall; the verifier counts the declined shared plate as coverage for the street layout only when
+    signs.json makes it; absent, everything is as before"""
+    quiet = lambda *a: None
+    d, pts, corners = _proj_with_through_road(tempfile.mkdtemp())
+    # no side street: straight on is not a road, so the rule WOULD stand a shared plate at M1
+    (d / "data" / "connectors.local.json").write_text(json.dumps({"connectors": []}))
+    cfg = dict(ps.DEFAULTS, include_connectors=False, both_directions_mainline=True)
+    out0, _ = ps.place_all(d, cfg, corners, log=quiet)
+    assert {"M1-fwd", "M1-rev"} <= {s["id"] for s in out0["signs"]} and out0["counts"]["layout_plates"] == 0
+    c1 = {"M1": dict(corners["M1"], shared=False)}
+    ps.validate_overrides({}, c1)
+    out, _ = ps.place_all(d, cfg, c1, log=quiet)
+    ids = [s["id"] for s in out["signs"]]
+    assert not {"M1-fwd", "M1-rev"} & set(ids) and {"M1-fwd@race_cw", "M1-rev@race_acw"} <= set(ids) and out["counts"]["layout_plates"] == 2, ids
+    sk = next(s for s in out["skipped"] if s["id"] == "M1-fwd")
+    assert sk["reasons"] == ["signs.json shared: false (the race layouts' own plates only)"], sk
+    driven = vs.driven_directions(d)
+    mf, mrows = vs.layout_coverage(out, driven, c1, race_layouts=vs.layout_tokens(d))
+    assert mf == [], mf
+    assert any(r.startswith("(m) layout street") and "M1 skipped" in r for r in mrows), mrows
+    assert any(r.startswith("(m) layout race_cw") and "M1-fwd@race_cw" in r for r in mrows), mrows
+    assert any(r.startswith("(m) layout race_acw") and "M1-rev@race_acw" in r for r in mrows), mrows
+    # the same skip record against a signs.json that does not decline the shared plate is not coverage
+    assert vs.coverage_reason(sk["reasons"][0], corners["M1"], "fwd")[0] is False
+    assert vs.coverage_reason(sk["reasons"][0], c1["M1"], "fwd") == (True, None)
+    for bad, msg in (({"M1": dict(corners["M1"], shared="no")}, "true|false"),
+                     ({"M1": {"ribbon": "MAINLINE", "vertex": 0, "shared": False}}, "needs per_layout")):
+        try:
+            ps.validate_overrides({}, bad)
+        except ps.SignsConfigError as e:
+            assert msg in str(e), str(e)
+        else:
+            raise AssertionError(msg)
+
+
+def test_shared_false_street_skip_cannot_cover_a_second_race_layout():
+    d, _pts, corners = _proj_with_through_road(tempfile.mkdtemp())
+    (d / "data" / "connectors.local.json").write_text(json.dumps({"connectors": []}))
+    cfg = dict(ps.DEFAULTS, include_connectors=False, both_directions_mainline=True)
+    declared = {"M1": dict(corners["M1"], shared=False)}
+    result, _ = ps.place_all(d, cfg, declared, log=lambda *_: None)
+
+    # One forward race plate still exists, so named-corner and direction checks alone cannot catch the missing one.
+    path = d / "track.config.json"
+    track = json.loads(path.read_text())
+    race = next(lo for lo in track["layouts"] if lo["id"] == "race_cw")
+    track["layouts"].append(dict(race, id="race_second"))
+    path.write_text(json.dumps(track))
+    driven, race_layouts = vs.driven_directions(d), vs.layout_tokens(d)
+    failures, rows = vs.layout_coverage(result, driven, declared, race_layouts=race_layouts)
+    assert len(failures) == 1 and "layout race_second (fwd)" in failures[0], failures
+    assert any(row.startswith("(m) layout street:") and "M1 skipped" in row for row in rows), rows
+
+    # An owned plate restores coverage. A stale shared plate contradicts the same corner declaration.
+    own = next(s for s in result["signs"] if s.get("layout") == "race_cw")
+    sibling = dict(own, id="M1-fwd@race_second", layout="race_second")
+    repaired = dict(result, signs=[*result["signs"], sibling])
+    assert vs.layout_coverage(repaired, driven, declared, race_layouts=race_layouts)[0] == []
+    stray = dict(repaired, signs=[*repaired["signs"], dict(own, id="M1-fwd", layout=None)])
+    failures, _ = vs.layout_coverage(stray, driven, declared, race_layouts=race_layouts)
+    assert len(failures) == 1 and "placed a shared plate" in failures[0], failures

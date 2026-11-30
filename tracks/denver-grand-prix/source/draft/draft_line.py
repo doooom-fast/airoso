@@ -347,6 +347,25 @@ def measured_edges(local, ring, s_osm, wst, cfg, frep, org):
     EL = np.array([[(r["left"]["lonlat"][0] - lon0) * ml, (r["left"]["lonlat"][1] - lat0) * mt] for r in W])
     ER = np.array([[(r["right"]["lonlat"][0] - lon0) * ml, (r["right"]["lonlat"][1] - lat0) * mt] for r in W])
     gl = [r["left"]["grade"] for r in W]; gr = [r["right"]["grade"] for r in W]
+    # Kevin's reviewed edges (draft_line.widths.review_edges, a file under the track; absent = the lidar read everywhere):
+    # where one of his curb traces from the edge review sets a station's edge, that edge is his, along the station's own
+    # left normal, graded measured. Applied before the declared fills and overrides, which still win where declared.
+    rev_rep = None
+    if wcfg.get("review_edges"):
+        rpath = TRACK / wcfg["review_edges"]
+        rv = json.loads(rpath.read_text(encoding="utf-8"))
+        nset = {"left": 0, "right": 0}; areas = set()
+        for row in rv["stations"]:
+            k = int(row["i"])
+            if abs(float(W[k]["s"]) - float(row["s"])) > 1e-6:
+                raise SystemExit(f"[draft_line] review_edges station {k}: s {row['s']} is not widths.json's {W[k]['s']}")
+            t_ = SL[(k + 1) % len(W)] - SL[k - 1]; t_ = t_ / max(np.hypot(*t_), 1e-9)
+            nl_ = np.array([-t_[1], t_[0]])
+            if "left" in row:
+                EL[k] = SL[k] + nl_ * float(row["left"]["offset"]); gl[k] = "measured"; nset["left"] += 1; areas.add(row["left"]["area"])
+            if "right" in row:
+                ER[k] = SL[k] - nl_ * float(row["right"]["offset"]); gr[k] = "measured"; nset["right"] += 1; areas.add(row["right"]["area"])
+        rev_rep = {"file": wcfg["review_edges"], "md5": _md5(rpath), "stations_set": nset, "areas": sorted(areas)}
     # declared fills (draft_line.widths.edge_fills): a span whose edge readings are known bad is filled linearly, both
     # edges, between the stations at its ends (along each station's own normal)
     fill_rep = []
@@ -483,7 +502,7 @@ def measured_edges(local, ring, s_osm, wst, cfg, frep, org):
     grades = {"measured": 0, "detected": 0, "inferred": 0}
     for k in kidx[:-1]:
         grades[gl[k]] = grades.get(gl[k], 0) + 1; grades[gr[k]] = grades.get(gr[k], 0) + 1
-    rep = {"shared_height_points": blended, "edge_fills": fill_rep, "edge_overrides": ov_rep, "centre_shift_m": {"min": round(float(c_off.min()), 2), "max": round(float(c_off.max()), 2)},
+    rep = {"shared_height_points": blended, "review_edges": rev_rep, "edge_fills": fill_rep, "edge_overrides": ov_rep, "centre_shift_m": {"min": round(float(c_off.min()), 2), "max": round(float(c_off.max()), 2)},
            "corner_zones": zones, "divider_caps": {"count": len(caps), "first": caps[:3], "last": caps[-3:],
                                                   "points": sorted({c[0] for c in caps})[:1] + sorted({c[0] for c in caps})[-1:]},
            "edge_grades_at_points": grades,

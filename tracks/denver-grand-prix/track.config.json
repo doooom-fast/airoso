@@ -293,6 +293,7 @@
   ],
   "widths": {
    "mode": "measured",
+   "review_edges": "source/widths/review_edges.json",
    "file": "source/widths/widths.json",
    "corner_pad_m": 6.0,
    "centre_smooth_m": 15.0,

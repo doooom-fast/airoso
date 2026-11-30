@@ -1,7 +1,7 @@
 {
  "line": {
   "points": 2184,
-  "length_m": 6580.4,
+  "length_m": 6578.6,
   "osm_lap_m": 6639.2,
   "start_at_offset_m": 0.008,
   "foot_distance_m_max": 7.11,
@@ -311,6 +311,21 @@
   "max": 31.97,
   "edges": {
    "shared_height_points": 161,
+   "review_edges": {
+    "file": "source/widths/review_edges.json",
+    "md5": "5ffd11e1c16ccbdd7eaa2f6cdf1b9a79",
+    "stations_set": {
+     "left": 324,
+     "right": 358
+    },
+    "areas": [
+     2,
+     3,
+     6,
+     7,
+     11
+    ]
+   },
    "edge_fills": [
     {
      "from_s": 2285.0,
@@ -483,7 +498,7 @@
     }
    ],
    "divider_caps": {
-    "count": 113,
+    "count": 129,
     "first": [
      [
       1332,
@@ -530,9 +545,9 @@
     ]
    },
    "edge_grades_at_points": {
-    "measured": 3155,
-    "detected": 184,
-    "inferred": 1027
+    "measured": 3268,
+    "detected": 154,
+    "inferred": 944
    },
    "invented": [
     "corner zones: offset and width linear across each declared corner (curb returns not measured)",
@@ -549,9 +564,9 @@
   "z_max": 1620.48
  },
  "md5": {
-  "centerline.geojson": "16e3e2701432af7aee3884d7784d31e4",
-  "centerline.local.json": "75ccf68c7729fd6a5c2cd1514e4bf07e",
+  "centerline.geojson": "e87decb44ea60b6a1f6328b603faef34",
+  "centerline.local.json": "b9fbfa989195e577f87e1114777bcb56",
   "heightfield.npy": "a177b2c46c1f3100a8860f5b979d9e37",
-  "heightfield.meta.json": "6af8b635a8b9314e9fcec8ece95fcbb1"
+  "heightfield.meta.json": "ab57536ff7972bd93e4dbe6c1fce452d"
  }
 }

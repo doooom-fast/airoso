@@ -1,0 +1,111 @@
+{
+  "_doc": "Denver Grand Prix 0.1.0 (ledger 0096) on Lake Murray v4's engine. The track draft supplies the surveyed centerline, terrain, and connected street mouths to lm_intake. Drive 1 packages the race layout with race furniture and the street layout with access through 72 welded mouths. The common road and sidewalks use the owned asphalt and concrete texture pairs declared below.",
+  "track": "denver-grand-prix",
+  "engine": "lm-v4",
+  "workshop": "D:/k10-scratch",
+  "workshop_project": "denver_grand_prix",
+  "require_race_layout": true,
+  "ui_name_prefix": "doooom Colorado Denver Grand Prix",
+  "steps": {
+    "draft": [
+      "lm_intake",
+      "build_loop_blend",
+      "trim_connectors",
+      "rebuild_loop_blend",
+      "weld_mouths",
+      "seat_terrain",
+      "densify_ribbon",
+      "seat_edges",
+      "declared_medians",
+      "median",
+      "gap_mouths",
+      "ground_patch"
+    ],
+    "author": [
+      "race_bands",
+      "race_planned_gate",
+      "layout_dummies",
+      "race_author",
+      "race_verify",
+      "signs"
+    ],
+    "prep": [
+      "prep",
+      "split"
+    ],
+    "ship": [
+      "export_road",
+      "export_race",
+      "export_street",
+      "spawn_kn5",
+      "ai",
+      "verify_kn5",
+      "road_obj",
+      "track_folder",
+      "verify_inis",
+      "make_map"
+    ],
+    "gate": [
+      "drive_test_street",
+      "audit_street",
+      "race_gates",
+      "kn5_ground",
+      "verify_mouths",
+      "textures",
+      "edge_report"
+    ]
+  },
+  "sync_in": {
+    "required": [
+      "track.config.json",
+      "source/mcnichols_ground.lidar.json",
+      "source/colfax_median/colfax_median.json"
+    ],
+    "optional": [
+      "signs.json"
+    ],
+    "assets": [
+      "assets/textures/asphalt_dense_diffuse.jpg",
+      "assets/textures/asphalt_dense_normal.jpg",
+      "assets/textures/concrete_plain_diffuse.jpg",
+      "assets/textures/concrete_plain_normal.jpg"
+    ]
+  },
+  "sync_out": {
+    "required": [
+      "loop.blend"
+    ],
+    "files": [
+      "data/lm_intake.json",
+      "data/centerline.local.json",
+      "data/centerline.raw.local.json",
+      "data/finished_centerline.json",
+      "data/gate_centerline.json",
+      "data/bridge.spans.auto.json",
+      "data/mouth_welds.json",
+      "data/dummies_{id}.json",
+      "data/drive_test.json",
+      "data/drive_test.{id}.json",
+      "data/audit.json",
+      "data/kn5_ground_check.{id}.json",
+      "data/edge_report.json",
+      "data/verify_textures.json",
+      "data/barrier_bands.json",
+      "data/race_verify.json",
+      "data/no_route.{id}.json",
+      "data/signs.local.json",
+      "data/connectors.local.json",
+      "data/mouths.json",
+      "data/verify_mouths.json"
+    ],
+    "map": [
+      [
+        "blender/split/split_manifest.json",
+        "data/split_manifest.json"
+      ]
+    ],
+    "dirs": [
+      "ai/{id}"
+    ]
+  }
+}

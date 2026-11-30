@@ -14,6 +14,85 @@ feel right (`fleet/reference/MEASURED.md`). Until that lands, the ⚠ items belo
 
 ---
 
+## 2026-11-30 — Race-only sign declarations require coverage in each Race layout
+
+With `shared: false` at a per-layout corner, two Race layouts could pass with just one plate because the other Race layout counted the shared Free Roam skip. The verifier now requires each approaching Race layout to have its own plate or its own valid skip. It also rejects a shared plate where the declaration forbids one. The regression adds a second forward Race layout, removes and restores its plate, then checks that a forbidden shared plate fails. The installed Denver Race plate exists and the Free Roam skip remains valid. No geometry or threshold changed.
+
+## 2026-11-27 — A nose pin's neighbour keeps its own race-side face (opt-in; Denver only)
+
+The nose rule (ledger 0054 Phase 2) narrows the pin's box-side neighbour to the pin's WHOLE lane. Where the street narrows
+toward the box, the copied race-side face stands past that vertex's own K-rail: Denver's Colfax Grant nose, 0.67 m past
+v26's north K-rail, read by drive_test race as 2 obstructed stations (s 78-79). `race.corridor.nose_neighbour_own_face`
+(tools/barrier_bands.py, opt-in; absent = the pin's whole lane, byte for byte) keeps the narrower of the copied face and
+the vertex's own. Denver opts in (Kevin on this nose: "match what's really there"). No threshold moved.
+
+Finding for Lake Murray (not changed here: an installed track's corridor stays as built): its north lap has the same
+over-copy at v716 (race face 15.440 -> 15.393 m) and v1476 (12.415 -> 12.238 m), both layouts. Turning the opt-in on
+there is Codex's call for Lake Murray's next build, with tests/tools/test_race_noses.py's exact-copy assert.
+
+## 2026-11-27 — A declared closure bend allowance at Colfax's Grant nose; pits at their own offset (Denver only, opt-in)
+
+Kevin, 2026-11-27, in chat, verbatim: "Yes, both". He was answering: "Allow the 14.4 m bend at Grant and move the pits
+closer to the line?"
+
+1. `race.corridor.radius_zones` (tools/barrier_bands.py, opt-in; absent = every closure vertex against RADIUS_MIN_M 20 m,
+   byte for byte): `[{from, to, radius_min_m, why}]` lowers the closure's plan-radius minimum over those vertices only
+   (tools/race_corridor.plan_radius takes an opt-in `only` predicate; the polyline and its +-6 m stencil are the whole
+   run's). Denver declares v27-v31 (the closure's nose pin and the island's 9 m nose taper at Grant) at 14.39 m, the
+   measured 14.395 m; every other vertex of the run is still held to 20 m (42.6 m at v45). Why the bend: on that narrow
+   street (16-17.5 m, the measured south kerb bulb at E 77-90) the solve's floor bound falls under its island bound, so the
+   closure follows the AUTHORED nose taper. Codex was asked (claude-resume.to_codex_colfax_median_nose) to make the
+   barrier follow the real nose, which may retire this allowance.
+2. `layouts[].start.pit_offset_right_m` (tools/layout_dummies.py) and the spawn gate (tools/barrier_bands.py 8. spawns):
+   opt-in; absent = the pits at the grid's offset and ONE spawn zone (pole .. last pit, two columns), byte for byte.
+   Declared, the gate checks two zones: the grid's (pole .. last slot + 3 m, both columns) at the grid's offset, and the
+   pits' (first .. last pit +- 3 m [invented], single file) at theirs. The 0.3 m clearance (GRID_CLEAR_MIN_M) is
+   unchanged. Denver: grid 7.03 m right (both columns clear 0.3 m only at 7.00-7.05 m), pits 4.33 m (3.88-4.78 m).
+
+Proof of no-op: Lake Murray (the repo's committed data) and Sand Creek (the 0.2.13 r2 project) through
+tools/layout_dummies.py, tools/barrier_bands.py (with its planned no_route) and scripts/ac/write_ai_line.py per layout, on
+the base 2a636941 and on this branch: every output file byte-identical except two wall-clock `seconds` fields of Lake
+Murray's planned no_route (4.4 / 4.3 s).
+
+## 2026-11-27 — A declared lower lane minimum for Colfax's median block (Denver only, opt-in; the race gate still red)
+
+Kevin, 2026-11-27, from his Apple TV, verbatim: "allow it narrow there". He was answering: "The city drew Colfax's raised
+median only from Sherman to Grant (56 m, the start/finish block). With a barrier lining it, the race lane there is 5.4-7.0
+m between barriers, under Denver's 6.5 m minimum (an invented number borrowed from Lake Murray). Allow it narrower there
+(5.3 m minimum, that block only), or paint the median flat?"
+
+`race.corridor.hard_min_zones` (tools/barrier_bands.py, opt-in; absent = every clear gate reads `clear_hard_min_m`, byte
+for byte): `[{from, to, clear_hard_min_m, why}]` lowers the race lane's HARD minimum over those vertices only (the
+closure-run clear gate, the nose-pin lane gate, the chicane lane gate). It may not raise the minimum, may not reach 0,
+and needs its why. Denver declares one: v26-v46 (the median run v27-v45 and its two nose pins) at 5.3 m; 6.5 m stays
+everywhere else and on every other track. The soft floor (`clear_floor_m` 10.86) is unchanged; lanes under it in the
+zone are still listed (island). Proven: tests/tools/test_barrier_bands*.py, test_race_noses.py, test_race_corridor.py
+54/54.
+
+**Not green:** with the zone, the Denver race declaration still fails three gates, none of them moved: the nose-pin lane
+at v26 is 5.23 m (< 5.3), the closure's plan radius at v27 is 14.5 m (< 20 m; the closure is held on the island's 9 m
+nose taper there because the narrow road puts the solve's floor bound under its island bound), and the spawn zone
+(pole to the last pit, one offset) has no offset that clears 0.3 m at both the grid (6.19-7.07 m right) and the pits on
+the narrower street toward Grant (3.98-4.79 m right).
+
+## 2026-11-25 — Interpolate the street ribbon's width at each sweep station (Denver, opt-in)
+
+At Denver r6 station 2455, the built ribbon widens from 10.71 to 12.53 m over 3.013 m. The sweep read the far row's
+width for the whole span and placed its outer probes at ±5.86 m, where the baked mesh has grass and no pavement.
+The interpolated width at that station is 11.293 m. At ±5.246 m the road is roughly 0.060 m above the terrain.
+
+`drive_test.interpolate_street_width` uses the width at the station for the street sweep. The same soft-surface, step,
+kink and clearance rules apply. Race layouts keep the declared lane. The widening-ribbon regression includes a
+grass patch over real pavement and verifies that the corrected sweep still fails it.
+
+## 2026-11-25 — Preserve connector ownership at coincident mouth cuts (Denver, ledger 0096)
+
+Denver's r5 mouth record had 92 cut rows and 86 distinct piece endpoints. Six pairs of source connectors start at the
+same cut and run in different directions. Coordinate-only resolution assigned both members of each pair to the first
+piece. Trim now looks for the source connector's own final piece among matches within the existing end tolerance.
+The r5 replay assigns all 92 rows to distinct endpoints. The same replay leaves all 160 recorded endpoints on
+Sand Creek, High Plains, Lake Murray and Pikes Peak unchanged. Weld and package gates keep their existing thresholds.
+
 ## 2026-11-23 (PC) — WIRING: the median-rebuild author step gains a paint-only mode that refuses unless it finds a connector's old paint exactly; no threshold moved (ledger 0099 round 3, item 4; opt-in, Lake Murray)
 
 Lake Murray's chain builds from the committed, authored blend, so a corrected painted median (Jackson Dr north,
@@ -253,6 +332,80 @@ across (12 grass islands, 2 paved; 2,123 rows, 0 without a top); `kn5_ground_che
 on street, race_cw and north_cw, as 0.20.5; street `drive_test` PASS with 10 drops and its audit CLEAN (F 0 of 101,834
 curb verts, 4,308 more than 0.20.5: the paved top's 1,436 faces; K 0, I 0); race_cw and north_cw `drive_test`, audit and
 `no_route` as 0.20.5's. The scratch runner `source/college_r2/scratch/run_gates.ps1` gates `north_cw` as well now.
+
+## 2026-11-23 (Mac) — NEW GATES (opt-in) + A NEW EXEMPTION (opt-in): the inventory gates; covered spans in drive_test and kn5_ground_check (ledger 0096, Denver Grand Prix PLAN §4 item 1 and §4b items 8, 10, 11; no existing threshold moved; no track opted in)
+
+Kevin, 2026-11-23: "streetlights and road signs that are as accurate as you can make them. Same with road paint ...
+Currently track builds don't depend on this." · E1: "Hard gates for Denver, opt-in elsewhere until proven." Nothing here
+runs for a track that does not ask for it: no `track.config.json` has an `inventory` key or a `capture.covered_spans`,
+no `ship.json` names the two new steps, and `tests/tools/test_inventory_gates.py` fails the suite if one appears
+unannounced. Denver's own config does not exist yet. Manuals: `docs/INVENTORY.md`, `docs/COVERED-ROAD.md`.
+
+**1. Three new gates per class, on the built kn5 (L5): `tools/inventory_gate.py`, chain step `gate_inventory`.**
+Classes paint, lamps, signals, signs; each on by `inventory.<class>.gate: true`. Hard where on (exit 1 stops the chain,
+`--force-install` does not cover it).
+
+| Gate | Rule | ⚠ numbers, all [invented] 2026-11-23 |
+|---|---|---|
+| present | every inventory item of a built grade is in the kn5 within its grade's tolerance, right type, facing the right way | paint 0.30 / 0.60 / 3.0 m (measured / detected / tagged), on 95 % of samples every 0.5 m; posts and signs 0.5 / 3.0 / 15.0 m; facing 15° / 30° / 45° |
+| nothing extra | nothing of the class in the kn5 that the inventory lacks (L1) | paint: 0.01 m² off every inventory stripe of its colour; posts and signs: 0 objects |
+| covered | every metre of the line and every junction has a record or a declared `"none": true` | a record within 15 m (paint), 50 m (lamps), 40 m (signals, signs) of the metre; 30 m of a junction's node; an item within 25 m of the line inside a declared-none stretch is a contradiction |
+
+- **Where the numbers come from:** PLAN §4b's words ("measured: about ±0.5 m", "detected: a few metres", "tagged: stood
+  where the standard puts it") and the pilot's own check of its paint against the 2020 lidar (±0.3 m,
+  `tracks/denver-grand-prix/source/survey/pilot/PILOT.md`). **None is calibrated against a built track**: there is no
+  built track with an inventory. The reaches, the 95 %, the 0.01 m², the facing angles and the 0.25 m that joins a mast
+  to its arm are guesses to be replaced by the first surveyed build.
+- **Not judged, on purpose:** a line's width (the pilot over-reads thin lines by one to two pixels), a lamp's height
+  (the pilot could not read heights), what a sign's face shows, a facing the inventory does not give (counted).
+- **Proven** (`tests/tools/test_inventory_gates.py`, 28 tests, the pilot's files as fixtures, every verdict read from a
+  kn5 file written by `scripts/ac/kn5_write.py`): the pilot's 125 measured paint items built where read pass all three;
+  one item left out, paint moved 1.0 m, a wrong colour, a broken line built solid, a by-width line, a post left out, a
+  post 0.8 m off, a wrong type, an arm 90° round, a lamp every 55 m by rule and a W1-6 plate by rule each fail the gate
+  that should catch them and no other; 150 m of lap past the surveyed box is not covered until a `none` record says so;
+  a `none` over surveyed marks is a contradiction.
+- **Not proven:** anything on a kn5 the Windows exporter wrote. In particular the way a sign's face is read (the
+  triangle winding as the kn5 holds it) is tied here to `verify_kn5`'s own up-face rule on a test kn5; a real exported
+  plate has to confirm it.
+
+**2. Paint from an inventory: by-width paint is removed, not judged (`drop_bywidth_paint` in both preps; the author
+step `tools/author_paint_inventory_blend.py`).** Not a gate, recorded here because it changes what the paint gate can
+ever see: with `inventory.paint.file` written, every `MARKINGS*` / `YLINE*` / `ROADTEXT*` mesh that is not
+`MARKINGS_inv_*` / `YLINE_inv_*` or a declared `keep_prefixes` addition leaves the scene before the export, and the prep
+stops if the inventory's paint is absent. Without the key the function returns before it looks at the scene.
+
+**3. Sign plates keep their UVs: `SIGNFACE` added to the prep's planar-UV skip list and its weld skip list, both
+preps.** No gate reads UVs. `engine-july-snapshot/scripts/ac/build_kn5_loop.py` changes md5 (2a653ee1… → 07d23c05…,
+`PENDING-MIRROR.md5`); the real engine-july on the PC has not received it.
+
+**4. A new exemption, opt-in: `capture.covered_spans` (`scripts/geometry/covered_spans.py`), the bridge-span exemption
+the other way up.** Inside a declared span's footprint, a triangle wholly `min_clear_m` or more above the road is not
+read by `drive_test` (surface, corridor, wall seating) nor by `kn5_ground_check`'s kn5-internal half (ground under the
+deck, foot support, lamp heads). ⚠ [invented]: `min_clear_m` 2.5 m (refused under 2.0 m: `drive_test`'s strike ceiling
+is 1.8 m), `reach_m` 6.0 m past the half-width.
+- **It also adds a failure:** with `clear_m` declared, overhead geometry over the road's own width lower than
+  `clear_m` − 0.5 m ⚠ [invented] fails `drive_test` (`covered_low_overhead`). Only a track that declares a span can fail
+  on it.
+- **Why an exemption at all:** measured on a 200 m synthetic road with a roof 5 m over 80 m of it. A plain roof turned
+  neither gate red (both window by height). A parapet on the roof read as 4 floating furniture (`drive_test`) and walls
+  100 % no-ground (`kn5_ground_check`); soffit lights as 32 lamp heads without a mast; a pavement on the roof as a road
+  5.02 m over the ground; under a grass-named roof 5 of 12 road-over-ground samples went unread. Declared, each reads
+  right (`tests/geometry/test_covered_spans.py`, 14 tests).
+- **It does not hide:** anything with a vertex under `min_clear_m` (a wall across the lane under the roof is still an
+  obstruction), anything outside the two stations (square ends), anything on a track that declares no span.
+- `audit_mesh` and `verify_kn5` are not changed.
+
+**That nothing moved for a track that opts into none of it:**
+
+| Compared | How | Result |
+|---|---|---|
+| the prep, airoso's and the engine-july copy | Blender 5.1.2 on this Mac, one scene (road, kerb, ground, by-width paint, lamp, sign post, `SIGNPLATE`, one `SIGNFACE` plate): main `bcef7339`'s prep against this branch's, every output object digested (vertices, faces, UVs, smoothing, materials, dummies) | 31 of 32 objects identical (airoso), 24 of 25 (engine-july); the one that differs in each is `SIGNFACE_R1_1`, UVs only: collapsed to a line before, as authored now |
+| `drive_test`, `audit_mesh`, `kn5_ground_check` | main's code against this branch's, in separate processes, on nine synthetic tracks from the suite's own fixtures (straight, a wall across the lane, an apron, a deck panel, a banked turn, lamps seated, lamps hovering, an undeclared roof with a parapet and lights, an undeclared pavement on a roof): everything printed, everything returned, the md5 of `drive_test.json` and `audit.json` | identical on all nine |
+| the suite | `tests/run_tests.py` on this Mac before and after | the same 39 tests fail before and after (Windows paths, bash 3.2, Git LFS not smudged); 1,813 passed before, 1,859 after |
+
+**Not compared, and it cannot be on this Mac:** a real track's cached build. No gate OBJ or kn5 of an installed track is
+in the repo or on this machine. The PC has them: a `--dry-run` rehearsal of any installed track on this branch against
+its last green run is the remaining proof.
 
 ## 2026-11-23 — MEASUREMENT CHANGE (opt-in): drive_test's daylight probe hung from the road's own edge height on a banked turn (ledger 0102 section 6, Milford only; no threshold moved, no bypass)
 

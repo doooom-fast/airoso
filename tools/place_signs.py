@@ -227,6 +227,7 @@ PLATE_GEOMETRY = ("W1-6",)      # the plates sign_polygons can build; W1-7 / W1-
 CORNER_KEYS = ("ribbon", "vertex", "skip", "reason", "slide_along_curb_m", "base_xz", "face_bearing_deg",
                "plate", "arrow", "expect_arrow", "height_m", "om1_3", "second_arrow", "force",
                "per_layout",                 # a MAINLINE corner whose unplaceable shared plate becomes race-layout plates (P4)
+               "shared",                     # false (opt-in, with per_layout): never the shared plate; race-layout plates only
                "where", "ship", "note",      # where/ship/note are prose for the pictures and for Kevin
                "fwd", "rev")                 # per-approach sub-objects (ledger 0051), see the module doc
 DIRECTION_KEYS = ("fwd", "rev")
@@ -836,6 +837,11 @@ def validate_overrides(cfg, corners, src="signs.json"):
                 bad.append("corners.%s.per_layout: only a MAINLINE corner has race-layout plates (its ribbon is %r)" % (cid, ov.get("ribbon")))
             elif ov["per_layout"] and ov.get("skip"):
                 bad.append("corners.%s: per_layout and skip together — a skipped corner has no plates in any layout" % cid)
+        if ov.get("shared") is not None:
+            if not isinstance(ov["shared"], bool):
+                bad.append("corners.%s.shared = %r (true|false)" % (cid, ov["shared"]))
+            elif ov["shared"] is False and not ov.get("per_layout"):
+                bad.append("corners.%s.shared: false needs per_layout: true (else the corner has no plate in any layout)" % cid)
         # a skip removes a driver's arrow: it carries its reason (the entry's own, or its approach
         # sub-object's), never a silent drop (ledger 0051: a bare rev skip at M4 once passed verify_signs
         # (k) with race_acw's Jackson/Navajo arrow gone)
@@ -1406,6 +1412,12 @@ def place_all(proj, cfg=None, corners_cfg=None, signs_path=None, log=print, merg
             dm = ctx.nearest_mouth(rb.xz(c["apex"]), mouth_ex)
             if dm[0] < MOUTH_CLEAR_M and not ov.get("force"):
                 reasons.append("apex %.0f m from %s (< %.0f m: mouth-flare geometry)" % (dm[0], dm[1], MOUTH_CLEAR_M))
+            # signs.json shared: false (opt-in, a per_layout corner): the shared plate, which every layout's road kn5
+            # carries, is never placed, so the street layout has none and each race layout gets its plate behind its
+            # sealing wall. Without it the shared attempt can stand on geometry the mesh march later refuses while its
+            # hairpin second arrow survives in every layout (Denver's hairpin after Kevin's reviewed curbs, 2026-11-30)
+            if ov.get("shared") is False and ov.get("per_layout"):
+                reasons.append("signs.json shared: false (the race layouts' own plates only)")
             placed_shared = False
             if reasons:
                 skipped.append(dict(base, reasons=reasons))

@@ -210,3 +210,131 @@ Decided on his behalf, and given to the survey session to run without stopping:
 - **Colfax:** the 2022 state, per D8, with OSM's present bus-lane tags recorded beside it as changed and unsurveyed.
 - **Signs:** tagged per junction from OSM; nothing invented.
 - A refutation pass on a fresh sample per class before it is called done; Stout's covered 344 m declared unsurveyed.
+
+## The lap survey, run unattended (2026-11-23/24)
+
+Kevin: "I want the best versions of these that you can do with no more input from me tonight". The whole lap corridor (6,646 m,
+30 m either side of OSM's line, every junction) surveyed from DRCOG's 3-inch aerials of **2022, 2020 and 2018** and the 2020 lidar.
+Report: [`source/survey/SURVEY.md`](../../tracks/denver-grand-prix/source/survey/SURVEY.md); one overlay still per leg in `source/survey/stills/`.
+
+- **Paint** (`paint.json`): 5,993 items, 22 % measured. 185 measured crosswalks (1,406 bars read, 18 inferred only where 2022 is
+  hidden there, 32 rebuilt from split pieces), 146 stop bars, 327 broken / 322 solid / 37 double / 147 dotted lines, 23 typed arrows,
+  5 red / green surfaces. Three flight years grade by agreement; 418 marks flagged possibly removed. **Lidar intensity: 947 of the
+  measured confirmed, 64 contradicted, 311 unreadable. Position against the lidar, lap-wide: 0.21 m median, 0.34 m p95, no bias.**
+  Lane-line width fitted 0.18 m (the pilot read 0.23): each line carries the fitted, the read and the nearest MUTCD width.
+- **Posts** (`lamps.json`, `signals.json`): the lidar does not see them; read from shadows in two flight years whose sun bearings
+  differ, so a post's feet in two years confirm it (agreement 0.45 m median). **Every one of 1,942 shadow candidates classed by eye,
+  then the misses added by eye**, including a dedicated sign-post pass at every junction. Shadow reader against the eye: precision
+  0.23, recall 0.56: the eye carries this class. 2020 turned out to hold flight lines of different hours (shadows north-west in most
+  of the lap, north elsewhere): the second pass takes the sun's bearing per tile from confirmed posts. **All 47 signalled junctions on
+  the lap have at least one mast or signal post;** two OSM signal nodes lie on lap ways beyond the lap and are declared not surveyed.
+  **No heights:** no clean sun elevation for any flight (two building shadows gave 58° and 47° on one picture; DRCOG's metadata host
+  is refused).
+- **Signs** (`signs.json`): tagged from OSM per junction; nothing placed, no face; what a street-level source must supply listed.
+- **Colfax** surveyed in its 2022 state (D8); OSM's present bus-lane tags recorded as changed since, not surveyed.
+- **Unsurveyed:** Stout under the Convention Center (344 m); paint on Stout's bright concrete.
+- **Refutation, fresh samples each round** (`source/survey/refutation/`): paint measured precision 0.89 → 0.89 → 0.92 → 0.93, recall
+  0.90 → 0.86 → 0.91 → 0.92, round 4 nothing new. Posts precision 0.94 → 0.93 → 0.95 → 0.97, recall 0.93 → 0.97 → 0.97 → 0.94, round 4 nothing new; each
+  round's errors fixed in the inventory. **Inventory: 323 lamps, 119 signal masts, 82 signal posts (58 with a light), 142 sign or small
+  posts, 18 utility poles, 51 posts of unknown kind; 62 % confirmed by a second flight year.**
+
+Owed: heights (flight hours), sign faces and posts' fixtures (street-level imagery, E3), Stout under the roof (captures), the
+free-roam grid's survey. The three gates of PLAN §4b now have inventories to hold a build to.
+
+## The street furniture: made, not placed (Mac, 2026-11-23)
+
+The asset half of PLAN §4b, on branch `claude/dgp-street-furniture-20261123`. Generated, self-made, CC0; nothing placed,
+no config changed, nothing installed. The table, the stills and the §8 rows are in
+`tracks/denver-grand-prix/source/furniture/README.md`.
+
+- **Signals** (`tools/make_signals.py`): mast arms of 25, 35 and 45 ft, a pedestal, a pushbutton post, five vehicle
+  heads, a light-rail bar head and a pedestrian head. Every lens is its own named mesh, so one can be lit steady (E2).
+  The 12 in lens and the mounting limits are the MUTCD's; arm lengths, pole sizes and colours are typical values, not
+  Denver's standard details.
+- **Lamps** (`tools/make_streetlight_posts.py`): a pedestrian post (acorn or globe) and an arterial bracket-arm post
+  (single or twin), parametric. **Provisional**: no survey has said which fixtures stand on the lap.
+- **Sign faces** (`tools/make_sign_faces.py`): 28 regulatory and warning faces, 11 plates cut to their outlines, and a
+  blade for each of the 38 streets on or meeting the lap. Sizes are the MUTCD's; the layouts and the letters (our own
+  stroke alphabet) are approximations. The blade style and the bus-lane legend are unverified.
+- **Rail** (`tools/make_rail_crossing.py`): a crossbuck. OSM tags the lap's five crossings as light rail under traffic
+  signals, so one may not stand anywhere on it; the survey decides.
+- The MUTCD was not opened while these were written: the numbers are from knowledge of the 2009 edition and are
+  stated per maker so they can be checked.
+- Owed by the engine before any of it shows: plate and lens UVs kept through the prep, the pbr rows, the lit lens.
+- Still gaps: guide signs beyond blades, crossing gates, catenary, shelters, hydrants, and every lamp class the survey
+  has yet to name.
+
+## The engine work for the first draft (Mac, 2026-11-23): PLAN §4 item 1 and §4b items 8, 10, 11
+
+Branch `claude/dgp-engine-20261123`, one of the four prep sessions Kevin asked for. No Denver geometry or config, no
+survey, no asset, nothing run on the PC. Manuals: `docs/INVENTORY.md`, `docs/COVERED-ROAD.md`. Gate record:
+`fleet/GATES-CHANGELOG.md` 2026-11-23 (Mac). Every tolerance is [invented].
+
+**What exists now**
+
+| Piece | Where | Opt-in by |
+|---|---|---|
+| Sign plates keep their UVs (item 8) | `SIGNFACE` in the prep's planar-UV and weld skip lists, both preps | the mesh's name |
+| Paint from an inventory, nothing by width, on the ribbon and the pads (item 10) | `tools/inventory.py`, `tools/author_paint_inventory_blend.py` (author step `paint_inventory`), `drop_bywidth_paint` in both preps | `inventory.paint.file` |
+| Present / nothing extra / covered, per class, with the grade shares (item 11) | `tools/inventory_gate.py` (gate step `inventory`) | `inventory.<class>.gate: true` |
+| A road under a roof (§4 item 1) | `scripts/geometry/covered_spans.py`, read by `drive_test` and `kn5_ground_check` | `capture.covered_spans` |
+
+**A finding that changes where the work lands.** Denver is an `lm-v4` track, so the prep that will run for it is the
+engine-july copy (`tracks/san-diego-lake-murray/engine-july-snapshot`), not airoso's `scripts/ac/build_kn5_loop.py`.
+Both carry the two prep changes. The snapshot's copy was edited here and its manifest and `PENDING-MIRROR.md5` updated
+by hand to the state `tools/snapshot_engine_july.py` would write (that tool needs the PC's Blender add-on folder). **The
+real engine-july on the PC does not have the change:** until it is mirrored (`cp`, md5 `07d23c05…`, refresh), a Denver
+run must point `ENG=` at the snapshot.
+
+**Proven on this Mac**
+
+- Tests: 46 new (`tests/tools/test_inventory_gates.py` 28, `tests/geometry/test_covered_spans.py` 14,
+  `tests/ac/test_sign_face_uv.py` 4), the pilot's `paint.json`, `poles.json` and `signs.json` as fixtures; every gate
+  verdict read from a kn5 file. The suite's 39 failures on this machine are the same 39 before and after (Windows paths,
+  bash 3.2, LFS files not smudged).
+- A track with no inventory and no covered span is untouched. The prep: Blender 5.1.2, main `bcef7339`'s prep against
+  this branch's on one scene, both engines, every output object digested; all identical but the `SIGNFACE` plate, whose
+  UVs were a line (u 1.5 to 1.69, v 30.0 on all four corners) and are now the authored 0 to 1. The gates: main's
+  `drive_test`, `audit_mesh` and `kn5_ground_check` against this branch's on nine synthetic tracks; printed output,
+  returned values and report files identical.
+- The paint step in real Blender: the pilot's inventory on a 395 m ribbon with one junction pad. It removed the
+  by-width `MARKINGS` and `YLINE`, kept the declared grid, and painted 88 of the 125 measured items (white 606 m, yellow
+  159 m of stripe) on both road meshes, 15 mm over them, read back at 0.00 mm. The other 37 had no road under them: my
+  test road is narrower than Colfax. Carried through the prep and a stand-in export, the paint gate then failed
+  *present* on 51 items (37 unpainted, 14 partly) and passed *nothing extra*: what it should say of a road built
+  narrower than the survey.
+
+**What only a chain run on the PC can prove**
+
+1. The Windows exporter: that `SIGNFACE` UVs survive into the kn5, and which way a plate's face is wound there (the
+   signs gate reads facing from the winding; tied here to `verify_kn5`'s up-face rule on a test kn5 only).
+2. The gates on a real kn5 set, per layout, and their run time on a 6.6 km lap (0.6 s on the 385 m pilot).
+3. That no installed track's gate results move: no cached build of any track is on this Mac. A `--dry-run` rehearsal
+   of one installed track on this branch against its last run.
+4. Blender 4.2: the scene runs above were on 5.1.2, the only Blender here.
+5. The covered span on the real Convention Center, and anything about how it looks or drives.
+
+**Owed, found on the way**
+
+- `pbr.TEXTURES` rows and the alpha test for each `SIGNFACE_<CODE>`, both engines: without one a plate is black (L7).
+- Lamps, signals and signs are gated against the inventory and still authored by rule (`plan_streetlights.py` every
+  55 m, `place_signs.py`). On Denver the lamps gate will read every one of those as extra until they are authored from
+  the inventory.
+- **`drive_test` does not see a column in the lane** when the column's mesh has vertices only at the road and at the
+  roof (its obstruction scan reads vertices 0.25 to 1.8 m up). True today on every track; it matters under the
+  Convention Center. Not changed here: it would move existing results.
+- With race and street layouts both, `split_exports_blend.py` sends every `YLINE*` to the street-only kn5. For E4 (the
+  race keeps the real paint) Denver's config needs `road_markings.center_yellow: false`.
+- 55 of the pilot's 308 paint items are untyped symbols and cannot be built as read; 128 more are `detected`. With
+  `build_grades: ["measured"]` the lap's paint would be 40.6 % of what the survey found.
+- The pilot's `signs.json` holds junction records with no positions: the signs gates have nothing to compare until a
+  survey gives posts.
+
+
+### Denver 0.2.0 local install verified on November 29
+
+PLAYBOX installed the Mac package built from `3d35ab44b65244749ed83e4f2aa2448941dfba44` at 22:17 Mountain. The package carries the reviewed curbs in areas 2, 3, 6, 7 and 11, the raised Colfax median from Sherman to Grant, and the Race-only hairpin sign. The other reviewed-edge areas retain their existing input.
+
+- The Mac export finished `SHIP OK` with both drive and mesh audits, all 72 mouths, built Race containment, ground, signs and textures passing. Package SHA-256 `4ab5b9d146c165413c8cab3398c558b873121d953c4f6059ca8755d368af10a3`.
+- 32 installed files match the Mac package byte for byte. PLAYBOX recorded all 34 installed files and retained its two rendered menu previews. Both native Practice layouts loaded their matching AI and exited cleanly. A stock Alfa Romeo Giulia Quadrifoglio completed a valid Race lap in 3:43.480 with zero cuts. A human driving review remains open.
+- PLAYBOX retained the verified 34-file 0.1.0 rollback. The Mac source review and install evidence are recorded separately from the simulator package.

@@ -2,7 +2,7 @@
  "_doc": "Denver Grand Prix (ledger 0096, PLAN.md, DOSSIER.md approved 2026-11-23): a fictional street circuit on Denver's real streets, through Lake Murray v4's engine as Sand Creek is (tracks/sand-creek-lm: engine lm-v4, race and street layouts). The draft line is the lap as OSM's nodes (data/lap_line.plan.json, routed on source/osm.json), rounded, profiled from 3DEP 1 m and widened by source/draft/draft_line.py into the files tools/lm_engine_intake.py reads (lm_intake.source_track is this track). 0.1.0 = Drive 1: the lap's road and ground, the race layout's K-rails, the free roam on the same roads. Every number not measured is marked [invented] in its _doc and listed in ledger 0096 '0.1.0 (Drive 1)'.",
  "name": "Denver Grand Prix",
  "slug": "denver_grand_prix",
- "version": "0.1.0",
+ "version": "0.2.0",
  "kind": "fictional_street_circuit",
  "archetype": "street_circuit",
  "mirror_x": false,
@@ -618,7 +618,7 @@
     "pit_offset_right_m": 4.33
    },
    "run": "the lap, one way, as every street on it runs (PLAN 2: 0 m against traffic): Colfax west from the Capitol, Speer, Stout under the Convention Center, 15th, Blake over Cherry Creek, Speer, Kalamath south across Colfax, W 14th Ave, Santa Fe and the northbound Kalamath back to Speer, W 14th Ave over the creek, 14th Ave up Capitol Hill, Logan, Colfax to the line",
-   "ui_description": "Denver Grand Prix: a fictional street circuit on Denver's real streets, 6.5 km one way from the Colorado State Capitol, the streets as the 2022 aerial and the 2020 lidar measured them: concrete barriers along both edges, the side streets sealed. Drive 1: the road and the ground; the city, its lamps, signals, signs and paint come later. The AI line is a generated draft, not an in-game recording.",
+   "ui_description": "Denver Grand Prix: a fictional street circuit on Denver's real streets, 6.5 km one way from the Colorado State Capitol, the streets as the 2022 aerial and the 2020 lidar measured them: concrete barriers along both edges, the side streets sealed. Drive 1: the road and the ground; 0.2.0 puts the curbs on Kevin's own hand-drawn lines where he has reviewed them and Colfax's raised bus-lane median from Sherman to Grant (as the city rebuilt it in 2024). The city, its lamps, signals, signs and paint come later. The AI line is a generated draft, not an in-game recording.",
    "closure_token": "race",
    "_start_doc": "the line at the Colfax / Sherman crosswalk (vertex 50 of the finished line, 152 m after station 0), the grid behind it on Colfax facing west, in the north lane beside the bus-lane median (Kevin 2026-11-27: \"the correct side of the street\"): columns at 6.03 / 8.03 m right of the centre line, the one offset (7.00-7.05 m) at which the spawn gate holds both columns 0.3 m clear of the closure and the north K-rail at every vertex from the pole back past the last slot [invented: 7.03 inside it]; the pits single file at their own offset (Kevin: \"Yes, both\"), 4.33 m right, the middle of the 3.88-4.78 m where all eight clear 0.3 m on the narrower street toward Grant"
   },

@@ -30,7 +30,7 @@ def _md5(p: Path) -> str:
 
 def test_identity():
     assert CFG["slug"] == CFG["install_folder"] == "denver_grand_prix"
-    assert CFG["name"] == "Denver Grand Prix" and CFG["version"] == "0.1.0"
+    assert CFG["name"] == "Denver Grand Prix" and CFG["version"] == "0.2.0"     # 0.2.0: Kevin's reviewed curbs + Colfax's median
     assert CFG["kind"] == "fictional_street_circuit" and CFG["archetype"] == "street_circuit"
     assert CFG["mirror_x"] is False and CFG["true_north_rotation_deg"] == 0.0 and CFG["loop"] is True
     assert SHIP["engine"] == "lm-v4" and SHIP["track"] == "denver-grand-prix"

@@ -260,13 +260,13 @@ def test_grassfx_near_cells_pad_looks_and_fades(tmp_path):
     assert hit and hit[0]["map"] == "D"
 
 
-# --- opt-in: nobody else names the new keys ---------------------------------------------------------------------------------
+# --- opt-in: keep each track's terrain and grass settings scoped ----------------------------------------------------------
 
 NEW_TERRAIN = ("lidar_patches_npz",)
 NEW_GFX = ("near", "pad_looks", "fade_by_map", "frame")
 
 
-def test_only_milford_names_the_new_keys():
+def test_ground_opt_ins_are_scoped_to_the_declared_tracks():
     for cfg_p in sorted((REPO / "tracks").glob("*/track.config.json")):
         cfg = json.loads(cfg_p.read_text(encoding="utf-8"))
         ter = cfg.get("terrain") or {}
@@ -275,6 +275,9 @@ def test_only_milford_names_the_new_keys():
                  + [k for p in ter.get("lidar_patches") or [] for k in ("corridor", "split_mode") if k in p])
         if cfg_p.parent.name == "milford-road-course-lm":
             assert named, "Milford names its opt-ins"
+        elif cfg_p.parent.name == "denver-grand-prix":
+            assert named == ["split_mode"], "Denver opts in to its ground split only"
+            assert [p["split_mode"] for p in ter["lidar_patches"] if "split_mode" in p] == ["bisect"]
         else:
             assert not named, f"{cfg_p.parent.name} names {named}"
 

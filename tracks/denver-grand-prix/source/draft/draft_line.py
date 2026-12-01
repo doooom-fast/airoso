@@ -436,6 +436,8 @@ def measured_edges(local, ring, s_osm, wst, cfg, frep, org):
     for c in corners:
         s_apex = float(c["s_osm"]); tm = float(frc.get(c["name"], {}).get("tangent_m", c["radius_m"]))
         a_, b_ = s_apex - tm - pad, s_apex + tm + pad
+        if c.get("zone_exit_m") is not None:     # opt-in: the zone ends this far past the apex (the exit street's own
+            b_ = s_apex + float(c["zone_exit_m"])  # measured edges take over from there, not the straight line)
         idx = np.where((so >= a_) & (so <= b_))[0]
         if len(idx) < 2:
             continue

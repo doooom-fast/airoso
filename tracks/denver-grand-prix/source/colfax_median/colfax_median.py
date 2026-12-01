@@ -22,8 +22,13 @@ Design, August 2024", Denver Roll 1 of 4, DOTI / Parsons; crops in source/survey
   - The drawing draws the west part of the median line dashed (px 290-750, E 16.8-57.5) and the rest solid; its legend is
     not in the crop. Both carry the 6 ft band, so both are built raised [invented: what the dash means].
   - Height: none is published; the fleet's island rule (tools/median_island.py CURB_H 0.18 m) [invented].
-NOT HERE: Logan to Grant draws two abutting 12 ft bus lanes with a double line, no 6 ft band (the crop's 90 px); Sherman
-to Lincoln waits for the Colfax curb redo (the 2020 lidar measures a median there, against the drawing's transition).
+NOT HERE: Logan to Grant draws two abutting 12 ft bus lanes with a double line, no 6 ft band (the crop's 90 px). The June
+2026 street photos (Mapillary, aftcpics471, 2026-06-14) show a narrow raised kerb (about 0.6 m) on that line, Grant
+crosswalk to Logan crosswalk. Kevin, 2026-12-01 (iPad), first "Follow the photos: raised kerb"; then, shown that built
+raised it stands inside turn 12 (no closure may start there) and leaves the race lane 3.4-5.2 m in the corner and
+5.4-6.2 m for 25 m beyond it (measured in a no-install Mac build of it, 2026-12-01, not merged):
+"Paint it, as the city drew it". So it stays painted. Sherman to Lincoln waits for the Colfax curb redo (the 2020 lidar
+measures a median there, against the drawing's transition).
 """
 import json
 import statistics

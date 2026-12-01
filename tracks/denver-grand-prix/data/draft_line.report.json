@@ -1,7 +1,7 @@
 {
  "line": {
   "points": 2184,
-  "length_m": 6578.6,
+  "length_m": 6578.0,
   "osm_lap_m": 6639.2,
   "start_at_offset_m": 0.008,
   "foot_distance_m_max": 7.11,
@@ -356,6 +356,22 @@
        3.5
       ]
      ]
+    },
+    {
+     "from_s": 6512.5,
+     "to_s": 6525.0,
+     "stations": 4,
+     "ends": [
+      [
+       14.0,
+       3.0
+      ],
+      [
+       12.78,
+       3.5
+      ]
+     ],
+     "side": "left"
     }
    ],
    "edge_overrides": [],
@@ -545,9 +561,9 @@
     ]
    },
    "edge_grades_at_points": {
-    "measured": 3268,
+    "measured": 3265,
     "detected": 154,
-    "inferred": 944
+    "inferred": 947
    },
    "invented": [
     "corner zones: offset and width linear across each declared corner (curb returns not measured)",
@@ -564,8 +580,8 @@
   "z_max": 1620.48
  },
  "md5": {
-  "centerline.geojson": "e87decb44ea60b6a1f6328b603faef34",
-  "centerline.local.json": "b9fbfa989195e577f87e1114777bcb56",
+  "centerline.geojson": "8dc1bfba53b438fe53ec3bcff00031ce",
+  "centerline.local.json": "1c6bbbf2363ad0b43ba364758d691032",
   "heightfield.npy": "a177b2c46c1f3100a8860f5b979d9e37",
   "heightfield.meta.json": "ab57536ff7972bd93e4dbe6c1fce452d"
  }

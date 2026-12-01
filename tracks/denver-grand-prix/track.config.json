@@ -252,7 +252,7 @@
   "trim_host_bank": true,
   "declared_medians": {
    "file": "source/colfax_median/colfax_median.json",
-   "_doc": "Colfax's raised bus-lane median, Sherman to Grant (Kevin 2026-11-27: \"raised\"; the race keeps \"the correct side of the street\", the north side): its centre line from the DOTI 100% design, Aug 2024 (section A-A, 24 ft north kerb to median face, 6 ft median) on the measured north kerb (source/colfax_median/colfax_median.py). tools/declared_medians.py writes it as median_bands.json island_w_by_vertex + island_off_by_vertex (the island's centre off the line); the draft's median step authors it (concrete top). Logan to Grant draws no 6 ft median (two abutting bus lanes, a double line) and is not built; Sherman to Lincoln waits for the Colfax curb redo."
+   "_doc": "Colfax's raised bus-lane median, Sherman to Grant (Kevin 2026-11-27: \"raised\"; the race keeps \"the correct side of the street\", the north side): its centre line from the DOTI 100% design, Aug 2024 (section A-A, 24 ft north kerb to median face, 6 ft median) on the measured north kerb (source/colfax_median/colfax_median.py). tools/declared_medians.py writes it as median_bands.json island_w_by_vertex + island_off_by_vertex (the island's centre off the line); the draft's median step authors it (concrete top). Logan to Grant draws no 6 ft median (two abutting bus lanes, a double line) and is not built: Kevin 2026-12-01, \"Paint it, as the city drew it\" (the June 2026 photos show a narrow kerb there, but built raised it stood inside turn 12 and left the race lane 3.4-6.2 m at the Logan end); Sherman to Lincoln waits for the Colfax curb redo."
   }
  },
  "draft_line": {
@@ -310,6 +310,12 @@
      "from_s": 6620.0,
      "to_s": 6627.5,
      "why": "[invented] Colfax, Grant to Sherman (the raised bus-lane median's block; the Colfax curb redo 2026-11-27): the 2020 lidar's south 'kerb' at s 6,622.5 and 6,625 (-4.38 / -4.34 m N) is the north face of a raised refuge island the same survey lists there (widths.json medians: left 6.25-7.62 m), not the kerb, which reads -15.17 / -14.80 at the two stations either side. Through the draft's running means and Lake Murray's line smoothing it stood the built NORTH edge 0.9-1.3 m inside the measured north kerb at v40-44. Filled linearly between s 6,620 and 6,627.5: the south edge goes to its kerb, the north edge's readings there (5.12 / 5.41) are within 0.04 m of the fill. The 2024 design (DOTI 100%, section A-A) draws no island there: Kevin's newest source per feature"
+    },
+    {
+     "from_s": 6512.5,
+     "to_s": 6525.0,
+     "side": "left",
+     "why": "[invented] Colfax, Logan to Grant, the Grant end (Kevin 2026-12-01, iPad, on how to build this block: \"Paint it, as the city drew it\"): the 2020 lidar's south 'kerb' at s 6,515-6,522.5 (3.0 m off the line, -5.0 m N) is the north face of a refuge island that survey saw before the rebuild, not the kerb, which reads 14.0 / 12.78 m off the line at the two stations either side (s 6,512.5 and 6,525). The city's 2024 design draws no island there (two bus lanes and a painted median line) and the June 2026 street photos (Mapillary, aftcpics471) show none: Kevin's newest source per feature. Left in, it narrowed the built street to 9.35 m at E 128 and jogged the draft's line 3.5 m north around it. South edge only (side left): the north edge's readings there (2.75-3.0 m, measured) stand"
     }
    ],
    "shared_height_m": 30.0

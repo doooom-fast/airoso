@@ -401,6 +401,10 @@ def build(project_dir, out_name: str | None = None, config_path=None, *, planned
     # whose closure may bend tighter than RADIUS_MIN_M, each with its own minimum and the call that allowed it
     radius_zones, rz_fails = _radius_zones(cor_cfg.get("radius_zones"))
     fails += rz_fails
+    # race.corridor.arc_nose_zones (opt-in; absent = every whole-street corner keeps its whole arc, as before): a declared
+    # stretch where a real island's nose stands inside a corner's arc, so the closure pinned at it may cut the arc
+    arc_nose_zones, anz_fails = _arc_nose_zones(cor_cfg.get("arc_nose_zones"))
+    fails += anz_fails
     island_mode = str(cor_cfg.get("island_mode", "pavement"))
     if island_mode != "pavement":
         fails.append(f"race.corridor.island_mode {island_mode!r}: only \"pavement\" is part of this ship "
@@ -719,6 +723,8 @@ def build(project_dir, out_name: str | None = None, config_path=None, *, planned
         vctx["hard_min_zones"] = hard_min_zones          # opt-in: the clear gates read the zone's own floor
     if radius_zones:
         vctx["radius_zones"] = radius_zones              # opt-in: the shape gate reads the zone's own minimum
+    if arc_nose_zones:
+        vctx["arc_nose_zones"] = arc_nose_zones          # opt-in: the zones gate lets a declared corner's arc be cut
     if noses:
         # ledger 0054 Phase 2: the declared nose ends (the self-gates read them; nothing is added when none is declared)
         out["zones"]["noses"] = [{k: nz[k] for k in ("end", "median", "pin", "run")} for nz in noses]
@@ -773,6 +779,8 @@ def _corridor_params_echo(cor_cfg, P, measured_clear, island_mode):
         echo["hard_min_zones"] = cor_cfg.get("hard_min_zones")   # opt-in: absent on every declaration without one
     if cor_cfg.get("radius_zones"):
         echo["radius_zones"] = cor_cfg.get("radius_zones")       # opt-in: absent on every declaration without one
+    if cor_cfg.get("arc_nose_zones"):
+        echo["arc_nose_zones"] = cor_cfg.get("arc_nose_zones")   # opt-in: absent on every declaration without one
     if cor_cfg.get("nose_neighbour_own_face"):
         echo["nose_neighbour_own_face"] = True                   # opt-in: absent on every declaration without one
     return echo
@@ -823,6 +831,28 @@ def _radius_zones(spec):
             fails.append(f"radius_zones: v{a}-v{b} says no why (the call that allowed a tighter bend there)")
             continue
         out.append({"from": a, "to": b, "min": mn})
+    return out, fails
+
+
+def _arc_nose_zones(spec):
+    """race.corridor.arc_nose_zones (opt-in, 2026-12-01; first use Denver's Colfax Grant-Logan kerb, whose east nose stands
+    inside turn 12's arc; Kevin: "It's obvious I want realism"): [{from, to, why}] -> ([{from, to}], fails). A corner whose
+    apex lies in a zone (inclusive, wrapping) may have its arc cut by a closure pin: the zones gate's "the whole-street
+    zone holds corner vA but not its arc" is not raised for it. Every other gate (lane, nose, radius, kerbs) still reads
+    as before. Each entry must say why (the real island that puts a nose there). Absent = []."""
+    if not spec:
+        return [], []
+    out, fails = [], []
+    for z in spec if isinstance(spec, list) else [spec]:
+        try:
+            a, b = int(z["from"]), int(z["to"])
+        except (KeyError, TypeError, ValueError) as e_:
+            fails.append(f"arc_nose_zones: an entry needs integer from / to ({e_!r}): {z!r}")
+            continue
+        if not str(z.get("why") or "").strip():
+            fails.append(f"arc_nose_zones: v{a}-v{b} says no why (the real island whose nose stands in the corner)")
+            continue
+        out.append({"from": a, "to": b})
     return out, fails
 
 
@@ -1825,6 +1855,8 @@ def validate(out: dict, ctx: dict) -> list[str]:
             fails.append(f"zones: box v{b['i']}-v{b['j']} overlaps the whole-street zone")
     for c in ctx["corners"]:
         if in_whole(c["apex"]) and not (in_whole(c["PC"]) and in_whole(c["PT"])):
+            if any(_RC.in_rng(c["apex"], z["from"], z["to"], m) for z in ctx.get("arc_nose_zones") or ()):
+                continue                                  # opt-in: a declared real nose in this corner's arc
             fails.append(f"zones: the whole-street zone holds corner v{c['apex']} but not its arc PC v{c['PC']} .. PT v{c['PT']}")
     derived = []
     v = 0

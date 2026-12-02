@@ -172,14 +172,15 @@
       39.7412073,
       -104.9994651
      ],
-     "radius_m": 16.3,
+     "radius_m": 14.0,
      "curb_radius_m": 6.0,
      "half_widths_m": [
-      10.5,
-      10.12
+      5.8,
+      10.25
      ],
      "_doc": "s 4541 on OSM's line (data/lap_profile.3dep.json); half widths = half the median measured kerb-to-kerb width (source/widths/widths.json, both edges measured or detected) 15-45 m before / after the apex",
-     "s_osm": 4541.0
+     "s_osm": 4541.0,
+     "_resized_doc": "2026-12-02: the half width before the apex was 10.5 m, sized from the lidar's left reads at s 4492.5-4527.5 (14.75-16 m: the far side of the light-rail trackway beside the bend, across the sidewalk and both tracks). The street's west kerb there is 5.5-5.7 m out on the 2022 aerial (source/widths/review_edges.json, source aerial_fit), so the entry is 11.6 m kerb to kerb: half 5.8 m. After the apex 10.25 m, from the stations as they are now (10.12 when first sized). radius_m = 6.0 + (5.8 + 10.25) / 2 = 14.0 (was 16.3)"
     },
     {
      "name": "North Speer Boulevard -> West 14th Avenue",

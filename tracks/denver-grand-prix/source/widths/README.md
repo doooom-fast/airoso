@@ -187,11 +187,39 @@ DRAPP 2022 aerial before it went in:
   back (11.25-12.75 m, up to 3.2 m too wide).
 - **Not taken:** every stretch where the trace was only carried through and sits off the kerb (a median's far face, a
   sidewalk, a paint line), the junction mouths, and Colfax west of Sherman, which the 2024 rebuild changed.
-- **Found, not changed here:** the Kalamath branch's west kerb through the bend beside the light rail (s 4492.5-4527.5)
-  is built 14.75-16 m out, across the tracks; the aerial puts the kerb at 5.75 m. The hairpin's declared corner was
-  sized from those reads, so it changes with them, as its own change.
+- **Found, and changed the same day in its own change (next section):** the Kalamath branch's west kerb through the bend
+  beside the light rail (s 4492.5-4527.5).
 - On the three stretches checked, the aerial's kerb head lies 0.5-0.8 m inside the lidar's kerb step. The new runs keep
   the lidar's convention, like the rest of the lap. Not resolved.
+
+## The Kalamath branch's west kerb beside the light rail, 2026-12-02 (s 4492.5-4527.5)
+
+Kevin, 2026-12-02: "i will always opt for quality over speed, realism over creating things, smoothness over jagged".
+
+- **What was wrong:** through the bend where the Kalamath branch swings north-east to Speer, the lidar's left kerb step
+  is 14.75-16 m out. That is the far side of the light-rail trackway: between the street and that step lie the
+  sidewalk and both tracks. The road was built that wide, and the corner onto Speer (`route.fillet.corners`, "North
+  Kalamath Street -> North Speer Boulevard") was sized from it: half width 10.5 m before the apex, radius 16.3 m.
+- **What the 2022 aerial shows:** the asphalt ends 4.66-4.89 m left of the line at every station from s 4477.5 to
+  4522.5 (the strongest dark-to-light step between 3.6 and 7.2 m out, the picture averaged 1.2 m either way along the
+  street). At s 4477.5-4490, where the lidar's kerb is this street's kerb (5.73-5.75 m), the same reading is
+  4.81-4.96 m: the lidar's kerb step stands 0.87 m beyond the aerial's asphalt edge.
+- **What is built now** (`review_edges.json`, source `aerial_fit`): the aerial readings fitted as one straight piece in
+  offset space (Theil-Sen; residuals 0.05 m median, 0.10 m largest; one reading, 5.57 m at s 4507.5, left out), moved
+  out by that 0.87 m so the run keeps the lap's lidar convention. Left edge 5.71 m at s 4492.5 to 5.53 m at 4527.5;
+  largest step station to station 0.013 m; it joins s 4490 (5.75 m) with a step of 0.04 m. The two crosswalk stations
+  (4525, 4527.5) read paint and are not in the fit; the kerb runs on to the crosswalk's far side in the picture.
+- **The corner follows:** the entry is 11.6 m kerb to kerb, so half 5.8 m (was 10.5); after the apex 10.25 m.
+  `radius_m` = 6.0 + (5.8 + 10.25) / 2 = 14.0 (was 16.3). On the finished line the bend's inside edge now lies on the
+  island's kerb at its tip, where it had cut 1-2 m into the sidewalk, and the entry's two edges are within 0.15 m of
+  the kerbs.
+- **Side effect, stated:** the corner's line is 1.9 m longer before the edges move it, so every 3 m point after it
+  (v1585 to the seam) sits 1.7-2.1 m further along the same line, and the lap has one point more (2185). Those points
+  stay within 0.19 m of the old line, and their widths within 0.5 m where a station's width steps.
+- **Not changed:** the trackway is not carriageway and nothing is built on it. The left edge at s 4530-4540 is the
+  junction with Speer (inside the corner's zone).
+- **Maker:** `make_review_edges_20261202_bend.py`, beside the review's other makers on the Mac (machine paths, so not in
+  the repository); its sha256 is in the file's `added_20261202_bend.inputs`.
 
 ## Not done
 

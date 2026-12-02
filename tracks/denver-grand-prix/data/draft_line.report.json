@@ -1,7 +1,7 @@
 {
  "line": {
-  "points": 2184,
-  "length_m": 6577.4,
+  "points": 2185,
+  "length_m": 6571.7,
   "osm_lap_m": 6639.2,
   "start_at_offset_m": 1.953,
   "foot_distance_m_max": 7.1,
@@ -155,17 +155,17 @@
      "name": "North Kalamath Street -> North Speer Boulevard",
      "apex_station_m": 4541.1,
      "snap_m": 0.0,
-     "deflection_deg": -115.9,
-     "radius_m": 16.3,
-     "tangent_m": 26.06,
+     "deflection_deg": -111.4,
+     "radius_m": 14.0,
+     "tangent_m": 20.53,
      "radius_achieved_m": [
-      16.3,
-      16.3
+      14.0,
+      14.0
      ],
-     "apex_moved_m": 9.77,
+     "apex_moved_m": 8.22,
      "tangent_point_off_line_m": [
-      0.17,
-      0.01
+      0.1,
+      0.04
      ],
      "curve": "circular arc (rational quadratic Bezier on the leg lines)"
     },
@@ -224,9 +224,9 @@
      "curve": "circular arc (rational quadratic Bezier on the leg lines)"
     }
    ],
-   "nodes_rounded": 237,
+   "nodes_rounded": 238,
    "length_in_m": 6646.36,
-   "length_out_m": 6554.86
+   "length_out_m": 6556.7
   }
  },
  "profile": {
@@ -313,9 +313,9 @@
    "shared_height_points": 161,
    "review_edges": {
     "file": "source/widths/review_edges.json",
-    "md5": "4f6d2757b249fd9222988feb505325a4",
+    "md5": "b0f4749f0e2bb19dee024f28cac66496",
     "stations_set": {
-     "left": 422,
+     "left": 437,
      "right": 437
     },
     "areas": [
@@ -387,7 +387,7 @@
     }
    ],
    "centre_shift_m": {
-    "min": -4.29,
+    "min": -4.33,
     "max": 9.84
    },
    "corner_zones": [
@@ -482,19 +482,19 @@
     {
      "name": "North Kalamath Street -> North Speer Boulevard",
      "points": [
-      1563,
-      1582
+      1565,
+      1581
      ],
      "s_osm": [
-      4508.9,
-      4573.1
+      4514.5,
+      4567.5
      ]
     },
     {
      "name": "North Speer Boulevard -> West 14th Avenue",
      "points": [
-      1680,
-      1690
+      1681,
+      1691
      ],
      "s_osm": [
       4869.3,
@@ -504,8 +504,8 @@
     {
      "name": "East 14th Avenue -> Logan Street",
      "points": [
-      2133,
-      2145
+      2134,
+      2146
      ],
      "s_osm": [
       6232.5,
@@ -525,7 +525,7 @@
     }
    ],
    "divider_caps": {
-    "count": 129,
+    "count": 123,
     "first": [
      [
       1365,
@@ -548,32 +548,32 @@
     ],
     "last": [
      [
-      1560,
+      1535,
       "left",
-      15.53,
-      13.01
+      11.61,
+      6.48
      ],
      [
-      1561,
+      1536,
       "left",
-      15.32,
-      13.85
+      8.69,
+      6.53
      ],
      [
-      1562,
+      1537,
       "left",
-      15.05,
-      14.73
+      6.78,
+      6.57
      ]
     ],
     "points": [
      1365,
-     1562
+     1537
     ]
    },
    "edge_grades_at_points": {
-    "measured": 3280,
-    "detected": 151,
+    "measured": 3281,
+    "detected": 152,
     "inferred": 935
    },
    "invented": [
@@ -591,9 +591,9 @@
   "z_max": 1620.48
  },
  "md5": {
-  "centerline.geojson": "3858e4fd66754d10c7e1ebbcf26018d8",
-  "centerline.local.json": "0492b751f611722277f4f755bace5675",
+  "centerline.geojson": "166ec3a885dea6b0aab508cdedee535e",
+  "centerline.local.json": "36a0bc917b2ef1ddc7ccabc305247aaa",
   "heightfield.npy": "a177b2c46c1f3100a8860f5b979d9e37",
-  "heightfield.meta.json": "ab57536ff7972bd93e4dbe6c1fce452d"
+  "heightfield.meta.json": "3a27e72ec5b649c20da79fa1b39694bb"
  }
 }

@@ -18,6 +18,7 @@ The first run writes a lidar corridor cache to `<data>/widths-cache/`.
 | `widths.json` | Every 2.5 m along OSM's lap line (2,659 stations, 6,646 m): both edges as an offset from the line, lap-frame E/N and lon/lat, grade, source, both readings, the kerb step height, the aerial−lidar difference, raised medians, and whether another OSM carriageway lies between the kerbs |
 | `stretches.json` | Per contiguous OSM way, 101 stretches: width p10/p50/p90, grades, confidence, the measured gutter pan, two-reading count and disagreement (>0.3 m) with its runs, share spanning an opposing carriageway |
 | `bridges.json` | Blake over Cherry Creek and W 14th Ave's bridge: the deck from class 17 lidar, its profile along (every 2 m) and across (every 0.5 m at mid-span), and the ground at both abutments |
+| `review_edges.json` | The edges Kevin has reviewed, per station and side, applied over `widths.json` by the draft (`draft_line.widths.review_edges`). Areas 2, 3, 6, 7 and 11 are his own drawn traces (2026-11-30); areas 1, 4 and 5 were added on 2026-12-02, each run checked against the 2022 aerial first. `meta.added_20261202` lists every run, what the check found, and what was not taken and why |
 | `stout_portals.json` | Stout under the Convention Center: both portals' widths, road height, the covered span, and the inside declared |
 | `widths.py` | How it was read. Every tuning value is `[invented]` and written into each file's `meta.tuning_invented` |
 
@@ -168,6 +169,29 @@ Other stretches the fix moved by more than 0.5 m (p50), 38 in all, mostly on gra
     kerb line). That is a known check item.
 - 15th St, Blake, Auraria Pkwy, Kalamath and Speer moved by 1–3 m either way.
 - Kalamath at the Colfax crossing (s 3945–3965) now reads 37 m: Kalamath and Santa Fe together, junction, flagged.
+
+## Kevin's reviewed edges, 2026-12-02 (areas 1, 4, 5)
+
+Kevin answered "Build to this trace" for areas 1, 4 and 5 of the edge review (Apple TV and iPad, 2026-12-01). Areas 4 and
+5 were automatic traces, and an automatic trace is a kerb only where the lidar confirmed it. Each run was put over the
+DRAPP 2022 aerial before it went in:
+
+- **Taken as traced** where the aerial shows the line on the kerb: Kalamath southbound's median kerb (s 3817.5-3940),
+  the Kalamath branch's east kerb at the bus stop (s 4442.5-4470), 15th St's west kerb past the 16th St crossing
+  (s 2447.5-2510).
+- **Area 1, Colfax from Grant to Sherman (s 6580-6632.5):** his two hand-drawn lines, each fitted as one straight kerb.
+  They are the 2022 kerbs, 20.3 m apart; the city's 2024 section A-A says 64 ft (19.51 m). Nothing shows which, if any,
+  kerb moved, so the outer kerbs stand as `source/survey/colfax_today/COLFAX-TODAY.md` (PR 66) already says.
+- **15th St's east kerb (s 2350-2412.5, 2450-2480):** the approved trace follows the bus lane's joint, about 2.9 m inside
+  the kerb. The kerb is set parallel to it at the lidar's kerb steps, which drops the lidar's reads of the sidewalk's
+  back (11.25-12.75 m, up to 3.2 m too wide).
+- **Not taken:** every stretch where the trace was only carried through and sits off the kerb (a median's far face, a
+  sidewalk, a paint line), the junction mouths, and Colfax west of Sherman, which the 2024 rebuild changed.
+- **Found, not changed here:** the Kalamath branch's west kerb through the bend beside the light rail (s 4492.5-4527.5)
+  is built 14.75-16 m out, across the tracks; the aerial puts the kerb at 5.75 m. The hairpin's declared corner was
+  sized from those reads, so it changes with them, as its own change.
+- On the three stretches checked, the aerial's kerb head lies 0.5-0.8 m inside the lidar's kerb step. The new runs keep
+  the lidar's convention, like the rest of the lap. Not resolved.
 
 ## Not done
 

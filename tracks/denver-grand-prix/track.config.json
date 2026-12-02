@@ -37,10 +37,10 @@
  },
  "route": {
   "start_at": [
-   39.7400769,
-   -104.9831224
+   39.739721082,
+   -104.982321766
   ],
-  "_start_at_doc": "station 0 on Colfax westbound 152 m east of the Sherman crosswalk (data/lap_profile.3dep.json s 6,490), on the straight after the Logan corner, so the start line and the grid (behind it, facing west) lie on positive stations",
+  "_start_at_doc": "station 0 on Logan northbound, about 35 m short of Colfax (turn 12), so the whole Colfax leg from Logan to Broadway, its two raised medians (Grant to Logan, Sherman to Grant), the start line and the grid lie on positive stations in one run (tools/declared_medians.py refuses an island across the seam). 2026-12-01: moved here from [39.7400769, -104.9831224] (Colfax between Grant and Logan, OSM s 6,490) exactly 33 resample steps (99 m) back along the ring, so the 3 m resample keeps every old vertex: old v0..v2149 are new v33..v2182, old v2150..v2182 new v0..v32 (0.6 m along, the old seam's leftover); every vertex number in this config and signs.json moved with it",
   "fillet": {
    "round_nodes": true,
    "simplify_m": 0.0,
@@ -224,7 +224,9 @@
       9.88
      ],
      "_doc": "s 6431 on OSM's line (data/lap_profile.3dep.json); half widths = half the median measured kerb-to-kerb width (source/widths/widths.json, both edges measured or detected) 15-45 m before / after the apex",
-     "s_osm": 6431.0
+     "s_osm": 6431.0,
+     "zone_exit_m": 0.0,
+     "_zone_exit_m_doc": "2026-12-01 (Kevin: \"It's obvious I want realism\"): the draft's corner zone (offsets linear across the corner, curb returns not measured) ends at the apex here instead of tangent + corner_pad_m (19 m) past it. Past the apex the Colfax kerbs are read on their own stations (north: detected / inferred at N 0.7-0.8 to E 209, measured N 1.7-1.9 from E 207; south measured -18 to -20 m N). The straight line had cut the north edge up to about 2 m inside the measured kerb at turn 12's exit, beside the Grant-Logan kerb's east nose. The draft's widths at v10-v20 rise 0.5-1.5 m; the line moves up to 1.25 m"
     }
    ],
    "_doc": "scripts/gps/fillet.py before the 3 m resample. Each of the lap's twelve corners over 45 deg: the circle of radius_m tangent to both legs, radius_m = curb_radius_m + the mean of the two legs' measured half widths (as Sand Creek's route.fillet). curb_radius_m 6.0 is [invented]: no curb return on the lap is measured (source/widths bridges every junction mouth straight across). Every other OSM node is rounded inside its own two segments; simplify_m 0 (merging OSM's near-colinear nodes made the corners' legs long, so a 90 deg corner rounded to a 60 m arc 25 m off the street)."
@@ -252,7 +254,7 @@
   "trim_host_bank": true,
   "declared_medians": {
    "file": "source/colfax_median/colfax_median.json",
-   "_doc": "Colfax's raised bus-lane median, Sherman to Grant (Kevin 2026-11-27: \"raised\"; the race keeps \"the correct side of the street\", the north side): its centre line from the DOTI 100% design, Aug 2024 (section A-A, 24 ft north kerb to median face, 6 ft median) on the measured north kerb (source/colfax_median/colfax_median.py). tools/declared_medians.py writes it as median_bands.json island_w_by_vertex + island_off_by_vertex (the island's centre off the line); the draft's median step authors it (concrete top). Logan to Grant draws no 6 ft median (two abutting bus lanes, a double line) and is not built; Sherman to Lincoln waits for the Colfax curb redo."
+   "_doc": "Colfax's raised bus-lane medians, Sherman to Grant (Kevin 2026-11-27: \"raised\"; the race keeps \"the correct side of the street\", the north side) and Grant to Logan (Kevin 2026-12-01: \"Follow the photos: raised kerb\" and \"It's obvious I want realism\"): their centre lines from the DOTI 100% design, Aug 2024 (Sherman-Grant: section A-A, 24 ft north kerb to median face, 6 ft median; Grant-Logan: the median line between the two bus lanes, a 0.6 m kerb as the June 2026 street photos show it, full length) on the measured north kerb (source/colfax_median/colfax_median.py). tools/declared_medians.py writes them as median_bands.json island_w_by_vertex + island_off_by_vertex (the island's centre off the line); the draft's median step authors them (concrete top). Sherman to Lincoln waits for the Colfax curb redo."
   }
  },
  "draft_line": {
@@ -310,9 +312,24 @@
      "from_s": 6620.0,
      "to_s": 6627.5,
      "why": "[invented] Colfax, Grant to Sherman (the raised bus-lane median's block; the Colfax curb redo 2026-11-27): the 2020 lidar's south 'kerb' at s 6,622.5 and 6,625 (-4.38 / -4.34 m N) is the north face of a raised refuge island the same survey lists there (widths.json medians: left 6.25-7.62 m), not the kerb, which reads -15.17 / -14.80 at the two stations either side. Through the draft's running means and Lake Murray's line smoothing it stood the built NORTH edge 0.9-1.3 m inside the measured north kerb at v40-44. Filled linearly between s 6,620 and 6,627.5: the south edge goes to its kerb, the north edge's readings there (5.12 / 5.41) are within 0.04 m of the fill. The 2024 design (DOTI 100%, section A-A) draws no island there: Kevin's newest source per feature"
+    },
+    {
+     "from_s": 6512.5,
+     "to_s": 6525.0,
+     "side": "left",
+     "why": "[invented] Colfax, Logan to Grant, the Grant end (the second raised median's block; Kevin 2026-12-01: \"Follow the photos: raised kerb\", then \"It's obvious I want realism\"): the 2020 lidar's south 'kerb' at s 6,515-6,522.5 (3.0 m off the line, -5.0 m N) is the north face of a refuge island that survey saw before the rebuild, not the kerb, which reads 14.0 / 12.78 m off the line at the two stations either side (s 6,512.5 and 6,525). The June 2026 street photos (Mapillary, aftcpics471) show no island there, only the new 0.6 m kerb down the middle, and the city's 2024 design draws none: Kevin's newest source per feature. Left in, it narrowed the built street to 9.35 m at E 128, jogged the line north around it, and stood the declared Grant-Logan kerb (centre 10.4 m south of the north kerb at Grant) off the pavement. South edge only (side left): the north edge's readings there (2.75-3.0 m, measured) stand"
     }
    ],
-   "shared_height_m": 30.0
+   "shared_height_m": 30.0,
+   "edge_overrides": [
+    {
+     "side": "right",
+     "from_s": 6432.5,
+     "to_s": 6440.0,
+     "min_offset_m": 5.25,
+     "why": "[invented: the kerb line carried across the mouth] Colfax westbound just past Logan (turn 12's exit, beside the Grant-Logan kerb's east nose; Kevin, 2026-12-01, in chat to Claude on the Mac, verbatim: \"See why are you asking me questions like this? It's obvious I want realism\" (after \"Follow the photos: raised kerb\" for Colfax Grant to Logan)): the north edge here is inferred at the Logan-north mouth (4.41-4.57 m off the line, N 0.7-0.8) or detected off the aerial, about 1 m inside the measured Colfax north kerb, which reads 5.25 m off the line at every station from s 6,442.5 west (N 1.7-1.9). The race K-rail that seals that mouth stands on the kerb line; held at the measured kerb's 5.25 m"
+    }
+   ]
   },
   "grid_margin_m": 470.0,
   "grid_spacing_m": 40.0,
@@ -334,15 +351,15 @@
    "exclude": [
     {
      "name": "mouth_primary_6",
-     "why": "Speer NB at W 14th Ave (host v1652): verify_mouths NOTCH 3/42 (r8)"
+     "why": "Speer NB at W 14th Ave (host v1685): verify_mouths NOTCH 3/42 (r8)"
     },
     {
      "name": "mouth_primary_11",
-     "why": "Colfax between Speer's two legs (hosts v444 / v1579): verify_mouths NOTCH 3/26, audit_mesh K kerb over the lap (r8)"
+     "why": "Colfax between Speer's two legs (hosts v477 / v1612): verify_mouths NOTCH 3/26, audit_mesh K kerb over the lap (r8)"
     },
     {
      "name": "mouth_primary_13",
-     "why": "Speer at Stout (host v489): verify_mouths APPROACH grade change > 3 %/m (r8)"
+     "why": "Speer at Stout (host v522): verify_mouths APPROACH grade change > 3 %/m (r8)"
     },
     {
      "name": "mouth_primary_21",
@@ -350,19 +367,19 @@
     },
     {
      "name": "mouth_primary_22",
-     "why": "Speer at the Kalamath fork (host v1290): verify_mouths NOTCH 1/36 (r8)"
+     "why": "Speer at the Kalamath fork (host v1323): verify_mouths NOTCH 1/36 (r8)"
     },
     {
      "name": "mouth_primary_23",
-     "why": "Auraria Pkwy at Speer (host v1022): verify_mouths APPROACH grade change 3.4 %/m (r8)"
+     "why": "Auraria Pkwy at Speer (host v1055): verify_mouths APPROACH grade change 3.4 %/m (r8)"
     },
     {
      "name": "mouth_primary_26",
-     "why": "Auraria Pkwy at Speer (host v1016): verify_mouths APPROACH grass over the road, grade change 3.7 %/m (r8)"
+     "why": "Auraria Pkwy at Speer (host v1049): verify_mouths APPROACH grass over the road, grade change 3.7 %/m (r8)"
     },
     {
      "name": "mouth_primary_28",
-     "why": "Colfax at Speer SB (host v1585): audit_mesh I / K at the junction (r8)"
+     "why": "Colfax at Speer SB (host v1618): audit_mesh I / K at the junction (r8)"
     },
     {
      "name": "mouth_primary_30",
@@ -370,35 +387,35 @@
     },
     {
      "name": "mouth_primary_31",
-     "why": "Colfax between Speer's two legs (hosts v441 / v1581): verify_mouths NOTCH 23/31, APPROACH; audit_mesh I / K (r8)"
+     "why": "Colfax between Speer's two legs (hosts v474 / v1614): verify_mouths NOTCH 23/31, APPROACH; audit_mesh I / K (r8)"
     },
     {
      "name": "mouth_residential_3",
-     "why": "Sherman St at the start line (host v50): verify_mouths HOST LANE grass at the deck in the host lane (r8)"
+     "why": "Sherman St at the start line (host v83): verify_mouths HOST LANE grass at the deck in the host lane (r8)"
     },
     {
      "name": "mouth_secondary_9",
-     "why": "Stout at the Speer / Kalamath junction (host v1540): verify_mouths NOTCH 16/19, APPROACH (r8)"
+     "why": "Stout at the Speer / Kalamath junction (host v1573): verify_mouths NOTCH 16/19, APPROACH (r8)"
     },
     {
      "name": "mouth_secondary_10",
-     "why": "Logan at 14th Ave (host v2104): verify_mouths NOTCH 1/37 (r8)"
+     "why": "Logan at 14th Ave (host v2137): verify_mouths NOTCH 1/37 (r8)"
     },
     {
      "name": "mouth_secondary_14",
-     "why": "Stout at the Speer / Kalamath junction (host v1538): verify_mouths APPROACH grade change 7 %/m; audit_mesh K (r8)"
+     "why": "Stout at the Speer / Kalamath junction (host v1571): verify_mouths APPROACH grade change 7 %/m; audit_mesh K (r8)"
     },
     {
      "name": "mouth_secondary_15",
-     "why": "Stout at 15th (host v680): verify_mouths NOTCH 1/35 (r8)"
+     "why": "Stout at 15th (host v713): verify_mouths NOTCH 1/35 (r8)"
     },
     {
      "name": "mouth_secondary_17",
-     "why": "Speer at the Kalamath fork (host v1287): verify_mouths NOTCH 3/36, APPROACH (r8)"
+     "why": "Speer at the Kalamath fork (host v1320): verify_mouths NOTCH 3/36, APPROACH (r8)"
     },
     {
      "name": "mouth_secondary_21",
-     "why": "W 14th Ave at Kalamath (host v1417): verify_mouths HOST LANE (r8)"
+     "why": "W 14th Ave at Kalamath (host v1450): verify_mouths HOST LANE (r8)"
     }
    ],
    "_doc": "source/draft/mouth_stubs.py: each side street's mouth for the free roam (the brief's 0.1.0 street layout: the lap's own roads plus each side street's mouth; the full D4 grid comes later). OSM ways meeting the lap's own nodes, followed along OSM's line for reach_m 40 m [invented]; parallel_m 20 m [invented] (a stub whose far end stays this close to the lap is the lap's other carriageway); min_m 12 m [invented] of it off the lap's pavement; widths by class [invented] (Sand Creek's grid table, links 6 m): the side streets' kerbs are not measured. Service roads (alleys, drives) are not mouths here. keep_both_on_lap false: a piece that meets the lap again within its reach (Colfax between Speer's two legs, the Speer / Stout / Kalamath junction) is not built in 0.1.0: its two welded ends failed verify_mouths (notch, approach) in the first run other_lap_clear_m 6 m [invented]: a stub stops before it reaches another part of the lap (Colfax between Speer's two legs, the Speer / Stout / Kalamath junction).",
@@ -612,15 +629,15 @@
    "ai": "ai/race",
    "uses_connectors": [],
    "start": {
-    "line_vertex": 50,
-    "grid_vertex": 47,
+    "line_vertex": 83,
+    "grid_vertex": 80,
     "offset_right_m": 7.03,
     "pit_offset_right_m": 4.33
    },
    "run": "the lap, one way, as every street on it runs (PLAN 2: 0 m against traffic): Colfax west from the Capitol, Speer, Stout under the Convention Center, 15th, Blake over Cherry Creek, Speer, Kalamath south across Colfax, W 14th Ave, Santa Fe and the northbound Kalamath back to Speer, W 14th Ave over the creek, 14th Ave up Capitol Hill, Logan, Colfax to the line",
    "ui_description": "Denver Grand Prix: a fictional street circuit on Denver's real streets, 6.5 km one way from the Colorado State Capitol, the streets as the 2022 aerial and the 2020 lidar measured them: concrete barriers along both edges, the side streets sealed. Drive 1: the road and the ground; 0.2.0 puts the curbs on Kevin's own hand-drawn lines where he has reviewed them and Colfax's raised bus-lane median from Sherman to Grant (as the city rebuilt it in 2024). The city, its lamps, signals, signs and paint come later. The AI line is a generated draft, not an in-game recording.",
    "closure_token": "race",
-   "_start_doc": "the line at the Colfax / Sherman crosswalk (vertex 50 of the finished line, 152 m after station 0), the grid behind it on Colfax facing west, in the north lane beside the bus-lane median (Kevin 2026-11-27: \"the correct side of the street\"): columns at 6.03 / 8.03 m right of the centre line, the one offset (7.00-7.05 m) at which the spawn gate holds both columns 0.3 m clear of the closure and the north K-rail at every vertex from the pole back past the last slot [invented: 7.03 inside it]; the pits single file at their own offset (Kevin: \"Yes, both\"), 4.33 m right, the middle of the 3.88-4.78 m where all eight clear 0.3 m on the narrower street toward Grant"
+   "_start_doc": "the line at the Colfax / Sherman crosswalk (vertex 83 of the finished line, 246 m after station 0), the grid behind it on Colfax facing west, in the north lane beside the bus-lane median (Kevin 2026-11-27: \"the correct side of the street\"): columns at 6.03 / 8.03 m right of the centre line, the one offset (7.00-7.05 m) at which the spawn gate holds both columns 0.3 m clear of the closure and the north K-rail at every vertex from the pole back past the last slot [invented: 7.03 inside it]; the pits single file at their own offset (Kevin: \"Yes, both\"), 4.33 m right, the middle of the 3.88-4.78 m where all eight clear 0.3 m on the narrower street toward Grant"
   },
   {
    "id": "street",
@@ -631,8 +648,8 @@
    "ai": "ai/street",
    "uses_connectors": [],
    "start": {
-    "line_vertex": 50,
-    "grid_vertex": 47,
+    "line_vertex": 83,
+    "grid_vertex": 80,
     "offset_right_m": 7.03,
     "pit_offset_right_m": 4.33
    },
@@ -662,48 +679,78 @@
    "island_mode": "pavement",
    "whole": [
     [
-     46,
-     27
+     79,
+     13
+    ],
+    [
+     42,
+     60
     ]
    ],
    "boxes": [],
    "closure_runs": [
     [
-     27,
-     46
+     13,
+     42
+    ],
+    [
+     60,
+     79
     ]
    ],
    "noses": [
     {
-     "end": 27,
-     "median": 28,
+     "end": 13,
+     "median": 14,
+     "why": "Colfax's Grant-Logan raised kerb (Kevin 2026-12-01 (iPad): \"Follow the photos: raised kerb\"; the race on \"the correct side of the street\" (2026-11-27), the north side): its east nose at the Logan crosswalk, on the exit of turn 12; the K-rail across the south carriageway beside it seals the far side"
+    },
+    {
+     "end": 42,
+     "median": 41,
+     "why": "the same kerb's west nose at the Grant crosswalk; the K-rail across the south carriageway beside it seals the far side (the street is whole again across Grant, to the Sherman-Grant median's east nose)"
+    },
+    {
+     "end": 60,
+     "median": 61,
      "why": "Colfax's raised bus-lane median, Sherman to Grant (Kevin 2026-11-27: \"raised\", the race on \"the correct side of the street\"): its east nose; the K-rail across the south carriageway beside it seals the far side"
     },
     {
-     "end": 46,
-     "median": 45,
-     "why": "the same median's west nose, short of the Sherman crosswalk and the start line (v50)"
+     "end": 79,
+     "median": 78,
+     "why": "the same median's west nose, short of the Sherman crosswalk and the start line (v83)"
     }
    ],
    "hard_min_zones": [
     {
-     "from": 27,
-     "to": 46,
+     "from": 13,
+     "to": 42,
+     "clear_hard_min_m": 3.6,
+     "why": "Kevin, 2026-12-01, in chat to Claude on the Mac, verbatim: \"See why are you asking me questions like this? It's obvious I want realism\" (after \"Follow the photos: raised kerb\" for Colfax Grant to Logan). The Grant-Logan kerb's run and its two nose pins, the street as it is: the kerb stands 24 ft off the north kerb at the Logan end, and its east nose is on turn 12's exit. Measured (Mac build re2, 2026-12-01): lane 3.62 m at the nose pin v13, 3.76 m at v14, 4.2-5.3 m to v18, 5.3-6.2 m to v25, 6.65-9.17 m from there to Grant (median 7.33 m). Floor 3.6 m here only; 6.5 m everywhere else"
+    },
+    {
+     "from": 60,
+     "to": 79,
      "clear_hard_min_m": 5.3,
-     "why": "Kevin, 2026-11-27, from his Apple TV, verbatim: \"allow it narrow there\". He was answering: \"The city drew Colfax's raised median only from Sherman to Grant (56 m, the start/finish block). With a barrier lining it, the race lane there is 5.4-7.0 m between barriers, under Denver's 6.5 m minimum (an invented number borrowed from Lake Murray). Allow it narrower there (5.3 m minimum, that block only), or paint the median flat?\" The median run v28-v45 and its two nose pins only; 6.5 m everywhere else"
+     "why": "Kevin, 2026-11-27, from his Apple TV, verbatim: \"allow it narrow there\". He was answering: \"The city drew Colfax's raised median only from Sherman to Grant (56 m, the start/finish block). With a barrier lining it, the race lane there is 5.4-7.0 m between barriers, under Denver's 6.5 m minimum (an invented number borrowed from Lake Murray). Allow it narrower there (5.3 m minimum, that block only), or paint the median flat?\" The median run v61-v78 and its two nose pins only; 6.5 m everywhere else"
     }
    ],
    "nose_neighbour_own_face": true,
-   "_nose_neighbour_own_face_doc": "opt-in (tools/barrier_bands.py, 2026-11-27): a nose pin's box-side neighbour takes the closure's lane but keeps its OWN race-side face where the pin's stands past it. At the Grant nose the street narrows toward Grant and the copied face stood 0.67 m past v26's own north K-rail (drive_test race: 2 obstructed stations). Kevin on this nose: \"match what's really there\"",
+   "_nose_neighbour_own_face_doc": "opt-in (tools/barrier_bands.py, 2026-11-27): a nose pin's box-side neighbour takes the closure's lane but keeps its OWN race-side face where the pin's stands past it. At the Grant nose the street narrows toward Grant and the copied face stood 0.67 m past v59's own north K-rail (drive_test race: 2 obstructed stations). Kevin on this nose: \"match what's really there\"",
    "radius_zones": [
     {
-     "from": 27,
-     "to": 31,
+     "from": 13,
+     "to": 18,
+     "radius_min_m": 17.0,
+     "why": "Kevin, 2026-12-01, in chat to Claude on the Mac, verbatim: \"See why are you asking me questions like this? It's obvious I want realism\" (after \"Follow the photos: raised kerb\" for Colfax Grant to Logan). The closure along the kerb's east nose on turn 12's exit follows the real nose: measured 17.1 m (Mac build re2). Floor 17.0 m here only; 20 m everywhere else"
+    },
+    {
+     "from": 60,
+     "to": 64,
      "radius_min_m": 14.39,
-     "why": "Kevin, 2026-11-27, in chat, verbatim: \"Yes, both\". He was answering: \"Allow the 14.4 m bend at Grant and move the pits closer to the line?\" The closure along Colfax's median at its Grant nose (pin v27, the island's 9 m nose taper to v31) follows the taper on that narrow street; 20 m everywhere else. Codex was asked (claude-resume.to_codex_colfax_median_nose) to make the barrier follow the real nose, which may retire this"
+     "why": "Kevin, 2026-11-27, in chat, verbatim: \"Yes, both\". He was answering: \"Allow the 14.4 m bend at Grant and move the pits closer to the line?\" The closure along Colfax's median at its Grant nose (pin v60, the island's 9 m nose taper to v64) follows the taper on that narrow street; 20 m everywhere else. Codex was asked (claude-resume.to_codex_colfax_median_nose) to make the barrier follow the real nose, which may retire this"
     }
    ],
-   "_closure_doc": "the north lane sealed along the median by the fleet's usual K-rail (closure run v27-v46, island_mode pavement), the south carriageway beside it closed at both noses; whole street everywhere else (as Sand Creek round K before the median)",
+   "_closure_doc": "the north lane sealed along each raised median by the fleet's usual K-rail (closure runs v13-v42, Colfax Logan to Grant, and v60-v79, Grant to Sherman; island_mode pavement), the south carriageway beside each closed at both its noses; whole street everywhere else (as Sand Creek round K before the medians), across Grant included",
    "rate_toward_race_side": 12,
    "rate_away": 6,
    "pin_zone_m": 120,
@@ -716,7 +763,14 @@
    "smooth_sigma_m": 4,
    "clear_floor_m": 10.86,
    "clear_hard_min_m": 6.5,
-   "pocket_min_m": 2.0
+   "pocket_min_m": 2.0,
+   "arc_nose_zones": [
+    {
+     "from": 5,
+     "to": 20,
+     "why": "Kevin, 2026-12-01, in chat to Claude on the Mac, verbatim: \"See why are you asking me questions like this? It's obvious I want realism\" (after \"Follow the photos: raised kerb\"). Colfax's Grant-Logan raised kerb runs to the Logan crosswalk as the June 2026 photos show it, so its east nose (closure pin v13) stands inside turn 12's arc (apex v12, PC v5 .. PT v17): the closure along it starts in the corner, where the real kerb starts"
+    }
+   ]
   },
   "grid_slots": 8,
   "pit_slots": 8

@@ -367,10 +367,14 @@ def measured_edges(local, ring, s_osm, wst, cfg, frep, org):
                 ER[k] = SL[k] - nl_ * float(row["right"]["offset"]); gr[k] = "measured"; nset["right"] += 1; areas.add(row["right"]["area"])
         rev_rep = {"file": wcfg["review_edges"], "md5": _md5(rpath), "stations_set": nset, "areas": sorted(areas)}
     # declared fills (draft_line.widths.edge_fills): a span whose edge readings are known bad is filled linearly, both
-    # edges, between the stations at its ends (along each station's own normal)
+    # edges (or only the fill's "side", "left" / "right", when it names one), between the stations at its ends (along
+    # each station's own normal)
     fill_rep = []
     for fl in wcfg.get("edge_fills") or []:
         a_, b_ = float(fl["from_s"]), float(fl["to_s"])
+        f_side = fl.get("side", "both")
+        if f_side not in ("both", "left", "right"):
+            raise SystemExit(f"[draft_line] edge_fills side {f_side!r}: 'left', 'right' or absent (both)")
         ka = min(range(len(W)), key=lambda q: abs(float(W[q]["s"]) - a_))
         kb = min(range(len(W)), key=lambda q: abs(float(W[q]["s"]) - b_))
         oa = (float(W[ka]["left"]["offset"]), float(W[ka]["right"]["offset"]))
@@ -379,10 +383,14 @@ def measured_edges(local, ring, s_osm, wst, cfg, frep, org):
             f_ = (float(W[k]["s"]) - float(W[ka]["s"])) / (float(W[kb]["s"]) - float(W[ka]["s"]))
             t_ = SL[(k + 1) % len(W)] - SL[k - 1]; t_ = t_ / max(np.hypot(*t_), 1e-9)
             nl_ = np.array([-t_[1], t_[0]])
-            EL[k] = SL[k] + nl_ * (oa[0] * (1 - f_) + ob[0] * f_)
-            ER[k] = SL[k] - nl_ * (oa[1] * (1 - f_) + ob[1] * f_)
-            gl[k] = gr[k] = "inferred"
-        fill_rep.append({"from_s": float(W[ka]["s"]), "to_s": float(W[kb]["s"]), "stations": kb - ka - 1, "ends": [oa, ob]})
+            if f_side in ("both", "left"):
+                EL[k] = SL[k] + nl_ * (oa[0] * (1 - f_) + ob[0] * f_)
+                gl[k] = "inferred"
+            if f_side in ("both", "right"):
+                ER[k] = SL[k] - nl_ * (oa[1] * (1 - f_) + ob[1] * f_)
+                gr[k] = "inferred"
+        fill_rep.append({"from_s": float(W[ka]["s"]), "to_s": float(W[kb]["s"]), "stations": kb - ka - 1, "ends": [oa, ob],
+                         **({"side": f_side} if f_side != "both" else {})})
     # declared overrides (draft_line.widths.edge_overrides): an edge of record contradicted by measured paint is held at
     # least min_offset_m from the station's line (along the station's own left normal)
     ov_rep = []
@@ -428,6 +436,8 @@ def measured_edges(local, ring, s_osm, wst, cfg, frep, org):
     for c in corners:
         s_apex = float(c["s_osm"]); tm = float(frc.get(c["name"], {}).get("tangent_m", c["radius_m"]))
         a_, b_ = s_apex - tm - pad, s_apex + tm + pad
+        if c.get("zone_exit_m") is not None:     # opt-in: the zone ends this far past the apex (the exit street's own
+            b_ = s_apex + float(c["zone_exit_m"])  # measured edges take over from there, not the straight line)
         idx = np.where((so >= a_) & (so <= b_))[0]
         if len(idx) < 2:
             continue

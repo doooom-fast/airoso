@@ -1,5 +1,5 @@
 {
- "_doc": "Colfax's raised bus-lane median, Sherman to Grant: its centre line in the lap's local frame (E, N metres; origin -104.9849, 39.7401 as source/widths/widths.json) and its width. Written by colfax_median.py; read by tools/declared_medians.py (track.config.json route.declared_medians).",
+ "_doc": "Colfax's raised bus-lane medians, Sherman to Grant and Grant to Logan: their centre lines in the lap's local frame (E, N metres; origin -104.9849, 39.7401 as source/widths/widths.json) and widths. Written by colfax_median.py; read by tools/declared_medians.py (track.config.json route.declared_medians).",
  "islands": [
   {
    "name": "colfax_brt_sherman_grant",
@@ -235,7 +235,207 @@
      "the dashed west part (E 16.8-57.5) built raised like the solid part",
      "the Grant end 2.2 m short of the drawing (E 73.2), so the closure's nose pin and bend meet the race corridor's rules (colfax_median.py)",
      "curb height 0.18 m and the concrete top (the fleet's island rule)",
-     "as built against the 2024 design (no photograph after the rebuild)"
+     "as built against the 2024 design; the June 2026 photos (Mapillary, aftcpics471) show it raised and kerbed, mid-construction"
+    ]
+   }
+  },
+  {
+   "name": "colfax_brt_grant_logan",
+   "width_m": 0.6,
+   "centre_EN": [
+    [
+     125.265,
+     -9.632
+    ],
+    [
+     127.185,
+     -9.596
+    ],
+    [
+     129.107,
+     -9.681
+    ],
+    [
+     131.028,
+     -9.685
+    ],
+    [
+     132.948,
+     -9.648
+    ],
+    [
+     134.868,
+     -9.612
+    ],
+    [
+     136.788,
+     -9.575
+    ],
+    [
+     138.708,
+     -9.538
+    ],
+    [
+     140.628,
+     -9.502
+    ],
+    [
+     142.549,
+     -9.506
+    ],
+    [
+     144.469,
+     -9.469
+    ],
+    [
+     146.39,
+     -9.473
+    ],
+    [
+     148.31,
+     -9.436
+    ],
+    [
+     150.23,
+     -9.4
+    ],
+    [
+     152.15,
+     -9.363
+    ],
+    [
+     154.07,
+     -9.326
+    ],
+    [
+     155.989,
+     -9.208
+    ],
+    [
+     157.909,
+     -9.172
+    ],
+    [
+     159.826,
+     -8.972
+    ],
+    [
+     161.745,
+     -8.813
+    ],
+    [
+     163.661,
+     -8.573
+    ],
+    [
+     165.578,
+     -8.292
+    ],
+    [
+     167.493,
+     -7.971
+    ],
+    [
+     169.408,
+     -7.608
+    ],
+    [
+     171.323,
+     -7.246
+    ],
+    [
+     173.239,
+     -6.924
+    ],
+    [
+     175.154,
+     -6.603
+    ],
+    [
+     177.071,
+     -6.362
+    ],
+    [
+     178.989,
+     -6.163
+    ],
+    [
+     180.907,
+     -6.004
+    ],
+    [
+     182.826,
+     -5.886
+    ],
+    [
+     184.745,
+     -5.809
+    ],
+    [
+     186.665,
+     -5.772
+    ],
+    [
+     188.585,
+     -5.735
+    ],
+    [
+     190.506,
+     -5.739
+    ],
+    [
+     192.426,
+     -5.703
+    ],
+    [
+     194.346,
+     -5.666
+    ],
+    [
+     196.266,
+     -5.629
+    ],
+    [
+     198.186,
+     -5.593
+    ],
+    [
+     200.106,
+     -5.556
+    ],
+    [
+     202.026,
+     -5.519
+    ],
+    [
+     203.947,
+     -5.483
+    ],
+    [
+     205.867,
+     -5.446
+    ],
+    [
+     207.787,
+     -5.409
+    ],
+    [
+     208.747,
+     -5.432
+    ]
+   ],
+   "sources": {
+    "kevin": "2026-12-01 (iPad): \"Follow the photos: raised kerb\"",
+    "photos": "Mapillary, aftcpics471, 2026-06-14 eastbound (CC BY-SA 4.0): images 4224213604498590, 2526193654548353, 986232201075472, 1683090899475968, 1567797421368702: a narrow raised kerb down the middle from the Grant crosswalk to the Logan crosswalk",
+    "width": "0.6 m, read by eye against the 12 ft lane at the same image row (0.50-0.62 m)",
+    "lateral": "DOTI 100% design Aug 2024, Roll 1 of 4, crop blk_4_grant_logan: the teal median line between the two bus lanes, traced every 24 px, from the general lane's south line + 12 ft: 7.28 to 10.37 m south of the north kerb",
+    "north_kerb": "source/widths/widths.json, 33 measured stations, Theil-Sen N = 0.01583 E + -1.417, residual p50 0.16 m",
+    "along": "the teal line, crop px 232-1276, through Grant (E 112.0, 110+71) and Logan (E 218.4, 114+26): E 125.1 to 208.6",
+    "invented": [
+     "the general lane 12 ft (section A-A's, the block west)",
+     "the width read by eye off dashcam photos",
+     "curb height 0.18 m and the concrete top (the fleet's island rule)",
+     "as photographed in a June 2026 work zone (nothing newer on Mapillary)"
     ]
    }
   }

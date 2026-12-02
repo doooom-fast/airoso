@@ -1,10 +1,10 @@
 {
  "line": {
   "points": 2184,
-  "length_m": 6578.6,
+  "length_m": 6577.6,
   "osm_lap_m": 6639.2,
-  "start_at_offset_m": 0.008,
-  "foot_distance_m_max": 7.11,
+  "start_at_offset_m": 1.953,
+  "foot_distance_m_max": 7.1,
   "fillet": {
    "corners": [
     {
@@ -356,9 +356,33 @@
        3.5
       ]
      ]
+    },
+    {
+     "from_s": 6512.5,
+     "to_s": 6525.0,
+     "stations": 4,
+     "ends": [
+      [
+       14.0,
+       3.0
+      ],
+      [
+       12.78,
+       3.5
+      ]
+     ],
+     "side": "left"
     }
    ],
-   "edge_overrides": [],
+   "edge_overrides": [
+    {
+     "side": "right",
+     "from_s": 6432.5,
+     "to_s": 6440.0,
+     "min_offset_m": 5.25,
+     "stations_moved": 4
+    }
+   ],
    "centre_shift_m": {
     "min": -4.29,
     "max": 9.84
@@ -367,8 +391,8 @@
     {
      "name": "West Colfax Avenue -> North Speer Boulevard",
      "points": [
-      435,
-      446
+      468,
+      479
      ],
      "s_osm": [
       1158.3,
@@ -378,8 +402,8 @@
     {
      "name": "North Speer Boulevard -> Stout Street",
      "points": [
-      485,
-      495
+      518,
+      528
      ],
      "s_osm": [
       1310.8,
@@ -389,8 +413,8 @@
     {
      "name": "Stout Street -> 15th Street",
      "points": [
-      675,
-      687
+      708,
+      720
      ],
      "s_osm": [
       1886.4,
@@ -400,8 +424,8 @@
     {
      "name": "15th Street -> Blake Street",
      "points": [
-      919,
-      932
+      952,
+      965
      ],
      "s_osm": [
       2624.1,
@@ -411,8 +435,8 @@
     {
      "name": "Auraria Parkway -> North Speer Boulevard",
      "points": [
-      1017,
-      1030
+      1050,
+      1063
      ],
      "s_osm": [
       2922.8,
@@ -422,8 +446,8 @@
     {
      "name": "North Speer Boulevard -> North Kalamath Street",
      "points": [
-      1285,
-      1295
+      1318,
+      1328
      ],
      "s_osm": [
       3736.5,
@@ -433,8 +457,8 @@
     {
      "name": "North Kalamath Street -> West 14th Avenue",
      "points": [
-      1413,
-      1424
+      1446,
+      1457
      ],
      "s_osm": [
       4119.2,
@@ -444,8 +468,8 @@
     {
      "name": "West 14th Avenue -> North Santa Fe Drive",
      "points": [
-      1427,
-      1442
+      1460,
+      1475
      ],
      "s_osm": [
       4168.1,
@@ -455,8 +479,8 @@
     {
      "name": "North Kalamath Street -> North Speer Boulevard",
      "points": [
-      1530,
-      1549
+      1563,
+      1582
      ],
      "s_osm": [
       4508.9,
@@ -466,8 +490,8 @@
     {
      "name": "North Speer Boulevard -> West 14th Avenue",
      "points": [
-      1647,
-      1657
+      1680,
+      1690
      ],
      "s_osm": [
       4869.3,
@@ -477,8 +501,8 @@
     {
      "name": "East 14th Avenue -> Logan Street",
      "points": [
-      2100,
-      2112
+      2133,
+      2145
      ],
      "s_osm": [
       6232.5,
@@ -488,12 +512,12 @@
     {
      "name": "Logan Street -> East Colfax Avenue",
      "points": [
-      2159,
-      2170
+      8,
+      14
      ],
      "s_osm": [
       6411.9,
-      6450.1
+      6431.0
      ]
     }
    ],
@@ -501,19 +525,19 @@
     "count": 129,
     "first": [
      [
-      1332,
+      1365,
       "left",
       8.14,
       7.89
      ],
      [
-      1333,
+      1366,
       "left",
       8.41,
       7.59
      ],
      [
-      1334,
+      1367,
       "left",
       8.63,
       7.33
@@ -521,33 +545,33 @@
     ],
     "last": [
      [
-      1527,
+      1560,
       "left",
       15.53,
       13.01
      ],
      [
-      1528,
+      1561,
       "left",
       15.32,
       13.85
      ],
      [
-      1529,
+      1562,
       "left",
       15.05,
       14.73
      ]
     ],
     "points": [
-     1332,
-     1529
+     1365,
+     1562
     ]
    },
    "edge_grades_at_points": {
-    "measured": 3268,
-    "detected": 154,
-    "inferred": 944
+    "measured": 3264,
+    "detected": 153,
+    "inferred": 949
    },
    "invented": [
     "corner zones: offset and width linear across each declared corner (curb returns not measured)",
@@ -564,8 +588,8 @@
   "z_max": 1620.48
  },
  "md5": {
-  "centerline.geojson": "e87decb44ea60b6a1f6328b603faef34",
-  "centerline.local.json": "b9fbfa989195e577f87e1114777bcb56",
+  "centerline.geojson": "a2ee9ec719a6a7ea492f7df006530c55",
+  "centerline.local.json": "37525f3769f9e5b92d82261ecb1b0402",
   "heightfield.npy": "a177b2c46c1f3100a8860f5b979d9e37",
   "heightfield.meta.json": "ab57536ff7972bd93e4dbe6c1fce452d"
  }

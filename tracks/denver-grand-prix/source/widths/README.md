@@ -210,9 +210,11 @@ Kevin, 2026-12-02: "i will always opt for quality over speed, realism over creat
   largest step station to station 0.013 m; it joins s 4490 (5.75 m) with a step of 0.04 m. The two crosswalk stations
   (4525, 4527.5) read paint and are not in the fit; the kerb runs on to the crosswalk's far side in the picture.
 - **The corner follows:** the entry is 11.6 m kerb to kerb, so half 5.8 m (was 10.5); after the apex 10.25 m.
-  `radius_m` = 6.0 + (5.8 + 10.25) / 2 = 14.0 (was 16.3). On the finished line the bend's inside edge now lies on the
-  island's kerb at its tip, where it had cut 1-2 m into the sidewalk, and the entry's two edges are within 0.15 m of
-  the kerbs.
+  `radius_m` = 6.0 + (5.8 + 10.25) / 2 = 14.0 (was 16.3). On the finished line the entry's two edges are within
+  0.15 m of the kerbs.
+- **Still off, as at every corner (the corner zone's straight line; curb returns are not measured):** read off the
+  aerial, the bend's inside edge runs about 0.6-1.0 m beyond the kerb round the island's tip (it was about 1.7-2.1 m)
+  and 1.0-1.7 m short of the kerb down the tip's Speer flank (as before).
 - **Side effect, stated:** the corner's line is 1.9 m longer before the edges move it, so every 3 m point after it
   (v1585 to the seam) sits 1.7-2.1 m further along the same line, and the lap has one point more (2185). Those points
   stay within 0.19 m of the old line, and their widths within 0.5 m where a station's width steps.

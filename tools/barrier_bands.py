@@ -786,6 +786,20 @@ def _corridor_params_echo(cor_cfg, P, measured_clear, island_mode):
     return echo
 
 
+def _zone_ends(z):
+    """a declared zone's (from, to) when both are JSON integers of 0 or more, else None. int() would cut 5.9 to 5 and
+    read true as 1, and a wrong endpoint can wrap a zone round most of the lap, so nothing is coerced (PLAYBOX Codex's
+    review of arc_nose_zones, 2026-12-02; hard_min_zones and radius_zones read the same way)."""
+    a, b = (z.get("from"), z.get("to")) if isinstance(z, dict) else (None, None)
+    return (a, b) if type(a) is int and type(b) is int and a >= 0 and b >= 0 else None
+
+
+def _zone_metres(z, key):
+    """a declared zone's minimum in metres when it is a JSON number (not a boolean or a string), else None"""
+    v = z.get(key) if isinstance(z, dict) else None
+    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+
 def _hard_min_zones(spec, P):
     """race.corridor.hard_min_zones (opt-in, 2026-11-27; first use Denver's Colfax median block, Kevin: "allow it narrow
     there"): [{from, to, clear_hard_min_m, why}] -> ([{from, to, min}], fails). Each zone LOWERS the race lane's hard
@@ -796,11 +810,12 @@ def _hard_min_zones(spec, P):
     out, fails = [], []
     glob = float(P["clear_hard_min_m"])
     for z in spec if isinstance(spec, list) else [spec]:
-        try:
-            a, b, mn = int(z["from"]), int(z["to"]), float(z["clear_hard_min_m"])
-        except (KeyError, TypeError, ValueError) as e_:
-            fails.append(f"hard_min_zones: an entry needs integer from / to and clear_hard_min_m ({e_!r}): {z!r}")
+        ends, mn = _zone_ends(z), _zone_metres(z, "clear_hard_min_m")
+        if ends is None or mn is None:
+            fails.append("hard_min_zones: an entry needs integer from / to and clear_hard_min_m (whole vertex numbers, "
+                         f"0 or more, and metres as a number; no fraction, boolean or string): {z!r}")
             continue
+        a, b = ends
         if not (0.0 < mn <= glob):
             fails.append(f"hard_min_zones: v{a}-v{b} minimum {mn} m must be in (0, clear_hard_min_m {glob}]")
             continue
@@ -819,11 +834,12 @@ def _radius_zones(spec):
         return [], []
     out, fails = [], []
     for z in spec if isinstance(spec, list) else [spec]:
-        try:
-            a, b, mn = int(z["from"]), int(z["to"]), float(z["radius_min_m"])
-        except (KeyError, TypeError, ValueError) as e_:
-            fails.append(f"radius_zones: an entry needs integer from / to and radius_min_m ({e_!r}): {z!r}")
+        ends, mn = _zone_ends(z), _zone_metres(z, "radius_min_m")
+        if ends is None or mn is None:
+            fails.append("radius_zones: an entry needs integer from / to and radius_min_m (whole vertex numbers, "
+                         f"0 or more, and metres as a number; no fraction, boolean or string): {z!r}")
             continue
+        a, b = ends
         if not (0.0 < mn <= RADIUS_MIN_M):
             fails.append(f"radius_zones: v{a}-v{b} minimum {mn} m must be in (0, RADIUS_MIN_M {RADIUS_MIN_M}]")
             continue
@@ -844,11 +860,12 @@ def _arc_nose_zones(spec):
         return [], []
     out, fails = [], []
     for z in spec if isinstance(spec, list) else [spec]:
-        try:
-            a, b = int(z["from"]), int(z["to"])
-        except (KeyError, TypeError, ValueError) as e_:
-            fails.append(f"arc_nose_zones: an entry needs integer from / to ({e_!r}): {z!r}")
+        ends = _zone_ends(z)
+        if ends is None:
+            fails.append("arc_nose_zones: an entry needs integer from / to (whole vertex numbers, 0 or more; "
+                         f"no fraction, boolean or string): {z!r}")
             continue
+        a, b = ends
         if not str(z.get("why") or "").strip():
             fails.append(f"arc_nose_zones: v{a}-v{b} says no why (the real island whose nose stands in the corner)")
             continue

@@ -59,6 +59,12 @@ the author and by the gate. A measured group's rows take their frame from the ca
 cannot be written by hand either. The proof that a recorded correction is the right one is the source's own cross-check
 (Denver: source/buildings/check_registration.py against natively fetched rings), not this module.
 
+A PITCHED ROOF, WHERE ONE WAS MEASURED (2026-12-03, tools/measured_roofs.py). A row whose ``roof_form`` is "shed" or
+"gable" and which carries ``roof_fit`` (the planes tools/lidar_roof_forms.py fitted to its roof points, heights over the
+row's ``ground_navd88_m``, with ``wall_h_m`` the roof's lowest height over the ring) is not held for being pitched: it
+stands as those planes, each a part of the source ring stood as the author's own "shed" row. A pitched form WITHOUT its
+fitted planes, a hip, or any other word stays held as before. Absent ``roof_fit``, nothing here changes.
+
 This module is pure Python (no bpy, no numpy): tools/author_bespoke_blend.py calls it for a measured group, and
 tools/building_gate.py judges the built result against the same rows with it.
 
@@ -81,12 +87,14 @@ import json
 import math
 from pathlib import Path
 
+import measured_roofs as roofs   # the fitted planes a row may carry (pure Python too)
+
 ROW = "TILTUP"                                   # the engine row a measured wall rides (BUILDING_TILTUP / FARBLOCK_TILTUP)
 NEUTRAL_DIFFUSE = "concrete_plain_diffuse.jpg"   # tools/make_owned_surfaces.py, CC0, generated: plain cast concrete, no joints
 NEUTRAL_NORMAL = "concrete_plain_normal.jpg"
 ROOF_CLASSES = ("white", "tan", "dark")          # tools/plan_buildings.py's colour classes, read off the aerial
 ROW_KEYS = ("key", "building", "footprint_lonlat", "footprint_holes_lonlat", "frame", "wall_h_m", "ground_navd88_m", "roof",
-            "source", "roof_form", "roof_form_source", "roof_rim_m", "hold")
+            "source", "roof_form", "roof_form_source", "roof_rim_m", "hold", "roof_fit")
 FRAME_TRACK = "track-frame"                      # the source's coordinates are the track's own: no correction to record
 FRAME_DISPLACED = {                              # sources known to be served in another frame: a row from one records its correction
     "drcog-map-service-wgs84": "DRCOG's map service returns WGS 84 through NAD83 to ITRF00 (epoch 1997.0), 0.866 m west and "
@@ -98,7 +106,7 @@ COLLIDER_ROW = "1WALL_TILTUP"                    # the row a measured building's
 COLLIDER_TRI_M = 8.0                             # tools/author_bespoke_blend.py COLLIDER_TRI_M: the longest ground-triangle edge a
                                                  # collider may stand over unless the group names its own collider_tri_m
 ROOF_DIFFUSE = {"white": "roof_white_diffuse.jpg", "tan": "roof_tan_diffuse.jpg", "dark": "roof_dark_diffuse.jpg"}
-FLAT = "flat"                                    # the one measured roof form this module stands
+FLAT = "flat"                                    # the measured roof form this module stands itself (a fitted pitch: measured_roofs)
 GROUP_REFUSED = ("skin", "eave_overhang_m", "rake_m", "fascia_m", "base_grime_m", "rooftop_units", "post_collider",
                  "post_step_m", "canopy_roof")   # the ledger-0094 detail keys: each is a look, none is a measurement
 H_MAX_M = 1000.0                                 # a height past this is a unit error (feet, millimetres), not a building
@@ -148,7 +156,7 @@ def hold_of(row):
     why = []
     if row.get("hold"):
         why.append(row["hold"])
-    if row["roof_form"] != FLAT:
+    if row["roof_form"] != FLAT and not roofs.is_pitched(row):    # a checked pitched row carries its fitted planes
         why.append(f"its roof was measured {row['roof_form']!r}, not flat: stood flat, its walls would be taller than its eaves")
     if row.get("roof_rim_m"):
         why.append(f"a raised rim of {row['roof_rim_m']:g} m was measured, which this form does not build")
@@ -264,6 +272,13 @@ def check_row(b):
         row["hold"] = hold
     if holes:
         row["footprint_holes_lonlat"] = [[[float(q[0]), float(q[1])] for q in hole] for hole in holes]
+    if "roof_fit" in b:
+        row["roof_fit"] = b["roof_fit"]
+    # the roof's own check (measured_roofs), in a local frame about the footprint's first point: a row carrying fitted
+    # planes must name a shed or a gable, and its numbers must be one fit's on this ring
+    why_roof = roofs.check(row, to_xy({"lon": row["footprint_lonlat"][0][0], "lat": row["footprint_lonlat"][0][1]}))
+    if why_roof:
+        return why_roof, None
     return None, row
 
 
@@ -275,13 +290,29 @@ def author_row(b, elev0):
     why, row = check_row(b)
     if why:
         return why, None
-    for k in ("roof_form", "roof_form_source", "roof_rim_m", "hold", "footprint_holes_lonlat", "frame"):   # judged here; not the author's keys
+    for k in ("roof_form", "roof_form_source", "roof_rim_m", "hold", "footprint_holes_lonlat", "frame", "roof_fit"):   # judged here; not the author's keys
         row.pop(k, None)
     g = row.pop("ground_navd88_m")
     row.update({"form": "flat", "skin": ROW.lower(),
                 "set_in": {"ground_navd88": g},                       # on the built ground: ledger 0083 pass 4b's placement
                 "roof_z_m": g - float(elev0) + row["wall_h_m"]})      # past it (a far block): ledger 0082 pass 3's
     return None, row
+
+
+def author_rows(b, origin):
+    """(why, None) or (None, [the rows the author stands for one measured row]). ``origin`` is centerline.local.json's
+    origin (lon, lat, elev_m). A flat row is the one row of author_row, unchanged; a row carrying a measured pitched roof
+    is its planar parts (tools/measured_roofs.py), each the author's own "shed" row on a part of the source ring."""
+    why, row = check_row(b)
+    if why:
+        return why, None
+    why, base = author_row(b, origin.get("elev_m", 0.0))
+    if why:
+        return why, None
+    if not roofs.is_pitched(row):
+        return None, [base]
+    m_lon, m_lat = meters_per_degree(origin["lat"])
+    return roofs.author_rows(row, base, to_xy(origin), lambda q: (origin["lon"] + q[0] / m_lon, origin["lat"] + q[1] / m_lat))
 
 
 def roof_z(b, elev0):
@@ -459,10 +490,13 @@ def in_ring(ring, x, y):
 #                                                    _p95_m, ground_z_m, source_hold, hold_or_review}}}
 #   }
 #
+#   (optional, both or neither) "roof_fits" and "roof_rule": the roof-form tables (tools/measured_roofs.py, at its end)
+#
 # The field names are the Denver building plan's and PLAYBOX Codex's roof audit's: the first tables of this kind, and so far
 # the only ones. A second source with other names gets its own derivation beside this one, not a guess here.
 
 AUTHORITY_TABLES = ("table", "plan", "cache", "audit")
+AUTHORITY_ROOFS = ("roof_fits", "roof_rule")   # optional, both or neither (2026-12-03): the roof-form tables (measured_roofs)
 AUDIT_FLAT = "flat/low-slope"            # the audit's word for a roof it measured flat
 AUDIT_RIM = "supported raised rim"       # ... and for a rim it resolved
 FT = 0.3048
@@ -500,9 +534,25 @@ def check_authority(spec):
         tb = spec.get(name)
         if isinstance(tb, dict) and (not isinstance(tb.get("label"), str) or not tb["label"].strip()):
             out.append(f"authority.{name}.label says whose table it is (it is written into every row's source line)")
-    extra = sorted(k for k in spec if k not in AUTHORITY_TABLES + ("buildings",) and not str(k).startswith("_"))
+    named = [n for n in AUTHORITY_ROOFS if n in spec]
+    if named and len(named) != len(AUTHORITY_ROOFS):
+        out.append("authority.roof_fits and authority.roof_rule are named together or not at all: the fitted roofs and the "
+                   "rule that says which may be built are one authority")
+    for name in named:
+        tb = spec.get(name)
+        if not isinstance(tb, dict) or not isinstance(tb.get("file"), str) or not tb["file"].strip():
+            out.append(f"authority.{name} names a file")
+            continue
+        sha = tb.get("sha256")
+        if not isinstance(sha, str) or len(sha) != 64 or any(c not in "0123456789abcdef" for c in sha):
+            out.append(f"authority.{name}.sha256 is the file's sha256 (64 lower-case hex digits): an unpinned table is not an authority")
+    if "roof_fits" in named and isinstance(spec["roof_fits"], dict) and (
+            not isinstance(spec["roof_fits"].get("label"), str) or not spec["roof_fits"]["label"].strip()):
+        out.append("authority.roof_fits.label says whose roof-form tables they are (it is written into a row's lines)")
+    extra = sorted(k for k in spec if k not in AUTHORITY_TABLES + AUTHORITY_ROOFS + ("buildings",) and not str(k).startswith("_"))
     if extra:
-        out.append(f"authority carries {', '.join(extra)}: it takes buildings, table, plan, cache, audit (and _notes)")
+        out.append(f"authority carries {', '.join(extra)}: it takes buildings, table, plan, cache, audit, optionally roof_fits "
+                   "with roof_rule (and _notes)")
     return out
 
 
@@ -510,7 +560,7 @@ def load_authority(proj, spec):
     """(tables, refusals): each pinned file read, its sha256 checked against the pin. ``proj`` is the folder the paths are
     relative to (the track's, or the workshop project the chain synced it into)."""
     proj, tables, out = Path(proj), {}, []
-    for name in AUTHORITY_TABLES:
+    for name in AUTHORITY_TABLES + tuple(n for n in AUTHORITY_ROOFS if n in spec):
         path = proj / spec[name]["file"]
         if not path.exists():
             out.append(f"authority.{name}: {spec[name]['file']} is not there")
@@ -553,6 +603,20 @@ def expected_rows(proj, spec):
     if not isinstance(audit, dict):
         return [], out + ["authority.audit holds no \"rows\" object"]
     t_label, a_label = spec["table"]["label"], spec["audit"]["label"]
+    # the roof-form tables, where the group pins them (optional): each row's roof then has a second measurement behind it
+    roof_fits = roof_rule = r_label = None
+    if "roof_fits" in tables and "roof_rule" in tables:
+        fits_doc, rule_doc = tables["roof_fits"], tables["roof_rule"]
+        if not isinstance(fits_doc, dict) or not isinstance(fits_doc.get("buildings"), dict):
+            return [], out + ["authority.roof_fits holds no \"buildings\" object"]
+        if not isinstance(rule_doc, dict) or not isinstance(rule_doc.get("polygons"), list):
+            return [], out + ["authority.roof_rule holds no \"polygons\" list"]
+        if rule_doc.get("forms_table_sha256") != spec["roof_fits"]["sha256"]:
+            return [], out + ["authority.roof_rule was not made from authority.roof_fits (its forms_table_sha256 is not that "
+                              "file's pin): the rule and the fits it judges are one authority"]
+        roof_fits, r_label = fits_doc["buildings"], spec["roof_fits"]["label"]
+        roof_rule, dup = _unique(rule_doc["polygons"], "authority.roof_rule")
+        out += dup
     rows = []
     for bid in spec["buildings"]:
         mine = sorted((t for t in table if t["building_id"] == bid), key=lambda t: t["object_id"])
@@ -622,6 +686,11 @@ def expected_rows(proj, spec):
                 row["hold"] = "; ".join(holds)
             if crow.get("holes"):
                 row["footprint_holes_lonlat"] = crow["holes"]
+            if roof_rule is not None:
+                why_r, row = roofs.from_tables(row, roof_fits.get(k), roof_rule.get(k), r_label, audited=a is not None)
+                if why_r:
+                    out.append(why_r)
+                    continue
             why, _r = check_row(row)
             if why:
                 out.append(f"the tables give a row the rules refuse: {why}")
@@ -681,6 +750,11 @@ def compare_rows(raw, expected):
         if r.get("frame") != e.get("frame"):
             out.append(f"row {k}: its frame is not the tables' (the row: {r.get('frame')!r}; the tables: {e.get('frame')!r}): what "
                        "frame a footprint is in is the source's to say, not the rows'")
+        rf, ef = r.get("roof_fit"), e.get("roof_fit")
+        if (rf is None) != (ef is None) or (ef is not None and (not isinstance(rf, dict) or sorted(rf) != sorted(ef) or not all(
+                _same_ring([rf[f]], [ef[f]]) if f == "ref_lonlat" else _same(rf[f], ef[f]) for f in ef))):
+            out.append(f"row {k}: its fitted roof (roof_fit) is not the roof-form tables': a fitted plane is neither dropped, "
+                       "added nor retyped in the rows")
         if r.get("hold") != e.get("hold"):
             out.append(f"row {k}: its hold is not the tables' (the row: {r.get('hold')!r}; the tables: {e.get('hold')!r}): "
                        "a hold is neither dropped nor reworded in the rows")

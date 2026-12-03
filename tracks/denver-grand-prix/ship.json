@@ -67,7 +67,9 @@
       "source/bespoke/buildings.json",
       "source/buildings/drcog.table.json",
       "source/buildings/drcog.cache.json",
-      "source/buildings/roof_audit.pilot.json"
+      "source/buildings/roof_audit.pilot.json",
+      "source/buildings/roof_forms.fronting.json",
+      "source/buildings/roof_forms.compare.json"
     ],
     "optional": [
       "signs.json"

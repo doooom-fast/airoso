@@ -1,0 +1,67 @@
+{
+ "_doc": "R5 of roof_forms_rule.md: what the DRAPP 2022 orthophoto (DRCOG, 7.6 cm, leaf-off, CC BY 3.0) shows at each roofprint whose pitched form passed R1-R4, looked at by Claude on the Mac on 2026-12-03 with the roofprint drawn on it and the lidar roof points beside it (the last seven with the roofprint at its corrected position, +0.866 m east, -0.713 m north; the last two came up when PLAYBOX Codex's reissued audit was compared). A look by eye, not a measurement. 'ok' = the photo does not contradict the fitted form; 'hold' = it does, or it cannot say.",
+ "drcog15683": {
+  "look": "ok",
+  "note": "a low white membrane roof on a commercial building; the lidar points are high along the long axis and low at both long edges, a shallow gable as fitted; the outline is the building's"
+ },
+ "drcog13105": {
+  "look": "ok",
+  "note": "a white roof strip beside a larger tan roof; the lidar rises evenly across its short axis toward the larger building, one plane as fitted"
+ },
+ "drcog11801": {
+  "look": "hold",
+  "note": "a green standing-seam lean-to, the slope as fitted; but at its south-east corner a small triangular facet (about 1.1 m2, half inside the roofprint; PLAYBOX Codex's review of 2026-12-03 found it and no fitted core return on it, and it shows on the photo at four times the size): a second roof surface the one fitted plane does not model, which R5 holds. First looked at as 'ok' at normal size; the main plane is supported, the corner is not"
+ },
+ "drcog318482": {
+  "look": "hold",
+  "note": "a 38 m by 4 m planted strip about 3 m over the ground beside a road: it reads as an open shelter or canopy with a green roof, not a walled building; measured massing would stand walls under it"
+ },
+ "drcog13952": {
+  "look": "hold",
+  "note": "a 3 m wide strip of sloped metal roof in deep shadow beside a plaza: the photo cannot show whether it is a walled building or a canopy"
+ },
+ "drcog13953": {
+  "look": "hold",
+  "note": "a metal roof adjoining a glazed roof; 52 points, and the photo does not clearly show the direction the fit gives"
+ },
+ "drcog13958": {
+  "look": "hold",
+  "note": "wholly in a tower's shadow: nothing can be read"
+ },
+ "drcog11830": {
+  "look": "hold",
+  "note": "5.8 degrees, at the divide; the photo shows a low roof with a white coping band and reads as flat with a rim, not as a pitched roof"
+ },
+ "drcog14818": {
+  "look": "hold",
+  "note": "a grey standing-seam roof over a fenced patio with tables: it may be an open pavilion, which measured massing would wall in"
+ },
+ "drcog318402": {
+  "look": "ok",
+  "note": "a pale standing-seam roof with a ridge line across its middle; the lidar is high along that line and low at both ends, a gable across the short axis as fitted"
+ },
+ "drcog318656": {
+  "look": "ok",
+  "note": "a small rectangular roof, lighter one side of its long centre line than the other; the lidar is high along that line and low at both long edges, a gable as fitted"
+ },
+ "drcog320971": {
+  "look": "hold",
+  "note": "an octagonal roof with a glazed lantern at its centre: not a gable, whatever two planes fit its 100 points"
+ },
+ "drcog317273": {
+  "look": "hold",
+  "note": "the same planted strip as drcog318482, about 3 m over the ground beside a road: it reads as an open shelter with a green roof, not a walled building"
+ },
+ "drcog14816": {
+  "look": "hold",
+  "note": "a grey standing-seam roof beside a fenced patio, the neighbour of drcog14818; 53 points, and the photo cannot show whether walls stand under it"
+ },
+ "drcog14819": {
+  "look": "hold",
+  "note": "a 28 m by 3 m strip of the same building as drcog14816 and drcog14818: the outline straddles the edge of a grey standing-seam roof and the paved gap beside it, and the photo cannot show which the 76 points are on"
+ },
+ "drcog14820": {
+  "look": "hold",
+  "note": "a 27 m by 3 m strip wholly in the shadow of the roof beside it: nothing can be read"
+ }
+}

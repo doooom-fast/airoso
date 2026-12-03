@@ -130,6 +130,19 @@ nothing more (`tools/measured_massing.py`):
   with every wall 1.12 m off (roofprints from DRCOG's map service as WGS 84; the road is NAD83(2011) written as WGS 84).
   Fetch a source in its NATIVE CRS and take it through the track's own path, and cross-check it against a second placement
   (Denver: `source/buildings/native_roofprints.py`, `check_registration.py`) before pinning it.
+- **A measured pitched roof** (opt-in within the opt-in). The `authority` may also name `roof_fits` and `roof_rule`, both
+  or neither: the roof form `tools/lidar_roof_forms.py` fitted to the lidar per roofprint, and a table saying which fits
+  may be built (the track's own rule, written before it is applied; Denver's is `source/buildings/roof_forms_rule.md`).
+  Then a row is stood flat only where BOTH measurements read it flat; a roofprint whose fitted shed or gable passes the
+  rule gets a `roof_fit` (its planes), its wall at the eave and the lidar ground its heights are over, and stands as
+  planar parts of its own outline (`tools/measured_roofs.py`); everything else is held with the fit's reason beside the
+  audit's. A hip, a roof in parts or a ring round a court is not a form this stands: it is held. The gate reads a pitched
+  roof against its planes: every roof triangle must lie in ONE fitted plane, at its corners and sampled inside (a roof
+  re-triangulated across its ridge sags between corners that are each on the roof); a flat box over a row measured
+  pitched fails as a stand-in. Nothing by class, nothing
+  written by hand: `roof_fit` on a row that the tables do not give is refused. A pitched row needs the bindings a flat one
+  needs: the neutral concrete on its walls and collider, and its roof's colour class row (`ROOFTOP_WHITE` / `_TAN` /
+  `_DARK`) named in `texture_overrides` and `ship.json`; a class the track has not bound is refused by the author, by name.
 - **It is gated against its source** by `tools/building_gate.py` (chain step `buildings_source`): the authority and the
   rows; footprint IoU and roof height per row; each building's own walls and its own collider round its outline, and built
   ground no coarser than the group's `collider_tri_m` under that collider; the collider's and the walls' actual triangles

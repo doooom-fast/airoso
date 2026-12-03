@@ -1147,7 +1147,7 @@ def test_the_author_reads_the_key_only_inside_its_guard():
     uses = [ln for ln in body.splitlines() if "massing." in ln.split("#")[0]]
     guarded = ("measured = massing.is_measured(group)", "why_g = massing.check_group(group)", "massing.expected_rows(proj, group[\"authority\"])",
                "massing.compare_rows(items, expected)", "massing.check_row(b) for b in items", "massing.stale_acceptances(",
-               "massing.accepted(group)", "massing.hold_of(row)", "massing.author_row(b, ELEV0)", "massing.ROW",
+               "massing.accepted(group)", "massing.hold_of(row)", "massing.author_rows(b, ORIGIN)", "massing.ROW",
                "massing.COLLIDER_ROW", "massing.neutral_refusals(used | with_collider, ovr0)", "massing.roof_refusals(")
     assert all(any(g in ln for g in guarded) for ln in uses), uses
     assert all(any(g in ln for ln in uses) for g in guarded), uses
@@ -1170,7 +1170,7 @@ def test_denvers_block_declares_its_buildings_and_pins_its_tables():
     assert auth["buildings"] == [173, 96]
     assert [auth[n]["file"] for n in mm.AUTHORITY_TABLES] == ["source/buildings/drcog.table.json", "source/bespoke/buildings.json",
                                                              "source/buildings/drcog.cache.json", "source/buildings/roof_audit.pilot.json"]
-    for n in mm.AUTHORITY_TABLES:
+    for n in mm.AUTHORITY_TABLES + mm.AUTHORITY_ROOFS:                     # the roof-form tables are pinned too (2026-12-03)
         assert mm.sha256_file(DENVER / auth[n]["file"]) == auth[n]["sha256"], n
     expected, why = mm.expected_rows(DENVER, auth)
     assert why == [] and [(r["key"], r["building"]) for r in expected] == [("drcog188", 173), ("drcog189", 173), ("drcog190", 173), ("drcog103", 96)]
@@ -1221,6 +1221,7 @@ def test_denvers_rows_reproduce_and_each_control_fails_on_them():
         t = Path(d) / "track"
         for rel in ("track.config.json", "source/bespoke/buildings.pilot.json", "source/bespoke/buildings.json",
                     "source/buildings/drcog.table.json", "source/buildings/drcog.cache.json", "source/buildings/roof_audit.pilot.json",
+                    "source/buildings/roof_forms.fronting.json", "source/buildings/roof_forms.compare.json",
                     "source/buildings/measured_notes.json"):
             (t / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(DENVER / rel, t / rel)
@@ -1260,7 +1261,7 @@ def test_denvers_chain_binds_the_neutral_wall_and_runs_the_gates():
     assert "bespoke" in ship["steps"]["author"]
     assert "house_seat" in ship["steps"]["gate"] and "buildings_source" in ship["steps"]["gate"]
     auth = cfg["scenery"]["bespoke"]["blocks"][0]["authority"]
-    for rel in ["source/bespoke/buildings.pilot.json"] + [auth[n]["file"] for n in mm.AUTHORITY_TABLES]:
+    for rel in ["source/bespoke/buildings.pilot.json"] + [auth[n]["file"] for n in mm.AUTHORITY_TABLES + mm.AUTHORITY_ROOFS]:
         assert rel in ship["sync_in"]["required"], rel                    # the author and the gate read them in the workshop
     assert "gate_buildings_source()" in (ROOT / "tools" / "ship_track.sh").read_text(encoding="utf-8")
     assert math.isclose(cfg["scenery"]["bespoke"]["blocks"][0]["collider_tri_m"], 14.5)

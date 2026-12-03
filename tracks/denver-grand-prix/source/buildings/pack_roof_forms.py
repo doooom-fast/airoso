@@ -2,6 +2,11 @@
 
     python pack_roof_forms.py <roof_forms.all.json> <points.npz> <audit roof-levels.csv> <tile sha256> roof_forms.fronting.json
             [--shift <east m> <north m> <registration.json> <registration after the shift.json>]
+            [--checked <registration.json>]
+
+--checked: the fit was run on the plan's footprints as they are (no shift), and this is footprint_registration.py's reading
+of those footprints against the same lidar; it is kept in the provenance. This is the table's form since the plan took
+DRCOG's native rings (2026-12-03). --shift is how the table was made before that, on a copy of the as-served footprints.
 
 --shift: the fit was run on footprints translated by this much first (shift_footprints.py), the DECLARED registration
 correction (footprint_registration.py measured it; its output before the shift and again after it are kept in the
@@ -49,6 +54,11 @@ def main(argv) -> int:
         shift, reg = (float(argv[i + 1]), float(argv[i + 2])), json.loads(Path(argv[i + 3]).read_text(encoding="utf-8"))
         reg_after = json.loads(Path(argv[i + 4]).read_text(encoding="utf-8"))
         del argv[i:i + 5]
+    checked = None
+    if "--checked" in argv:
+        i = argv.index("--checked")
+        checked = json.loads(Path(argv[i + 1]).read_text(encoding="utf-8"))
+        del argv[i:i + 2]
     allp, npz, audit, tile_sha, outp = Path(argv[0]), Path(argv[1]), Path(argv[2]), argv[3], Path(argv[4])
     reg_after = locals().get("reg_after")
     doc = json.loads(allp.read_text(encoding="utf-8"))
@@ -97,9 +107,20 @@ def main(argv) -> int:
                    "nodes_file_sha256": sha(HERE / "lidar_nodes.json"),
                    "tile": "the nodes as one EPSG:32613 tile (ept_nodes_to_tile.py), 9,530,450 points", "tile_sha256": tile_sha,
                    "footprints": "source/bespoke/buildings.json (DRCOG Building Roofprints 2024, outer rings only: a "
-                                 "roofprint with a courtyard hole is read with the hole's returns in it)",
+                                 "roofprint with a courtyard hole is read with the hole's returns in it)"
+                                 + ("" if shift is not None else "; read as they are, with no shift"),
                    "footprints_sha256": sha(ROOT / "tracks/denver-grand-prix/source/bespoke/buildings.json")},
-        "registration": None if shift is None else {
+        "registration": (None if checked is None else {
+            "_doc": "No correction is applied here. The footprints are the plan's own, which since 2026-12-03 are DRCOG's "
+                    "native rings taken into the track's frame (source/buildings/native_roofprints.py); the as-served rings "
+                    "stood 0.866 m west and 0.713 m north of them. 'footprint_to_lidar_m' is footprint_registration.py's "
+                    "reading of these footprints against the same lidar tile: per building, the translation most lidar "
+                    "returns near its outline agree with. An earlier run of this fit on a copy of the as-served footprints "
+                    "moved +0.866 m east, -0.713 m north (within 8 mm of these rings at every vertex) gave the same forms "
+                    "but for a handful (lidar_roof_job.md).",
+            "footprint_to_lidar_m": {k: checked.get(k) for k in ("candidates", "judged", "used", "east_m", "north_m",
+                                                                 "weighted_by_gain_m", "pooled_mean_agreement")},
+            "check_params": checked.get("params")}) if shift is None else {
             "_doc": "DECLARED correction. The roofprints came from DRCOG's map service as WGS 84 lon / lat and sit about a "
                     "metre north-west of the lidar's roofs. The fit was run on the footprints translated by 'shift_m' "
                     "(shift_footprints.py), so each roof is read where the lidar has the building; positions in this table "
@@ -136,7 +157,7 @@ def main(argv) -> int:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (6, 11):
+    if len(sys.argv) not in (6, 8, 11):
         print(__doc__)
         raise SystemExit(2)
     raise SystemExit(main(sys.argv[1:]))

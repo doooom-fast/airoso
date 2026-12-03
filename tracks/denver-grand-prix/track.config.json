@@ -592,21 +592,21 @@
       },
       "plan": {
        "file": "source/bespoke/buildings.json",
-       "sha256": "0ecc7e45d06165ff237f1f555b1c31039f08cdf1ba146720ac1103e5a11302cc"
+       "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"
       },
       "cache": {
        "file": "source/buildings/drcog.cache.json",
-       "sha256": "ea259df6eb5334fdce8a6d0a753a2645cf71867185601e5de791904d797fd054"
+       "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"
       },
       "audit": {
        "file": "source/buildings/roof_audit.pilot.json",
-       "sha256": "6cd1b957bc2696dfad82fc664796ad966a3f2c7560eea79c7f3b754ad0680b0f",
-       "label": "roof audit (PLAYBOX Codex, bridge request 45)"
+       "sha256": "e03d401d4fef046c04c133a30f10b1aa98e0e6198f369b5bc7e7b3af50995b4b",
+       "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"
       },
       "_doc": "The rows are not their own authority (2026-12-03, after PLAYBOX Codex's Windows review: a changed source id, a deleted held row, a duplicated row and a missing collider each passed the first gate). The block DECLARES its buildings, 173 and 96: every roofprint of both is a row, built or held. The rows are derived from these four tables (the roofprint table, the planned footprints, the source cache with its holes, the roof audit), joined on roofprint key and Building_ID (tools/measured_massing.py expected_rows), and source/bespoke/buildings.pilot.json must be exactly that set; the author and the gate refuse anything else. Each sha256 is the file's with CR LF read as LF (the same on a Windows checkout); a table changes only together with its pin here. The audit table is four rows of PLAYBOX Codex's own table (its file says so).",
-      "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "1376a7270a324c293da54e7865ebaed5e29de346c5f7ffc283019497b5427d34", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
-      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "cb3b723650e8b318ec6b6587135e2fbed7feaedbc977a27d070c2a40c6360f54"},
-      "_roofs_doc": "2026-12-03: two more pinned tables. roof_fits is the roof form tools/lidar_roof_forms.py fitted to the 2020 lidar for each roofprint (a second measurement, independent of the audit's); roof_rule is which of those may be built (source/buildings/roof_forms_rule.md, applied by roof_forms_compare.py). With them a row's roof is stood flat only where BOTH measurements read it flat, takes its fitted planes where a pitched fit passes the rule (tools/measured_roofs.py), and is otherwise held with the fit's reason beside the audit's. On this block: 188, 189, 190 are flat by both; 103 is held by both. Two things these tables say of themselves: the fit was run on the roofprints moved +0.866 m east, -0.713 m north (the declared registration correction; the plan's own footprints are not corrected yet), and roof_rule compares the fit with the audit as REISSUED on natively placed footprints, while 'audit' above is still the first issue's four rows (the two issues read these four roofs the same: flat / low-slope and agreeing for 188, 189, 190; mixed and held for 103)."
+      "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"},
+      "_roofs_doc": "2026-12-03: two more pinned tables. roof_fits is the roof form tools/lidar_roof_forms.py fitted to the 2020 lidar for each roofprint (a second measurement, independent of the audit's); roof_rule is which of those may be built (source/buildings/roof_forms_rule.md, applied by roof_forms_compare.py). With them a row's roof is stood flat only where BOTH measurements read it flat, takes its fitted planes where a pitched fit passes the rule (tools/measured_roofs.py), and is otherwise held with the fit's reason beside the audit's. On this block: 188, 189, 190 are flat by both; 103 is held by both. Both tables are made on the plan's own footprints (DRCOG's native rings, no shift) and compare the fit with the audit as reissued in those rings, the issue 'audit' above pins."
      },
      "building_clear_m": 0.0,
      "collider_tri_m": 14.5,

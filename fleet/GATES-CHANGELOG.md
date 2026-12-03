@@ -62,13 +62,20 @@ named file (walls and collider: the neutral concrete; a roof: its colour class's
 ran on an engine checkout without two stock textures; named by the track and synced in by its `ship.json`, a missing file
 stops the chain at the sync or at the `textures` gate instead of falling back.
 
-**Blind to, by design: registration.** The gate compares the built scene with the rows, and the rows carry their footprints
-as lon/lat from the pinned tables. If the tables sit off the road's frame (for Denver's roofprints a suspected −0.869 m east,
-+0.713 m north is under test: PLAYBOX Codex, bridge note 84), every row and every built wall is off by the same vector and
-the gate still reads IoU 1.0. Only a shift large enough to put a wall on a built road or kerb shows, in the road check.
-Where a table sits in the road's frame is settled before it is pinned; the build cannot be compared against itself to find it.
+| FRAME (added the same day, after the finding below) | every row's `frame`: what frame its footprint was served in, taken from the pinned cache table's rows (`tools/measured_massing.py` `check_frame`) | a row with no frame, an unknown one, `"track-frame"` with no `how`, or a source known to be displaced (`drcog-map-service-wgs84`) with no correction recorded (`shift_m`, [east, north] metres, not both 0, each within `SHIFT_MAX_M` 5 m ⚠ invented) fails; a rows file whose frame is not the cache's fails | the finding below. The author refuses the same rows |
 
-Proven: `tests/tools/test_measured_massing.py` (63 tests), with one test per control (`test_control_1_` .. `test_control_4_`)
+**Blind to, by design: registration.** The gate compares the built scene with the rows, and the rows carry their footprints
+as lon/lat from the pinned tables. If the tables sit off the road's frame, every row and every built wall is off by the same
+vector and the gate still reads IoU 1.0 (`test_the_gate_cannot_see_a_block_moved_with_its_rows`). Only a shift large enough
+to put a wall on a built road or kerb shows, in the road check. This happened: the first pilot build (2026-12-02) passed
+this gate with every wall 1.12 m off the road, because Denver's roofprints had been taken from DRCOG's map service as WGS 84
+(which the server reaches through NAD83 to ITRF00) while the road, the aerial and the lidar are NAD83(2011) written as
+WGS 84: 0.866 m west, 0.713 m north. Two audits found it, a fit of roofprints to roofs confirmed it, and natively fetched
+rings replaced the served ones (`tracks/denver-grand-prix/source/buildings/README.md`, "The frame"). The FRAME check is what
+the gate CAN do about it: refuse a row that does not say what frame it is in. Whether a recorded frame is true is the
+source's own cross-check (Denver: `check_registration.py`, 46,467 vertices within 1.4 cm), not this gate's.
+
+Proven: `tests/tools/test_measured_massing.py` (68 tests), with one test per control (`test_control_1_` .. `test_control_4_`)
 and one per new refusal. On Denver's rows each control now fails with its own message: "row drcog999 ... is not a roofprint
 of the declared buildings", "row drcog188: building 174, the tables say 173", "roofprint drcog103 of building 96 is not in
 the rows: every roofprint of a declared building is a row, built or held", "row 'drcog188' is there twice", "its collider

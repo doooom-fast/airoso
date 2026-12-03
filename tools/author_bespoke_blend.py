@@ -67,7 +67,9 @@ y = N, z = up). The collection is emptied first, so the tool is idempotent, and 
               measured flat, a measured rim) is not stood, and is printed, unless the group's "accept_holds" names its
               key with a reason. The group's "authority" (required) names the buildings the block declares and the
               tables its rows come from, each pinned by sha256: the rows file must be exactly the rows those tables give
-              (tools/measured_massing.py expected_rows / compare_rows), or nothing is saved. Absent = as before
+              (tools/measured_massing.py expected_rows / compare_rows), or nothing is saved. A row also says what
+              frame its footprint was served in ("frame", from the cache table: check_frame); a row with none, or from a
+              source known to be displaced with no correction recorded, is refused. Absent = as before
   pads        [{"key", "quad_lonlat": [4 corners in order]}]: a visual sheet draped PAD_LIFT_M over the ground on a PAD_CELL_M
               grid, cells over a road left out -> PADAPRON_<k>
   cards       [{"file", "prefix": "TREECARD", "clear_m"}]: {"cols", "rows", "points": [[lon, lat, cell, h, w], ...]}; crossed

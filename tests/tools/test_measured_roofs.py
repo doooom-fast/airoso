@@ -18,6 +18,7 @@ import measured_roofs as mr  # noqa: E402
 ORIGIN = {"lon": -104.9849, "lat": 39.7401, "elev_m": 1580.0}
 TO_XY = mm.to_xy(ORIGIN)
 M_LON, M_LAT = mm.meters_per_degree(ORIGIN["lat"])
+TRACK = {"served_as": "track-frame", "how": "fetched in the track's own frame (a test)"}   # every measured row says its frame
 
 
 def TO_LL(q):
@@ -33,7 +34,7 @@ def _rect(cx, cy, long_m, short_m, deg):
 
 def _gable(**over):
     r = {"key": "g1", "footprint_lonlat": _rect(100.0, 50.0, 40.0, 20.0, 30.0), "wall_h_m": 5.0, "ground_navd88_m": 1600.0,
-         "roof": "white", "source": "a roofprint", "roof_form": "gable", "roof_form_source": "the lidar fit",
+         "roof": "white", "source": "a roofprint", "roof_form": "gable", "roof_form_source": "the lidar fit", "frame": dict(TRACK),
          "roof_fit": {"ridge_axis": "long", "ridge_m": 7.0, "eave_m": 5.0, "pitch": 0.2, "rms_m": 0.1, "kept": 0.98, "n_roof": 900}}
     r.update(over)
     return r
@@ -42,7 +43,7 @@ def _gable(**over):
 def _shed(**over):
     ring = _rect(100.0, 50.0, 30.0, 10.0, 0.0)
     r = {"key": "s1", "footprint_lonlat": ring, "wall_h_m": 4.0, "ground_navd88_m": 1600.0, "roof": "dark", "source": "a roofprint",
-         "roof_form": "shed", "roof_form_source": "the lidar fit",
+         "roof_form": "shed", "roof_form_source": "the lidar fit", "frame": dict(TRACK),
          "roof_fit": {"ref_lonlat": list(TO_LL((100.0, 50.0))), "h_m": 5.0, "gx": 0.0, "gy": 0.2, "low_m": 4.0, "high_m": 6.0,
                       "rms_m": 0.1, "kept": 0.99, "n_roof": 300}}
     r.update(over)

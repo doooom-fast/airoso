@@ -37,6 +37,11 @@ group that says ``"measured": true`` (track.config.json scenery.bespoke.blocks, 
                 whose every vertex lies within roofs.PLANE_TOL_M of the fitted roof, their IoU with the row's polygon, and
                 the highest and lowest built point against the fit's ridge and eave. A LEVEL roof over such a row is said as
                 what it is, a flat stand-in, and fails.
+    FRAME       (2026-12-03) every row says what frame its footprint was served in (tools/measured_massing.py
+                check_frame), and the rows take it from the pinned cache table. A row with no frame, an unknown one, or a
+                source known to be displaced (DRCOG's map service as WGS 84: 1.12 m off Denver's road) with no correction
+                recorded is refused. The gate is BLIND to a block that is off the road by one vector: it compares the
+                build with the rows, and both carry the same longitude and latitude. This is the check it can make.
     HELD        a row that is held (its own "hold", a roof not measured flat, a measured rim: tools/measured_massing.py
                 hold_of) and that the group's accept_holds does not name must NOT be built: a roof over its outline at
                 its measured elevation fails the gate. Held and accepted, it is judged as any row and its hold and the
@@ -369,6 +374,7 @@ def run(proj: Path, obj: Path | None = None):
         row = {"key": r["key"], "building": r.get("building"), "source": r["source"], "wall_h_m": r["wall_h_m"],
                "area_m2": round(massing.ring_area(ring), 1), "roof_z_want": round(want, 3),
                "roof_form": r["roof_form"], "hold": r["_hold"], "hold_accepted_because": r["_accepted"],
+               "frame": r.get("frame"),
                "_collider_tri_m": r.get("_collider_tri_m", massing.COLLIDER_TRI_M)}
         if r["_hold"] and not r["_accepted"]:
             # held and not accepted: nothing may stand for it. "Built" = a roof level over its outline AT its measured
@@ -496,6 +502,8 @@ def run(proj: Path, obj: Path | None = None):
         "roof_err_m": {"min": min((r["roof_err_m"] for r in out if r["roof_err_m"] is not None), default=None),
                        "max": max((r["roof_err_m"] for r in out if r["roof_err_m"] is not None), default=None)},
         "wall_points_judged": judged, "on_road": on_road, "on_kerb": on_kerb, "failed_rows": len(failed),
+        "frames": {s: sum(1 for r in out if (r.get("frame") or {}).get("served_as") == s)
+                   for s in sorted({str((r.get("frame") or {}).get("served_as")) for r in out})},
         "walls_cover_min": min((r["walls_cover"] for r in out if "walls_cover" in r), default=None),
         "collider_cover_min": min((r["collider_cover"] for r in out if r.get("collider_required")), default=None),
         "colliders_required": sum(1 for r in out if r.get("collider_required")),
@@ -541,7 +549,8 @@ def main(argv=None):
               f"{rep['collider_no_ground']} with no ground, {rep['collider_ground_over_8m']} over triangles past "
               f"{massing.COLLIDER_TRI_M:g} m, the longest edge {rep['collider_ground_edge_max_m']} m; "
               f"{rep['on_road']} wall point(s) on the road, {rep['on_kerb']} on a kerb, of {rep['wall_points_judged']}; "
-              f"{rep['extra_roofs']} built roof(s) no row accounts for ({'gated' if rep['extra_roofs_gated'] else 'counted, not gated'})")
+              f"{rep['extra_roofs']} built roof(s) no row accounts for ({'gated' if rep['extra_roofs_gated'] else 'counted, not gated'}); "
+              f"footprints served as: {', '.join(f'{n} {s}' for s, n in rep['frames'].items())}")
         print(f"[buildings] {rep['verdict']}")
     if out:
         out.write_text(json.dumps(rep, indent=1), encoding="utf-8")

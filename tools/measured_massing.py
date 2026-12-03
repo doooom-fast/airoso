@@ -13,14 +13,25 @@ group that says ``"measured": true`` (track.config.json scenery.bespoke.blocks) 
                                       the rows these walls ride: it says "not surveyed", not a facade
     its roof's colour class           white / tan / dark, the class the planner READ off the aerial inside the footprint
 
-and refuses everything else: a form, a skin, a parapet, a ridge, a rooftop unit. Nothing is coerced (a height of true, "12"
-or a missing source is a refusal, never a guess), and every row must say where its numbers come from (``source``).
+and refuses everything else: a skin, a parapet, a ridge, a rooftop unit, a class form. Nothing is coerced (a height of
+true, "12" or a missing source is a refusal, never a guess), and every row must say where its numbers come from (``source``).
+
+FLAT IS A MEASUREMENT TOO (2026-12-02, after PLAYBOX Codex's roof audit: of 874 audited Denver roof levels 606 measured flat
+or low-slope, 268 did not, and 7 had a measured raised rim). A row says what its roof was MEASURED to be (``roof_form``) and
+who measured it (``roof_form_source``); only "flat" is stood. And a row may carry a HOLD, the reason someone who measured it
+would not stand it yet. A row is HELD when it names a ``hold``, when its ``roof_form`` is not "flat", or when it carries a
+measured rim (``roof_rim_m`` over 0: this form builds no rim). A held row is NOT STOOD, and that is said, not hidden; it
+stands only where the group's ``accept_holds`` names its key with the reason it is accepted anyway, and then it stands flat
+at its height with that reason on record. An acceptance for a row that is not held is refused (a stale one hides nothing).
 
 This module is pure Python (no bpy, no numpy): tools/author_bespoke_blend.py calls it for a measured group, and
 tools/building_gate.py judges the built result against the same rows with it.
 
     row = {"key": "drcog190", "building": 173, "footprint_lonlat": [[lon, lat], ...], "wall_h_m": 16.76,
-           "ground_navd88_m": 1608.12, "roof": "tan", "source": "DRCOG Building Roofprints 2024, roofprint 190 ..."}
+           "ground_navd88_m": 1608.12, "roof": "tan", "source": "DRCOG Building Roofprints 2024, roofprint 190 ...",
+           "roof_form": "flat", "roof_form_source": "roof audit ...: flat/low-slope, 1.5 deg; no continuous rim"}
+    held = {..., "roof_form": "mixed/unresolved", "roof_form_source": "...", "hold": "roof form unresolved ..."}
+    group = {"file": "...", "measured": true, "accept_holds": {"<key>": "<why it is stood anyway>"}}
 
 How a row stands, in the author's own terms (no new placement code): form "flat", walls on the TILTUP row, and the
 ledger-0083 pass-4b ``set_in`` placement, whose rule is exactly this one ("every height of the row is over its MEASURED low
@@ -35,7 +46,9 @@ ROW = "TILTUP"                                   # the engine row a measured wal
 NEUTRAL_DIFFUSE = "concrete_plain_diffuse.jpg"   # tools/make_owned_surfaces.py, CC0, generated: plain cast concrete, no joints
 NEUTRAL_NORMAL = "concrete_plain_normal.jpg"
 ROOF_CLASSES = ("white", "tan", "dark")          # tools/plan_buildings.py's colour classes, read off the aerial
-ROW_KEYS = ("key", "building", "footprint_lonlat", "wall_h_m", "ground_navd88_m", "roof", "source")
+ROW_KEYS = ("key", "building", "footprint_lonlat", "wall_h_m", "ground_navd88_m", "roof", "source",
+            "roof_form", "roof_form_source", "roof_rim_m", "hold")
+FLAT = "flat"                                    # the one measured roof form this module stands
 GROUP_REFUSED = ("skin", "eave_overhang_m", "rake_m", "fascia_m", "base_grime_m", "rooftop_units", "post_collider",
                  "post_step_m", "canopy_roof")   # the ledger-0094 detail keys: each is a look, none is a measurement
 H_MAX_M = 1000.0                                 # a height past this is a unit error (feet, millimetres), not a building
@@ -62,7 +75,41 @@ def check_group(group):
     for k in GROUP_REFUSED:
         if k in group:
             out.append(f"\"{k}\" is a look, not a measurement: a measured group takes none")
+    acc = group.get("accept_holds")
+    if acc is not None:
+        if not isinstance(acc, dict):
+            out.append("\"accept_holds\" is an object of row key -> the reason its hold is accepted")
+        else:
+            for k, why in acc.items():
+                if not isinstance(why, str) or not why.strip():
+                    out.append(f"accept_holds[{k!r}] gives no reason (a non-empty string): a hold is accepted for a reason or not at all")
     return out
+
+
+def accepted(group):
+    """{row key: reason} of a checked measured group"""
+    acc = group.get("accept_holds")
+    return dict(acc) if isinstance(acc, dict) else {}
+
+
+def hold_of(row):
+    """why a checked row (check_row's) is held, or None: its own hold, a roof not measured flat, a measured rim"""
+    why = []
+    if row.get("hold"):
+        why.append(row["hold"])
+    if row["roof_form"] != FLAT:
+        why.append(f"its roof was measured {row['roof_form']!r}, not flat: stood flat, its walls would be taller than its eaves")
+    if row.get("roof_rim_m"):
+        why.append(f"a raised rim of {row['roof_rim_m']:g} m was measured, which this form does not build")
+    return "; ".join(why) or None
+
+
+def stale_acceptances(rows, group):
+    """refusals for accept_holds entries that accept nothing: a key not in the file, or a row that is not held"""
+    held = {r["key"] for r in rows if hold_of(r)}
+    keys = {r["key"] for r in rows}
+    return [f"accept_holds names {k!r}, " + ("which is not held" if k in keys else "which is not a row of this file")
+            for k in sorted(accepted(group)) if k not in held]
 
 
 def check_row(b):
@@ -101,17 +148,36 @@ def check_row(b):
     bid = b.get("building")
     if bid is not None and (isinstance(bid, bool) or not isinstance(bid, (int, str))):
         return f"block {key}: building {bid!r} is not an id (an integer or a string)", None
-    return None, {"key": key, "footprint_lonlat": [[float(p[0]), float(p[1])] for p in ring], "wall_h_m": float(h),
-                  "ground_navd88_m": float(g), "roof": roof, "source": src}
+    form, form_src = b.get("roof_form"), b.get("roof_form_source")
+    if not isinstance(form, str) or not form.strip():
+        return f"block {key}: no roof_form (what its roof was MEASURED to be: \"flat\", or the measurer's own word for anything else)", None
+    if not isinstance(form_src, str) or not form_src.strip():
+        return f"block {key}: no roof_form_source (who measured its roof {form!r}, and how)", None
+    rim = b.get("roof_rim_m")
+    if rim is not None and (not _number(rim) or not 0.0 <= rim <= 10.0):
+        return f"block {key}: roof_rim_m {rim!r} is not a measured rim in metres (a number from 0 to 10)", None
+    hold = b.get("hold")
+    if "hold" in b and (not isinstance(hold, str) or not hold.strip()):
+        return f"block {key}: hold {hold!r} is not a reason (a non-empty string); leave the key out where nothing holds it", None
+    row = {"key": key, "footprint_lonlat": [[float(p[0]), float(p[1])] for p in ring], "wall_h_m": float(h),
+           "ground_navd88_m": float(g), "roof": roof, "source": src, "roof_form": form.strip(), "roof_form_source": form_src}
+    if rim:
+        row["roof_rim_m"] = float(rim)
+    if hold:
+        row["hold"] = hold
+    return None, row
 
 
 def author_row(b, elev0):
     """(why, None) or (None, the row tools/author_bespoke_blend.py's blocks body stands): flat, on the neutral row, its roof
     at ground_navd88_m + wall_h_m. ``elev0`` is the origin's elevation (centerline.local.json origin.elev_m): the scene's
-    z = elevation - elev0."""
+    z = elevation - elev0. Whether the row may stand at all (hold_of, the group's accept_holds) is the caller's question,
+    asked before this."""
     why, row = check_row(b)
     if why:
         return why, None
+    for k in ("roof_form", "roof_form_source", "roof_rim_m", "hold"):     # judged by hold_of before this; not the author's keys
+        row.pop(k, None)
     g = row.pop("ground_navd88_m")
     row.update({"form": "flat", "skin": ROW.lower(),
                 "set_in": {"ground_navd88": g},                       # on the built ground: ledger 0083 pass 4b's placement

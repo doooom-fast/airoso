@@ -17,6 +17,10 @@ group that says ``"measured": true`` (track.config.json scenery.bespoke.blocks, 
                 them (1ROAD* / 1KERB*): none may stand on either.
     EXTRA       a built roof no measured row accounts for. Gated only when every blocks group is measured and the
                 config stands no other building; otherwise counted and printed.
+    HELD        a row that is held (its own "hold", a roof not measured flat, a measured rim: tools/measured_massing.py
+                hold_of) and that the group's accept_holds does not name must NOT be built: a roof over its outline at
+                its measured elevation fails the gate. Held and accepted, it is judged as any row and its hold and the
+                reason are printed. An acceptance that accepts nothing (not held, or not a row) fails too.
 
     python tools/building_gate.py <project> [--obj <gate obj>] [--json <out>]
 
@@ -50,6 +54,7 @@ CELL = 8.0            # triangle bucket (m)
 WELD = 2              # decimals: faces are re-joined through positions within 1 cm (the exporter splits vertices per face)
 BOX_PAD_M = 0.5       # a row's box grown by this when looking for its roof and its walls
 LEVEL_M = 0.02        # roof triangles within this of each other in height are one level
+HELD_BUILT_IOU = 0.25  # [invented] a roof over this share of a HELD row's outline, at its measured elevation, is that row built
 LEVELS_TRIED = 4      # the largest levels over a row that are tried for its roof
 WALK_M = 0.5          # the row's outline is walked at this spacing for the ROAD check (a long wall has no vertex mid-span)
 
@@ -67,12 +72,19 @@ def measured_rows(proj: Path):
         if why_g:
             bad += [f"{g.get('file') or 'a measured blocks group'}: {w}" for w in why_g]
             continue
+        mine = []
         for b in json.loads((proj / g["file"]).read_text(encoding="utf-8")):
             why, row = massing.check_row(b)
             if why:
                 bad.append(why)
             else:
-                rows.append(dict(row, building=b.get("building")))
+                mine.append(dict(row, building=b.get("building")))
+        bad += [f"{g['file']}: {w}" for w in massing.stale_acceptances(mine, g)]
+        acc = massing.accepted(g)
+        for row in mine:
+            row["_hold"] = massing.hold_of(row)
+            row["_accepted"] = acc.get(row["key"]) if row["_hold"] else None
+        rows += mine
     only = bool(groups) and all(massing.is_measured(g) for g in groups) and not spec.get("buildings")
     return rows, bad, only
 
@@ -193,7 +205,25 @@ def run(proj: Path, obj: Path | None = None):
             if best is None or v > best[0]:
                 best = (v, ids)
         row = {"key": r["key"], "building": r.get("building"), "source": r["source"], "wall_h_m": r["wall_h_m"],
-               "area_m2": round(massing.ring_area(ring), 1), "roof_z_want": round(want, 3)}
+               "area_m2": round(massing.ring_area(ring), 1), "roof_z_want": round(want, 3),
+               "roof_form": r["roof_form"], "hold": r["_hold"], "hold_accepted_because": r["_accepted"]}
+        if r["_hold"] and not r["_accepted"]:
+            # held and not accepted: nothing may stand for it. "Built" = a roof level over its outline AT its measured
+            # elevation (a podium's roof running under a held tower's outline is another height and is not it)
+            stood = None
+            for lvl, ids in levels.items():
+                if abs(lvl * LEVEL_M - want) <= ROOF_TOL_M:
+                    v = massing.iou(ring, [tris[ti][0] for ti in ids], SCAN_M)
+                    stood = v if stood is None or v > stood else stood
+            built = stood is not None and stood >= HELD_BUILT_IOU
+            row.update({"held_not_built": not built, "iou": round(stood or 0.0, 4), "roof_z_built": None, "roof_err_m": None,
+                        "roof_spread_m": None,
+                        "why": (f"HELD and built anyway (a roof over {stood:.0%} of its outline at its measured elevation); "
+                                f"the config accepts no reason for it. Hold: {r['_hold']}") if built else None})
+            row["_ring"] = ring
+            row["_skip_walls"] = True
+            out.append(row)
+            continue
         if best is None or best[0] <= 0.0:
             row.update({"iou": 0.0, "roof_z_built": None, "roof_err_m": None, "roof_spread_m": None,
                         "why": "no built roof over its outline"})
@@ -218,6 +248,10 @@ def run(proj: Path, obj: Path | None = None):
     wall_pts = {(round(V[i][0], WELD), round(V[i][2], WELD)) for fc in faces["wall"] for i in fc}
     on_road = on_kerb = judged = 0
     for row, box in zip(out, boxes):
+        if row.pop("_skip_walls", False):                  # a held row that is not built has no walls to read
+            row.update({"wall_points": 0, "on_road": 0, "on_kerb": 0})
+            del row["_ring"]
+            continue
         mine = [p for p in wall_pts if box[0] <= p[0] <= box[1] and box[2] <= p[1] <= box[3]]
         ring = row["_ring"]
         for (x0, z0), (x1, z1) in zip(ring, ring[1:] + ring[:1]):
@@ -237,7 +271,9 @@ def run(proj: Path, obj: Path | None = None):
     hard_extra = only and bool(extra)
     rep.update({
         "rows": out, "roof_islands_built": n_islands, "extra_roofs": len(extra), "extra_roofs_gated": only,
-        "iou_min": min((r["iou"] for r in out), default=None),
+        "held_not_built": sum(1 for r in out if r.get("held_not_built")),
+        "held_accepted": sum(1 for r in out if r.get("hold") and r.get("hold_accepted_because")),
+        "iou_min": min((r["iou"] for r in out if not r.get("held_not_built")), default=None),
         "roof_err_m": {"min": min((r["roof_err_m"] for r in out if r["roof_err_m"] is not None), default=None),
                        "max": max((r["roof_err_m"] for r in out if r["roof_err_m"] is not None), default=None)},
         "wall_points_judged": judged, "on_road": on_road, "on_kerb": on_kerb, "failed_rows": len(failed),
@@ -259,11 +295,17 @@ def main(argv=None):
         for w in rep["refused_rows"]:
             print(f"[buildings] refused: {w}")
         for r in rep["rows"]:
+            if r.get("held_not_built"):
+                print(f"[buildings] {r['key']}: HELD, not built (as it should be): {r['hold']}")
+                continue
+            if r.get("hold") and r.get("hold_accepted_because"):
+                print(f"[buildings] {r['key']}: held ({r['hold']}); built because the config accepts it: {r['hold_accepted_because']}")
             err = "-" if r["roof_err_m"] is None else f"{r['roof_err_m']:+.3f}"
             print(f"[buildings] {r['key']}: {r['area_m2']} m2, wall {r['wall_h_m']} m; IoU {r['iou']:.4f}; roof {err} m off its "
                   f"measured elevation; {r['wall_points']} wall points, {r['on_road']} on the road, {r['on_kerb']} on a kerb"
                   + (f"  <-- {r['why']}" if r.get("why") else ""))
-        print(f"[buildings] {rep['measured_rows']} measured row(s): {rep['failed_rows']} failed; IoU min {rep['iou_min']} "
+        print(f"[buildings] {rep['measured_rows']} measured row(s): {rep['held_not_built']} held and not built, "
+              f"{rep['held_accepted']} held and accepted by the config; {rep['failed_rows']} failed; IoU min {rep['iou_min']} "
               f"(floor {IOU_MIN}); roof error {rep['roof_err_m']['min']} .. {rep['roof_err_m']['max']} m (within {ROOF_TOL_M}); "
               f"{rep['on_road']} wall point(s) on the road, {rep['on_kerb']} on a kerb, of {rep['wall_points_judged']}; "
               f"{rep['extra_roofs']} built roof(s) no row accounts for ({'gated' if rep['extra_roofs_gated'] else 'counted, not gated'})")

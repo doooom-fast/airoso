@@ -223,21 +223,40 @@ carried `source/bespoke/buildings.json` (2,203 rows; 3 left out as under 4 m²).
 ## The pilot block as measured massing (2026-12-02)
 
 Colfax's north side from Grant St to Sherman St, beside the grid: buildings 173 (roofprints 188, 189, 190) and 96
-(roofprint 103). `measured_rows.py` writes `source/bespoke/buildings.pilot.json` straight from the tables above, with
-`measured_notes.json`'s readings as each row's `_note`:
+(roofprint 103). `measured_rows.py` writes `source/bespoke/buildings.pilot.json` straight from the tables above and from
+`roof_audit.pilot.json`, with `measured_notes.json`'s readings as each row's `_note`:
 
 `python tracks/denver-grand-prix/source/buildings/measured_rows.py tracks/denver-grand-prix tracks/denver-grand-prix/source/bespoke/buildings.pilot.json 173 96`
 
-A row carries the footprint, DRCOG's height, DRCOG's ground for the building, the roof's colour class and a `source`
-line, and nothing the planner invents. `track.config.json` `scenery.bespoke.blocks` stands the file with
-`"measured": true` (`tools/measured_massing.py`): one flat roof per roofprint at ground + height, walls to the built ground,
-the neutral plain concrete. `tools/building_gate.py` compares what was built with these rows.
+`roof_audit.pilot.json` is four rows of **PLAYBOX Codex's** roof audit (bridge request 45), copied here because the rows are
+built from them; the file says whose it is and gives the full table's sha256. It is not this folder's measurement.
 
-What a flat top at DRCOG's height is and is not:
-- **Building 173** has flat roofs behind parapets (2022 aerial). The lidar reads the membrane at 16.56 m and the parapet
-  tops at 17.12 m; the roof stands at DRCOG's 16.76 m, between them.
-- **Building 96** has a hipped clay-tile roof (2022 aerial). DRCOG's 22.56 m is its highest point and the lidar's median roof
-  return is 1.5 m under it, so the flat top makes its street wall too tall by the roof's rise. That rise is not measured
-  yet: `tools/lidar_roof_forms.py` on the G10 would fit it.
-- The roof colour class is one of three (white, tan, dark). Building 96's red tile reads "tan".
-- Facades, parapets, cornices and the ground between kerb and wall are not built.
+A row carries the footprint, DRCOG's height, DRCOG's ground for the building, the roof's colour class, the roof form the
+audit MEASURED with its plane and rim numbers, a `source` line, and a `hold` where there is a reason not to stand it. It
+carries nothing the planner invents. `track.config.json` `scenery.bespoke.blocks` stands the file with `"measured": true`
+(`tools/measured_massing.py`): a row measured flat and not held stands as one flat roof at ground + height, walls to the
+built ground, the neutral plain concrete. A held row is not stood unless the config accepts its hold by name with a reason.
+`tools/building_gate.py` compares what was built with these rows.
+
+| Roofprint | Building | Audit: height | Audit: roof form | Audit: edge rim | Hold | Built |
+|---|---|---|---|---|---|---|
+| `drcog188` | 173 | agree (p95 5.25 m, DRCOG 4.57) | flat/low-slope, 3.2° | no continuous rim (1 of 10 sectors raised) | none | yes, flat at 4.57 m |
+| `drcog189` | 173 | agree (11.29 / 11.58) | flat/low-slope, 1.4° | no continuous rim (1 of 9) | none | yes, flat at 11.58 m |
+| `drcog190` | 173 | agree (17.12 / 16.76) | flat/low-slope, 1.5° | no continuous rim (2 of 11) | none | yes, flat at 16.76 m |
+| `drcog103` | 96 | agree (22.67 / 22.56) | **mixed/unresolved**: planes at 25.6° and 26.4°, each under 18 % of the samples | uncertain | **roof form unresolved** | **no** |
+
+- **Building 173** is flat because it was measured flat, and has no parapet because no rim was measured. The 2022 aerial
+  shows membrane roofs behind low parapets with a pediment over each wing's street front; the audit does not resolve a
+  continuous rim, so none is built.
+- **Building 96** is left out. The audit and the 2022 aerial agree it is not flat (a hipped clay-tile roof). DRCOG's 22.56 m
+  is its highest point; the roof's returns run from 19.70 m (p10) to 22.67 m (p95). A flat top would stand 2.9 m above the
+  roof's lower returns. Its measured form is not fitted yet; when it is, the row can stand in that form. The config accepts
+  no reason to stand it flat meanwhile.
+- The audit's ground is a ring's median (1608.3–1608.6 m for building 173, spread up to 1.4 m between p10 and p90); the rows
+  stand on DRCOG's common lowest ground (1608.12 m), 0.2–0.5 m lower. The built roofs are therefore that much lower than a
+  roof stood on the audit's datum would be; both are inside the audit's own agreement. As absolute elevations, the built
+  roofs against the lidar's median roof surface (the audit's ground ring + p50) are −0.39 m (`drcog188`), +0.22 m
+  (`drcog189`) and −0.25 m (`drcog190`).
+- The roof colour class is one of three (white, tan, dark).
+- None of the four roofprints has a hole in the source.
+- Facades, parapets, cornices, pediments and the ground between kerb and wall are not built.

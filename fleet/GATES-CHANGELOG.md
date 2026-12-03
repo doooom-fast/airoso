@@ -28,6 +28,7 @@ it says so and passes; no other track's config names the key (`tests/tools/test_
 | ROOF | the built roof's height against ground_navd88_m + wall_h_m less the origin's elevation | `ROOF_TOL_M` 0.30 m ⚠ invented; level within `FLAT_M` 0.02 m ⚠ invented | 0.30 is `tools/house_seat_check.py` `SET_IN_TOL_M`, which reads the same roofs |
 | ROAD | every wall and collider vertex in a row's box and its outline walked every 0.5 m, against built 1ROAD* and 1KERB* triangles | 0 on either | a wall on the carriageway is never right |
 | EXTRA | built roofs no measured row accounts for | 0, gated only where every blocks group is measured and no hand-measured building is declared; otherwise counted | a mixed track's other roofs are not this gate's |
+| HELD | a held row (its own `hold`, a roof not measured flat, a measured rim) that the group's `accept_holds` does not name, with a roof over its outline at its measured elevation | built over `HELD_BUILT_IOU` 0.25 of its outline ⚠ invented = fail; an acceptance with no reason, or one that accepts nothing, = fail | PLAYBOX Codex's roof audit (bridge request 45): 397 of 874 audited Denver roof levels carry a hold, 268 were not measured flat, 7 have a measured rim. A held polygon is left out and said, or stood for a reason on record |
 
 Hard: exit 1 stops the chain. A row the strict parser refuses (a wrong type, a look, no source) fails the gate as it fails the
 author. Nothing existing is loosened: `house_seat` now also runs on Denver, at its own unchanged limits.
@@ -35,14 +36,18 @@ author. Nothing existing is loosened: `house_seat` now also runs on Denver, at i
 One wiring note on `house_seat`: a measured row is placed like a set-in deck (its roof at a measured elevation) but is NOT
 declared in `data/house_seat.set_in.json`. Declared, the seat gate matched a 4.6 m tier to its 16.8 m neighbour's deck (the
 tiers of one building share outline points, and the gate takes "an island whose corners are a deck's ring" for that deck) and
-read "buried 2" on Denver's first build. Undeclared, the same four buildings are read by the gate's ordinary rules: floating
-0, sunken 0, buried 0, contact −0.49 .. −0.07 m. Their roofs are judged against their source by this gate instead, at the
+read "buried 2" on Denver's first build. Undeclared, the same buildings are read by the gate's ordinary rules: floating
+0, sunken 0, buried 0. Their roofs are judged against their source by this gate instead, at the
 same 0.30 m. Every other track's set-in rows are declared exactly as before.
 
-Proven: `tests/tools/test_measured_massing.py` (28 tests: a building stood as measured passes; a roof 0.35 m off, a building
+Proven: `tests/tools/test_measured_massing.py` (38 tests: a building stood as measured passes; a roof 0.35 m off, a building
 1.5 m aside, a missing building, a wall on the road and an unaccounted roof each fail; a tower inside its podium's outline and
-two equal-height neighbours sharing a wall are each read as themselves; a track with no measured group is "NOT ASKED"). First numbers, Denver's pilot block (four roofprints) on the Mac build: IoU 1.0000 each, roof error 0.000 m
-each, 0 of 2,286 wall and outline points on a road or kerb, no unaccounted roof.
+two equal-height neighbours sharing a wall are each read as themselves; a held row left unbuilt passes and is printed, a held
+row built with no accepted reason fails, an accepted one is built and judged, a stale acceptance fails; a track with no
+measured group is "NOT ASKED"). Denver's pilot block on the Mac build: three roofprints of building 173 built (IoU 1.0000
+each, roof error 0.000 m each, no wall or outline point on a road or kerb, no unaccounted roof) and building 96's roofprint
+held and not built (the audit reads its roof form unresolved, two planes at about 26 degrees). The same rows run against
+the earlier build, where building 96 still stood, fail on it as they should.
 
 ## 2026-11-30 — Race-only sign declarations require coverage in each Race layout
 

@@ -91,9 +91,15 @@ nothing more (`tools/measured_massing.py`):
 ```
 
 - **A row** is `key`, `footprint_lonlat`, `wall_h_m`, `ground_navd88_m`, `roof` (`white` / `tan` / `dark`, the class read off
-  the aerial), `source` (required: what measured this footprint and height), optional `building` and `_notes`. Anything else —
-  `form`, `skin`, `parapet_m`, `ridge_h_m`, `class` — is **refused**, as is a wrong type (`"12"`, `true`). Nothing is coerced
-  and nothing is dropped: a refusal fails the run.
+  the aerial), `source` (required: what measured this footprint and height), `roof_form` and `roof_form_source` (required:
+  what the roof was MEASURED to be, and by whom), optional `roof_rim_m`, `hold`, `building` and `_notes`. Anything else —
+  `form`, `skin`, `parapet_m`, `ridge_h_m`, `class` — is **refused**, as is a wrong type (`"12"`, `true`). Nothing is coerced:
+  a refusal fails the run.
+- **Flat is a measurement too.** Only `roof_form` `"flat"` is stood. A row is **held** when it names a `hold` (the reason
+  someone who measured it would not stand it yet), when its roof was measured anything but flat, or when it carries a
+  measured rim. A held row is **not stood**, and the author and the gate both say so. It stands only where the group names
+  it: `"accept_holds": {"<key>": "<the reason it is accepted>"}`. An acceptance with no reason, or for a row that is not
+  held, is refused. Denver's holds come from PLAYBOX Codex's roof audit (lidar plane fits and an edge-rim test per polygon).
 - **It stands** flat, its roof at `ground_navd88_m + wall_h_m` (an elevation, so the tiers of one building keep their
   measured steps whatever the built ground does), its walls down to the built ground on every side: the `set_in` placement
   on the built ground, `roof_z_m` past it.
@@ -101,7 +107,7 @@ nothing more (`tools/measured_massing.py`):
   (`concrete_plain_diffuse.jpg` / `_normal.jpg`, owned, CC0): "not surveyed", not a facade. Unbound, or shared with a block
   of another group, the author refuses.
 - **It is gated against its source** by `tools/building_gate.py` (chain step `buildings_source`): footprint IoU, roof height,
-  no wall on a road or kerb, no roof no row accounts for.
+  no wall on a road or kerb, no roof no row accounts for, and no held row built without an accepted reason.
 
 The planner is not in this path: its class, form and skin are exactly what a measured row may not carry. Denver's rows are
 written straight from the DRCOG tables by `tracks/denver-grand-prix/source/buildings/measured_rows.py`.

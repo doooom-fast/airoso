@@ -61,7 +61,10 @@ y = N, z = up). The collection is emptied first, so the tool is idempotent, and 
               roof at ground_navd88_m + wall_h_m (the set_in placement on the built ground, roof_z_m past it), its walls on
               the TILTUP row, which the track's texture_overrides must bind to the neutral plain concrete. A row naming a
               form, skin, parapet or ridge, a wrong type, or no source is refused (never coerced, never dropped); a block
-              of another group on the same row is refused. Absent = as before
+              of another group on the same row is refused. A row also says what its roof was MEASURED to be ("roof_form",
+              "roof_form_source") and may carry a "hold" or a measured "roof_rim_m": a HELD row (a hold, a roof not
+              measured flat, a measured rim) is not stood, and is printed, unless the group's "accept_holds" names its
+              key with a reason. Absent = as before
   pads        [{"key", "quad_lonlat": [4 corners in order]}]: a visual sheet draped PAD_LIFT_M over the ground on a PAD_CELL_M
               grid, cells over a road left out -> PADAPRON_<k>
   cards       [{"file", "prefix": "TREECARD", "clear_m"}]: {"cols", "rows", "points": [[lon, lat, cell, h, w], ...]}; crossed
@@ -814,6 +817,7 @@ def blocks(col, spec, proj, to_xy, ground, near_ground, paved, walls, bad):
     canopy_spare = Path(str((ovr0.get("BUILDING_METAL") or {}).get("diffuse", ""))).name == facades.ATLAS_DIFFUSE
     spare_used, siding_walls = [False], [0]
     measured_keys = set()                                  # 2026-12-02 (opt-in): the rows of every "measured": true group
+    measured_held = []                                     # ... and the rows of those groups left unstood on a hold
     for group in spec:
         auto = bool(group.get("auto"))
         for name in group.get("replace", []):
@@ -832,13 +836,27 @@ def blocks(col, spec, proj, to_xy, ground, near_ground, paved, walls, bad):
                 continue
         items = json.loads((proj / group["file"]).read_text(encoding="utf-8")) if group.get("file") else [group]
         kept0, drop0 = len(rows), len(dropped)
-        for b in items:
-            if measured:
-                why_m, b = massing.author_row(b, ELEV0)
+        if measured:
+            # every row is checked first, so a held row and a stale acceptance are known before anything stands
+            checked = [massing.check_row(b) for b in items]
+            bad.extend((w if w.startswith("block ") else f"{group['file']}: {w}") for w, _r in checked if w)
+            bad.extend(f"{group['file']}: {w}" for w in massing.stale_acceptances([r for _w, r in checked if r], group))
+            accept, hold_note, standing = massing.accepted(group), {}, []
+            for b, (why_m, row) in zip(items, checked):
                 if why_m:
-                    bad.append(why_m if why_m.startswith("block ") else f"{group['file']}: {why_m}")
                     continue
-                measured_keys.add(b["key"])
+                hold = massing.hold_of(row)
+                if hold and row["key"] not in accept:
+                    print(f"[bespoke] block {row['key']}: HELD, not stood: {hold}")
+                    measured_held.append(row["key"])
+                    continue
+                if hold:
+                    hold_note[row["key"]] = {"hold": hold, "accepted_because": accept[row["key"]]}
+                    print(f"[bespoke] block {row['key']}: held ({hold}) and stood: accepted because {accept[row['key']]}")
+                standing.append(massing.author_row(b, ELEV0)[1])
+                measured_keys.add(row["key"])
+            items = standing
+        for b in items:
             key, why = b["key"], None
             ring = inward_ring([to_xy(p) for p in b["footprint_lonlat"]])
             rim, inner = ring_points(ring, float(group.get("rim_step_m", BLOCK_RIM_STEP_M)))
@@ -1205,7 +1223,7 @@ def blocks(col, spec, proj, to_xy, ground, near_ground, paved, walls, bad):
                                       "deck_top": round(max(tops), 3), "deck_low": round(min(tops), 3),
                                       "ring_xy": [[round(x, 3), round(y, 3)] for x, y in ring]}
             if measured:
-                rows[-1]["measured"] = {"source": b["source"], "roof_z": round(eave, 3)}
+                rows[-1]["measured"] = {"source": b["source"], "roof_z": round(eave, 3), **hold_note.get(key, {})}
             if not auto:
                 print(f"[bespoke] block {key}: {skin}, walls {wall_h:.1f} m, {roof_note}, ground {lo:.2f}..{hi:.2f}, bottom {bottom:.2f}, eave {eave:.2f}")
         n_kept, n_drop = len(rows) - kept0, len(dropped) - drop0
@@ -1230,6 +1248,8 @@ def blocks(col, spec, proj, to_xy, ground, near_ground, paved, walls, bad):
         print(f"[bespoke] rooftop units: {units_stood[0]} stood, {len(units_dropped)} dropped (their box leaves the roof)")
         for d in units_dropped[:6]:
             print(f"[bespoke]   dropped {d}")
+    if measured_held and not measured_keys:
+        print(f"[bespoke] measured massing: 0 rows stood; {len(measured_held)} held and not stood ({', '.join(measured_held[:8])})")
     if measured_keys:
         # a measured wall wears the neutral material or nothing: the engine's own TILTUP row is tilt-up concrete panels
         row_of = lambda r: ("FARBLOCK_" if r["off_terrain"] else "BUILDING_") + massing.ROW
@@ -1240,7 +1260,8 @@ def blocks(col, spec, proj, to_xy, ground, near_ground, paved, walls, bad):
             bad.append(f"{len(mixed)} block(s) of another group ride the row measured massing binds to the neutral material "
                        f"({', '.join(mixed[:6])}{', ...' if len(mixed) > 6 else ''}): they would show it too")
         print(f"[bespoke] measured massing: {len([r for r in rows if r['key'] in measured_keys])} row(s) stood as measured "
-              f"(flat, roof at its measured elevation, neutral walls on {', '.join(sorted(used)) or 'no row'})")
+              f"(flat, roof at its measured elevation, neutral walls on {', '.join(sorted(used)) or 'no row'}); "
+              f"{len(measured_held)} held and not stood" + (f" ({', '.join(measured_held[:8])})" if measured_held else ""))
     if rows_atlas:
         bad += atlas_rows_check(rows_atlas, rows_legacy, ovr0)
     if spare_used[0]:

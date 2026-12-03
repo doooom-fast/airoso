@@ -346,8 +346,9 @@ class Slices:
         face_samples(ring, GAP_STEP_M) and ``grounds`` the built ground under each. A sample is missing when the mesh is
         not within GAP_TOL_M of it at its ground + a height of CAR_HEIGHTS_M; a sample with no ground is not judged and
         ends a run. Runs go round the outline, so one may turn a corner; it is given to the face that holds most of it:
-        {"length_m", "height_m", "face", "face_m", "from_m", "to_m", "centre_en", "faces"}"""
+        {"length_m", "height_m", "face", "face_m", "from_m", "to_m", "centre_en", "faces", "outline_m"}"""
         out, n = [], len(fine)
+        outline = round(sum(ln for _f, _d, ln, _x, _z in fine), 3)
         for h in CAR_HEIGHTS_M:
             miss = [g is not None and not self.at(x, z, g[0] + h, GAP_TOL_M) for (_f, _d, _l, x, z), g in zip(fine, grounds)]
             if not any(miss):
@@ -374,7 +375,8 @@ class Slices:
                 u = (a + b) / 2 / fm if fm else 0.0
                 out.append({"length_m": round(sum(ln for _f, _d, ln, _x, _z in run), 3), "height_m": h, "face": face,
                             "face_m": round(fm, 2), "from_m": round(a, 2), "to_m": round(b, 2),
-                            "centre_en": [round(x0 + u * (x1 - x0), 2), round(z0 + u * (z1 - z0), 2)], "faces": sorted(per)})
+                            "centre_en": [round(x0 + u * (x1 - x0), 2), round(z0 + u * (z1 - z0), 2)], "faces": sorted(per),
+                            "outline_m": outline})
         return sorted(out, key=lambda r: -r["length_m"])
 
     def cover(self, samples, grounds):
@@ -404,11 +406,15 @@ def face_samples(ring, step):
 
 def gap_said(key, what, g):
     """a run of missing mesh, said: the building, the face, the run's length and where it is"""
+    head = f"the {what} of {key} is missing at car height (ground + {g['height_m']:g} m) along "
+    tail = f" (the longest run allowed is {GAP_MAX_M:g} m)"
+    if g["length_m"] >= g["outline_m"] - 1e-6:             # nothing of it is there: no face and no place to name
+        return head + f"the whole of its outline, all {len(g['faces'])} faces, {g['length_m']:.2f} m" + tail
     turn = [f for f in g["faces"] if f != g["face"]]
-    return (f"the {what} of {key} is missing at car height (ground + {g['height_m']:g} m) along {g['length_m']:.2f} m of its "
-            f"outline: face {g['face']} ({g['face_m']:.2f} m long), from {g['from_m']:.2f} m to {g['to_m']:.2f} m along it"
-            + (f", and round the corner onto face {', '.join(str(f) for f in turn)}" if turn else "")
-            + f", centred at E {g['centre_en'][0]:.2f}, N {g['centre_en'][1]:.2f} (the longest run allowed is {GAP_MAX_M:g} m)")
+    more = ("" if not turn else f", and round the corner onto face {', '.join(str(f) for f in turn)}" if len(turn) <= 3
+            else f", and round the corners onto {len(turn)} more faces")
+    return (head + f"{g['length_m']:.2f} m of its outline: face {g['face']} ({g['face_m']:.2f} m long), from {g['from_m']:.2f} m to "
+            f"{g['to_m']:.2f} m along it{more}, centred at E {g['centre_en'][0]:.2f}, N {g['centre_en'][1]:.2f}" + tail)
 
 
 def lap_points(proj: Path):

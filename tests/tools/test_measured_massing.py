@@ -862,6 +862,9 @@ def test_control_5_a_collider_raised_off_the_ground_fails():
     good = _run(ONE)["rows"][0]
     assert good["collider_at_car_height"] == [1.0, 1.0] and good["walls_at_car_height"] == [1.0, 1.0] and good["why"] is None
     assert gate.CAR_HEIGHTS_M == (0.50, 1.20)
+    # nothing of the collider is there at car height: the run is the whole outline, and the message says so in one line
+    assert "the collider of a1 is missing at car height (ground + 0.5 m) along the whole of its outline, all 4 faces, 84.00 m" in row["why"]
+    assert row["collider_gap_max_m"] == 84.0 and "round the corner" not in row["why"]
     # raised only past the lower height: a car's bumper passes under, its roof would not
     half = _run(ONE, collider_from=28.0 + 0.9)["rows"][0]
     assert half["collider_at_car_height"] == [0.0, 1.0] and "a car would pass under or through it" in half["why"]
@@ -977,6 +980,18 @@ def test_an_opening_round_a_corner_is_one_run_given_to_the_face_that_holds_most_
     g = row["collider_gaps"][0]
     assert rep["verdict"] == "FAIL" and g["faces"] == [0, 1] and g["face"] == 0 and 0.6 <= g["length_m"] <= 0.8
     assert "and round the corner onto face 1" in row["why"] and "face 0 (100.00 m long)" in row["why"]
+    # an opening that takes in three other faces names them: here all of the east, north and west faces and both ends of
+    # the south one, given to the north face (the longest part)
+    wide = _run(LONG, openings=[{"mesh": "collider", "face": 0, "from": 60.0, "to": 100.0}] + [
+        {"mesh": "collider", "face": f, "from": 0.0, "to": 1000.0} for f in (1, 2, 3)] + [{"mesh": "collider", "face": 0, "from": 0.0, "to": 10.0}])
+    g = wide["rows"][0]["collider_gaps"][0]
+    assert g["faces"] == [0, 1, 2, 3] and g["face"] == 2 and g["length_m"] < g["outline_m"] == 244.0
+    assert "and round the corner onto face 0, 1, 3" in wide["rows"][0]["why"]
+    # past three they are counted, not listed (a roofprint has 150 faces), and a mesh missing everywhere is said in one line
+    rec = dict(g, faces=list(range(9)), face=4)
+    assert "and round the corners onto 8 more faces, centred at" in gate.gap_said("a1", "collider", rec)
+    assert gate.gap_said("a1", "wall", dict(rec, length_m=244.0)).startswith(
+        "the wall of a1 is missing at car height (ground + 0.5 m) along the whole of its outline, all 9 faces, 244.00 m (the longest")
 
 
 def test_every_face_is_walked_on_its_own_in_parts_no_longer_than_the_step():

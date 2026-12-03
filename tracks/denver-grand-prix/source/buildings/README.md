@@ -481,9 +481,11 @@ built road ribbon on this base (main's road).
   rows and within 1.0 m on 75. So where the two disagree it is the building's visible height over the real ground that is
   less than DRCOG's height figure, not the roof that is misplaced. The walls run down to the source's ground, and the
   house-seat gate reads a base more than 1.0 m under the lowest ground beneath an island as sunken: that is what leaves
-  buildings 12359 and 12535 out. Building 329802 has the same offset (its ground figure is 1.0 to 1.5 m under the built
-  ground at ten of its fourteen roofprints) and passes only because the gate judges its island by the lowest ground under
-  the whole ring (contact −0.95 m against −1.0). Neither the gate nor the placement rule is changed here.
+  buildings 12359 and 12535 out. Building 329802's figure is more than 1.0 m under the built ground at 9 of its fourteen
+  roofprints as well (up to 1.47 m), but its site falls 1.4 m across the building (built ground 17.96 to 19.35 m
+  under its walls) and the figure is its low corner: the gate judges an island by the lowest ground under its whole ring,
+  finds the base 0.35 m under it, and passes. Of the buildings stood, the nearest to the line is 2077 (0.77 m against
+  1.0). Neither the gate nor the placement rule is changed here.
 - **Colliders.** A row within 60 m of the lap carries a collider; the gate requires one within 50 m. The terrain under
   these buildings is the 10 m grid, whose triangles reach 14.2 m on an edge, so each group declares the pilot's
   `collider_tri_m` 14.5. Rows past 60 m (all of buildings 1112, 1420, 12389 and 328189, and the far roofprints of 2077,

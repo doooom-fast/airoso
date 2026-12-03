@@ -24,6 +24,14 @@ measured rim (``roof_rim_m`` over 0: this form builds no rim). A held row is NOT
 stands only where the group's ``accept_holds`` names its key with the reason it is accepted anyway, and then it stands flat
 at its height with that reason on record. An acceptance for a row that is not held is refused (a stale one hides nothing).
 
+THE ROWS ARE NOT THEIR OWN AUTHORITY (2026-12-03, after PLAYBOX Codex's Windows review of the first gate: a row whose
+source id had been changed, a held row deleted from the file, a duplicated row and a missing collider each passed). A
+measured group names its AUTHORITY: the buildings the block declares, and the tables its rows come from, each pinned by
+sha256 in the config (``authority``, see AUTHORITY below). The expected rows are DERIVED here from those tables, joined
+on roofprint key AND building id (expected_rows), and the rows file must be exactly that set: every roofprint of every
+declared building, built or held, once, with the tables' own ids, footprint, height, ground and hold (compare_rows). The
+author and the gate both refuse anything else, and the gate judges the built scene against the derived rows.
+
 This module is pure Python (no bpy, no numpy): tools/author_bespoke_blend.py calls it for a measured group, and
 tools/building_gate.py judges the built result against the same rows with it.
 
@@ -40,7 +48,10 @@ block) the ledger-0082 pass-3 ``roof_z_m`` placement, the roof at its measured e
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import math
+from pathlib import Path
 
 ROW = "TILTUP"                                   # the engine row a measured wall rides (BUILDING_TILTUP / FARBLOCK_TILTUP)
 NEUTRAL_DIFFUSE = "concrete_plain_diffuse.jpg"   # tools/make_owned_surfaces.py, CC0, generated: plain cast concrete, no joints
@@ -75,6 +86,7 @@ def check_group(group):
     for k in GROUP_REFUSED:
         if k in group:
             out.append(f"\"{k}\" is a look, not a measurement: a measured group takes none")
+    out += check_authority(group.get("authority"))
     acc = group.get("accept_holds")
     if acc is not None:
         if not isinstance(acc, dict):
@@ -304,3 +316,237 @@ def in_ring(ring, x, y):
         if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
             inside = not inside
     return inside
+
+
+# --- the authority: the tables the rows come from, pinned, and the set the block must hold (2026-12-03) ------------------
+#
+#   "authority": {
+#     "buildings": [173, 96],                       every roofprint of each of these is expected, built or held
+#     (each "sha256" is sha256_file's: the file's sha256 with CR LF read as LF, so it is the same on a Windows checkout)
+#     "table": {"file": ..., "sha256": ..., "label": ...},   one row per roofprint: key, object_id, building_id, type,
+#                                                    drcog_height_m (the source's height, m), ground_ft (its ground, whole
+#                                                    feet), held (a reason or null), post_2020 (bool), lidar_verdict,
+#                                                    lidar_2020 {p95_m, n_roof, ground_m}
+#     "plan":  {"file": ..., "sha256": ...},         the planned rows: key -> footprint_lonlat, roof (the colour class)
+#     "audit": {"file": ..., "sha256": ..., "label": ...}    {"rows": {key: {building_id, stereo_height_m, verdict,
+#                                                    roof_form, dominant_slope_deg, plane_inlier_share,
+#                                                    second_plane_slope_deg, second_plane_share, edge_rim, edge_rim_est_m,
+#                                                    edge_sectors_usable, edge_sectors_raised, height_p10_m / _p50_m /
+#                                                    _p95_m, ground_z_m, source_hold, hold_or_review}}}
+#   }
+#
+# The field names are the Denver building plan's and PLAYBOX Codex's roof audit's: the first tables of this kind, and so far
+# the only ones. A second source with other names gets its own derivation beside this one, not a guess here.
+
+AUTHORITY_TABLES = ("table", "plan", "audit")
+AUDIT_FLAT = "flat/low-slope"            # the audit's word for a roof it measured flat
+AUDIT_RIM = "supported raised rim"       # ... and for a rim it resolved
+FT = 0.3048
+RING_TOL_DEG = 1e-9                      # a footprint point equals the plan's within this (about 0.1 mm)
+NUM_TOL = 1e-9
+
+
+def sha256_file(path):
+    """the pin of a table: the sha256 of its bytes with every CR LF read as LF. On a file with LF endings that is its
+    plain sha256 (sha256sum gives the same); a Windows checkout of the same text file (.gitattributes: * text=auto) pins
+    the same."""
+    return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def check_authority(spec):
+    """refusals for a measured group's ``authority`` (its shape only; the files are read by load_authority)"""
+    if spec is None:
+        return ["a measured group names its \"authority\": the buildings it declares and the pinned tables its rows come from"]
+    if not isinstance(spec, dict):
+        return ["\"authority\" is an object: buildings, table, plan, audit"]
+    out = []
+    ids = spec.get("buildings")
+    if (not isinstance(ids, list) or not ids
+            or any(isinstance(i, bool) or not isinstance(i, int) for i in ids) or len(set(ids)) != len(ids)):
+        out.append("authority.buildings is a non-empty list of distinct building ids (integers): the set the block must hold")
+    for name in AUTHORITY_TABLES:
+        tb = spec.get(name)
+        if not isinstance(tb, dict) or not isinstance(tb.get("file"), str) or not tb["file"].strip():
+            out.append(f"authority.{name} names a file")
+            continue
+        sha = tb.get("sha256")
+        if not isinstance(sha, str) or len(sha) != 64 or any(c not in "0123456789abcdef" for c in sha):
+            out.append(f"authority.{name}.sha256 is the file's sha256 (64 lower-case hex digits): an unpinned table is not an authority")
+    for name in ("table", "audit"):
+        tb = spec.get(name)
+        if isinstance(tb, dict) and (not isinstance(tb.get("label"), str) or not tb["label"].strip()):
+            out.append(f"authority.{name}.label says whose table it is (it is written into every row's source line)")
+    extra = sorted(k for k in spec if k not in AUTHORITY_TABLES + ("buildings",) and not str(k).startswith("_"))
+    if extra:
+        out.append(f"authority carries {', '.join(extra)}: it takes buildings, table, plan, audit (and _notes)")
+    return out
+
+
+def load_authority(proj, spec):
+    """(tables, refusals): each pinned file read, its sha256 checked against the pin. ``proj`` is the folder the paths are
+    relative to (the track's, or the workshop project the chain synced it into)."""
+    proj, tables, out = Path(proj), {}, []
+    for name in AUTHORITY_TABLES:
+        path = proj / spec[name]["file"]
+        if not path.exists():
+            out.append(f"authority.{name}: {spec[name]['file']} is not there")
+            continue
+        got = sha256_file(path)
+        if got != spec[name]["sha256"]:
+            out.append(f"authority.{name}: {spec[name]['file']} is not the pinned file (sha256 {got[:16]}..., pinned "
+                       f"{spec[name]['sha256'][:16]}...): a table changes only together with its pin")
+            continue
+        tables[name] = json.loads(path.read_text(encoding="utf-8"))
+    return tables, out
+
+
+def _unique(rows, what, key=lambda r: r["key"]):
+    """({key: row}, refusals for a key met twice)"""
+    seen, out = {}, []
+    for r in rows:
+        k = key(r)
+        if k in seen:
+            out.append(f"{what}: {k!r} is there twice")
+        seen[k] = r
+    return seen, out
+
+
+def expected_rows(proj, spec):
+    """(rows, refusals): THE ROWS THE BLOCK MUST HOLD, derived from the pinned tables: every roofprint of every declared
+    building, in the order the buildings are declared and by object id within one, joined to the plan and the audit on its
+    key AND its building id. A join that does not hold is a refusal, never a row quietly made of half a match."""
+    tables, out = load_authority(proj, spec)
+    if out:
+        return [], out
+    table = tables["table"]
+    plan, dup = _unique(tables["plan"], "authority.plan")
+    out += dup
+    _t, dup = _unique(table, "authority.table")
+    out += dup
+    audit = tables["audit"].get("rows") if isinstance(tables["audit"], dict) else None
+    if not isinstance(audit, dict):
+        return [], out + ["authority.audit holds no \"rows\" object"]
+    t_label, a_label = spec["table"]["label"], spec["audit"]["label"]
+    rows = []
+    for bid in spec["buildings"]:
+        mine = sorted((t for t in table if t["building_id"] == bid), key=lambda t: t["object_id"])
+        if not mine:
+            out.append(f"building {bid}: no roofprint of it in authority.table")
+        for t in mine:
+            k = t["key"]
+            p = plan.get(k)
+            if p is None:
+                out.append(f"{k} (building {bid}): no footprint for it in authority.plan, so it cannot be a row; a block that "
+                           "declares this building cannot be stood as measured until it has one")
+                continue
+            a = audit.get(k)
+            holds = []
+            if t.get("held"):
+                holds.append(f"{t_label}: {t['held']}")
+            if t.get("post_2020"):
+                holds.append(f"{t_label}: no roof stood there in the 2020 lidar")
+            li = t.get("lidar_2020") or {}
+            src = (f"{t_label}: roofprint {t['object_id']} of building {bid} ({t['type']}), "
+                   f"{round(t['drcog_height_m'] / FT)} ft stereo height over the building's ground at {t['ground_ft']} ft; "
+                   f"2020 USGS lidar, the plan's own check: {t['lidar_verdict']} (roof p95 {li.get('p95_m')} m over "
+                   f"{li.get('n_roof')} returns, ground {li.get('ground_m')} m)")
+            rim = None
+            if a is None:
+                holds.append(f"{a_label}: this polygon is not in it, so its roof form and rim are not measured")
+                form, form_src = "unresolved", f"not in the {a_label}"
+            else:
+                if a.get("building_id") != bid:
+                    out.append(f"{k}: authority.table has it in building {bid}, authority.audit in building "
+                               f"{a.get('building_id')!r}: the two do not join")
+                    continue
+                if not _number(a.get("stereo_height_m")) or abs(a["stereo_height_m"] - t["drcog_height_m"]) > 0.005:
+                    out.append(f"{k}: authority.table gives its height as {t['drcog_height_m']} m, authority.audit measured "
+                               f"against {a.get('stereo_height_m')!r} m: the two do not join")
+                    continue
+                if a["verdict"] != "agree":
+                    holds.append(f"{a_label}: height verdict {a['verdict']!r} (lidar p95 {a['height_p95_m']} m against "
+                                 f"{a['stereo_height_m']} m)")
+                for c in ("source_hold", "hold_or_review"):
+                    if a.get(c):
+                        holds.append(f"{a_label}: {a[c]}")
+                form = FLAT if a["roof_form"] == AUDIT_FLAT else (a["roof_form"] or "unresolved")
+                plane = (f"dominant plane {a['dominant_slope_deg']} deg holding {round(100 * a['plane_inlier_share'])} % of "
+                         "the samples" if a.get("dominant_slope_deg") is not None else "no plane fitted")
+                if a.get("second_plane_slope_deg") is not None:
+                    plane += f", a second at {a['second_plane_slope_deg']} deg holding {round(100 * (a.get('second_plane_share') or 0))} %"
+                form_src = (f"{a_label}, 2020 lidar: {a['roof_form'] or 'no form'}; {plane}; edge rim: {a['edge_rim']} "
+                            f"({a['edge_sectors_raised']} of {a['edge_sectors_usable']} usable sectors raised); roof returns "
+                            f"p10 / p50 / p95 {a['height_p10_m']} / {a['height_p50_m']} / {a['height_p95_m']} m over its ground ring")
+                src += f"; {a_label}: {a['verdict']} (p95 {a['height_p95_m']} m over ground {a['ground_z_m']} m)"
+                if a["edge_rim"] == AUDIT_RIM and a.get("edge_rim_est_m"):
+                    rim = a["edge_rim_est_m"]
+            row = {"key": k, "building": bid, "footprint_lonlat": p["footprint_lonlat"], "wall_h_m": t["drcog_height_m"],
+                   "ground_navd88_m": round(t["ground_ft"] * FT, 2), "roof": p["roof"], "roof_form": form,
+                   "roof_form_source": form_src, "source": src + "; roof colour class off the plan's aerial"}
+            if rim:
+                row["roof_rim_m"] = rim
+            if holds:
+                row["hold"] = "; ".join(holds)
+            why, _r = check_row(row)
+            if why:
+                out.append(f"the tables give a row the rules refuse: {why}")
+                continue
+            rows.append(row)
+    _e, dup = _unique(rows, "the declared buildings' roofprints")
+    return rows, out + dup
+
+
+def _same(a, b):
+    if _number(a) and _number(b):
+        return abs(a - b) <= NUM_TOL
+    return a == b
+
+
+def _same_ring(a, b):
+    return (isinstance(a, list) and isinstance(b, list) and len(a) == len(b)
+            and all(isinstance(p, (list, tuple)) and len(p) == 2 and _number(p[0]) and _number(p[1])
+                    and abs(p[0] - q[0]) <= RING_TOL_DEG and abs(p[1] - q[1]) <= RING_TOL_DEG for p, q in zip(a, b)))
+
+
+def compare_rows(raw, expected):
+    """refusals where a rows file is not exactly the expected set: a key twice, a roofprint of a declared building absent
+    (built or held, it must be there), a row no declared building has, or a row whose building, footprint, height, ground,
+    roof, form, rim, hold or source line is not the tables'. ``raw`` is the file as read; _notes are not compared."""
+    out = []
+    if not isinstance(raw, list):
+        return ["the rows file is a list of rows"]
+    seen = {}
+    for r in raw:
+        k = r.get("key") if isinstance(r, dict) else None
+        if k in seen:
+            out.append(f"row {k!r} is there twice: one roofprint is one row")
+        elif isinstance(k, str):
+            seen[k] = r
+    want = {r["key"]: r for r in expected}
+    for k, e in want.items():
+        r = seen.get(k)
+        if r is None:
+            out.append(f"roofprint {k} of building {e['building']} is not in the rows: every roofprint of a declared building is "
+                       "a row, built or held" + (f" (the tables hold it: {e['hold']})" if e.get("hold") else ""))
+            continue
+        if not _same(r.get("building"), e["building"]):
+            out.append(f"row {k}: building {r.get('building')!r}, the tables say {e['building']}")
+        if not _same_ring(r.get("footprint_lonlat"), e["footprint_lonlat"]):
+            out.append(f"row {k}: its footprint is not the plan's ({len(r.get('footprint_lonlat') or [])} points against "
+                       f"{len(e['footprint_lonlat'])}, or a point moved)")
+        for f, what in (("wall_h_m", "height"), ("ground_navd88_m", "ground"), ("roof", "roof colour class"),
+                        ("roof_form", "measured roof form"), ("roof_rim_m", "measured rim")):
+            if not _same(r.get(f), e.get(f)):
+                out.append(f"row {k}: its {what} is {r.get(f)!r}, the tables give {e.get(f)!r}")
+        if r.get("hold") != e.get("hold"):
+            out.append(f"row {k}: its hold is not the tables' (the row: {r.get('hold')!r}; the tables: {e.get('hold')!r}): "
+                       "a hold is neither dropped nor reworded in the rows")
+        for f, what in (("source", "source line"), ("roof_form_source", "roof-form source line")):
+            if r.get(f) != e[f]:
+                out.append(f"row {k}: its {what} is not the tables' (ids, heights and verdicts are written there from the "
+                           "pinned tables, never by hand)")
+    for k, r in seen.items():
+        if k not in want:
+            out.append(f"row {k} (building {r.get('building')!r}) is not a roofprint of the declared buildings "
+                       f"{sorted({e['building'] for e in expected})} in the pinned tables")
+    return out

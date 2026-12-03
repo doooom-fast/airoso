@@ -63,7 +63,10 @@
       "track.config.json",
       "source/mcnichols_ground.lidar.json",
       "source/colfax_median/colfax_median.json",
-      "source/bespoke/buildings.pilot.json"
+      "source/bespoke/buildings.pilot.json",
+      "source/bespoke/buildings.json",
+      "source/buildings/drcog.table.json",
+      "source/buildings/roof_audit.pilot.json"
     ],
     "optional": [
       "signs.json"

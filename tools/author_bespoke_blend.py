@@ -64,7 +64,9 @@ y = N, z = up). The collection is emptied first, so the tool is idempotent, and 
               of another group on the same row is refused. A row also says what its roof was MEASURED to be ("roof_form",
               "roof_form_source") and may carry a "hold" or a measured "roof_rim_m": a HELD row (a hold, a roof not
               measured flat, a measured rim) is not stood, and is printed, unless the group's "accept_holds" names its
-              key with a reason. Absent = as before
+              key with a reason. The group's "authority" (required) names the buildings the block declares and the
+              tables its rows come from, each pinned by sha256: the rows file must be exactly the rows those tables give
+              (tools/measured_massing.py expected_rows / compare_rows), or nothing is saved. Absent = as before
   pads        [{"key", "quad_lonlat": [4 corners in order]}]: a visual sheet draped PAD_LIFT_M over the ground on a PAD_CELL_M
               grid, cells over a road left out -> PADAPRON_<k>
   cards       [{"file", "prefix": "TREECARD", "clear_m"}]: {"cols", "rows", "points": [[lon, lat, cell, h, w], ...]}; crossed
@@ -837,6 +839,10 @@ def blocks(col, spec, proj, to_xy, ground, near_ground, paved, walls, bad):
         items = json.loads((proj / group["file"]).read_text(encoding="utf-8")) if group.get("file") else [group]
         kept0, drop0 = len(rows), len(dropped)
         if measured:
+            # the rows are not their own authority (2026-12-03): the group's pinned tables give the rows the block must hold,
+            # and the file must be exactly that set (ids, building, footprint, height, ground, hold; none missing, none twice)
+            expected, why_a = massing.expected_rows(proj, group["authority"])
+            bad.extend(f"{group['file']}: {w}" for w in (why_a or massing.compare_rows(items, expected)))
             # every row is checked first, so a held row and a stale acceptance are known before anything stands
             checked = [massing.check_row(b) for b in items]
             bad.extend((w if w.startswith("block ") else f"{group['file']}: {w}") for w, _r in checked if w)

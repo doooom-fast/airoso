@@ -17,6 +17,18 @@ group that says ``"measured": true`` (track.config.json scenery.bespoke.blocks, 
                 them (1ROAD* / 1KERB*): none may stand on either.
     EXTRA       a built roof no measured row accounts for. Gated only when every blocks group is measured and the
                 config stands no other building; otherwise counted and printed.
+    AUTHORITY   (2026-12-03) the rows are not their own authority. The group's "authority" names the buildings the block
+                declares and the tables its rows come from, each pinned by sha256; the expected rows are derived from
+                those tables (tools/measured_massing.py expected_rows: joined on roofprint key AND building id) and the
+                rows file must be exactly that set (compare_rows). A table that is not its pinned file, a row whose id,
+                building, footprint, height, ground or hold is not the tables', a roofprint of a declared building
+                missing from the rows (built or held), a row twice, or a row no declared building has: each fails.
+                The built scene is judged against the DERIVED rows, not the file.
+    WALLS       every built row's visible walls (BUILDING_* / FARBLOCK_*) round its own outline at its roof level: the
+                outline walked every WALK_M, each point within EDGE_TOL_M of a level wall edge at that height.
+    COLLIDER    the same for its collider (1WALL_TILTUP*), each building on its own: a row whose outline comes within
+                COLLIDER_REQUIRED_M of the lap must have its collider round WALL_COVER_MIN of its outline. One
+                building's collider never stands in for another's.
     HELD        a row that is held (its own "hold", a roof not measured flat, a measured rim: tools/measured_massing.py
                 hold_of) and that the group's accept_holds does not name must NOT be built: a roof over its outline at
                 its measured elevation fails the gate. Held and accepted, it is judged as any row and its hold and the
@@ -55,12 +67,21 @@ WELD = 2              # decimals: faces are re-joined through positions within 1
 BOX_PAD_M = 0.5       # a row's box grown by this when looking for its roof and its walls
 LEVEL_M = 0.02        # roof triangles within this of each other in height are one level
 HELD_BUILT_IOU = 0.25  # [invented] a roof over this share of a HELD row's outline, at its measured elevation, is that row built
+EDGE_TOL_M = 0.10     # [invented] a wall or collider edge within this of the outline is on it (the collider stands 0.03 m inside)
+WALL_COVER_MIN = 0.98  # [invented] the share of a built row's outline its walls, and its collider, must stand round
+COLLIDER_REQUIRED_M = 50.0  # [invented] a built row this near the lap must have a collider (the author stands one within
+                      # its COLLIDER_REACH_M 60 m by a coarser reading of the distance; between the two it is reported only)
+COLLIDER = ("1WALL_TILTUP",)
+SHELL = ("BUILDING", "FARBLOCK")
 LEVELS_TRIED = 4      # the largest levels over a row that are tried for its roof
 WALK_M = 0.5          # the row's outline is walked at this spacing for the ROAD check (a long wall has no vertex mid-span)
 
 
 def measured_rows(proj: Path):
-    """(rows, problems, every blocks group is measured and nothing else is stood): the checked rows of every measured group"""
+    """(rows, problems, every blocks group is measured and nothing else is stood). The rows are the ones DERIVED from each
+    measured group's pinned authority tables (massing.expected_rows); the rows file is compared with them (compare_rows)
+    and every difference is a problem. Where the authority itself cannot be read, the file's own checked rows are returned
+    so the report still shows them, and the problems fail the gate."""
     cfg = json.loads((proj / "track.config.json").read_text(encoding="utf-8"))
     spec = (cfg.get("scenery") or {}).get("bespoke") or {}
     groups = spec.get("blocks") or []
@@ -72,13 +93,20 @@ def measured_rows(proj: Path):
         if why_g:
             bad += [f"{g.get('file') or 'a measured blocks group'}: {w}" for w in why_g]
             continue
-        mine = []
-        for b in json.loads((proj / g["file"]).read_text(encoding="utf-8")):
-            why, row = massing.check_row(b)
-            if why:
-                bad.append(why)
-            else:
-                mine.append(dict(row, building=b.get("building")))
+        raw = json.loads((proj / g["file"]).read_text(encoding="utf-8"))
+        expected, why_a = massing.expected_rows(proj, g["authority"])
+        bad += [f"{g['file']}: {w}" for w in why_a]
+        if not why_a:
+            bad += [f"{g['file']}: {w}" for w in massing.compare_rows(raw, expected)]
+            mine = [dict(r) for r in expected]
+        else:
+            mine = []
+            for b in raw if isinstance(raw, list) else []:
+                why, row = massing.check_row(b)
+                if why:
+                    bad.append(why)
+                else:
+                    mine.append(dict(row, building=b.get("building")))
         bad += [f"{g['file']}: {w}" for w in massing.stale_acceptances(mine, g)]
         acc = massing.accepted(g)
         for row in mine:
@@ -91,8 +119,8 @@ def measured_rows(proj: Path):
 
 def read_obj(path: Path):
     """(vertices, {kind: [faces]}) for the four kinds of mesh the gate reads"""
-    V, faces = [], {"roof": [], "wall": [], "road": [], "kerb": []}
-    cur = None
+    V, faces = [], {"roof": [], "wall": [], "road": [], "kerb": [], "collider": [], "shell": []}
+    cur = also = None
     with open(path, "r", encoding="utf-8", errors="replace") as f:
         for line in f:
             c = line[:2]
@@ -101,11 +129,16 @@ def read_obj(path: Path):
                 V.append((float(p[1]), float(p[2]), float(p[3])))
             elif c == "f ":
                 if cur is not None:
-                    cur.append([int(t.split("/")[0]) - 1 for t in line.split()[1:]])
+                    fc = [int(t.split("/")[0]) - 1 for t in line.split()[1:]]
+                    cur.append(fc)
+                    if also is not None:
+                        also.append(fc)
             elif c in ("o ", "g "):
                 u = line[2:].strip().upper()
                 cur = (faces["roof"] if u.startswith(ROOF) else faces["wall"] if u.startswith(WALLS)
                        else faces["road"] if u.startswith(ROADS) else faces["kerb"] if u.startswith(KERBS) else None)
+                # a wall face is also kept by what it is: the collider (1WALL_TILTUP*) or the visible shell
+                also = faces["collider"] if u.startswith(COLLIDER) else faces["shell"] if u.startswith(SHELL) else None
     return V, faces
 
 
@@ -159,11 +192,62 @@ class Under:
         return False
 
 
+class LevelEdges:
+    """the level edges of a set of faces (a wall's top and bottom runs, a collider skirt's top), bucketed: how much of an
+    outline stands under one at a given height"""
+
+    def __init__(self, V, faces, boxes):
+        self.b = {}
+        seen = set()
+        for fc in faces:
+            n = len(fc)
+            for k in range(n):
+                p, q = V[fc[k]], V[fc[(k + 1) % n]]
+                if abs(p[1] - q[1]) > LEVEL_M or (abs(p[0] - q[0]) < 1e-6 and abs(p[2] - q[2]) < 1e-6):
+                    continue
+                e = tuple(sorted(((round(p[0], 3), round(p[2], 3)), (round(q[0], 3), round(q[2], 3))))) + (round(p[1], 2),)
+                if e in seen:
+                    continue
+                seen.add(e)
+                x0, x1, z0, z1 = min(p[0], q[0]), max(p[0], q[0]), min(p[2], q[2]), max(p[2], q[2])
+                if not any(x1 >= b[0] and x0 <= b[1] and z1 >= b[2] and z0 <= b[3] for b in boxes):
+                    continue
+                seg = (p[0], p[2], q[0], q[2], (p[1] + q[1]) / 2)
+                for i in range(int(math.floor((x0 - EDGE_TOL_M) / CELL)), int(math.floor((x1 + EDGE_TOL_M) / CELL)) + 1):
+                    for j in range(int(math.floor((z0 - EDGE_TOL_M) / CELL)), int(math.floor((z1 + EDGE_TOL_M) / CELL)) + 1):
+                        self.b.setdefault((i, j), []).append(seg)
+
+    def cover(self, ring, y):
+        """the share of a ring, walked every WALK_M, within EDGE_TOL_M of a level edge at height y (within ROOF_TOL_M)"""
+        pts = []
+        for (x0, z0), (x1, z1) in zip(ring, ring[1:] + ring[:1]):
+            n = max(1, int(math.hypot(x1 - x0, z1 - z0) / WALK_M))
+            pts += [(x0 + (x1 - x0) * k / n, z0 + (z1 - z0) * k / n) for k in range(n)]
+        hit = 0
+        for x, z in pts:
+            for ax, az, bx, bz, ey in self.b.get((int(math.floor(x / CELL)), int(math.floor(z / CELL))), ()):
+                if abs(ey - y) > ROOF_TOL_M:
+                    continue
+                dx, dz = bx - ax, bz - az
+                u = max(0.0, min(1.0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)))
+                if math.hypot(x - (ax + u * dx), z - (az + u * dz)) <= EDGE_TOL_M:
+                    hit += 1
+                    break
+        return hit / len(pts) if pts else 0.0
+
+
+def lap_points(proj: Path):
+    """the lap's centre line in plan (data/centerline.local.json): what a collider's need is measured from"""
+    return [(p[0], p[2]) for p in json.loads((proj / "data" / "centerline.local.json").read_text(encoding="utf-8")).get("points_xyz_m", [])]
+
+
 def run(proj: Path, obj: Path | None = None):
     rows, bad, only = measured_rows(proj)
     rep = {"obj": str(obj or proj / "data" / "track.obj"), "measured_rows": len(rows), "refused_rows": bad,
            "limits": {"IOU_MIN": IOU_MIN, "ROOF_TOL_M": ROOF_TOL_M, "FLAT_M": FLAT_M, "SCAN_M": SCAN_M,
-                      "MAX_ON_ROAD": MAX_ON_ROAD, "MAX_ON_KERB": MAX_ON_KERB}}
+                      "MAX_ON_ROAD": MAX_ON_ROAD, "MAX_ON_KERB": MAX_ON_KERB, "EDGE_TOL_M": EDGE_TOL_M,
+                      "WALL_COVER_MIN": WALL_COVER_MIN, "COLLIDER_REQUIRED_M": COLLIDER_REQUIRED_M,
+                      "HELD_BUILT_IOU": HELD_BUILT_IOU}}
     if not rows and not bad:
         rep.update({"verdict": "NOT ASKED", "rows": []})
         return rep
@@ -243,6 +327,25 @@ def run(proj: Path, obj: Path | None = None):
                         "roof_spread_m": round(spread, 3), "why": "; ".join(why) or None})
         row["_ring"] = ring
         out.append(row)
+    # each built row's own walls and its own collider, round its own outline at its roof level
+    shell, coll, lap = LevelEdges(V, faces["shell"], boxes), LevelEdges(V, faces["collider"], boxes), lap_points(proj)
+    for row in out:
+        if row.get("_skip_walls") or row.get("roof_z_built") is None:
+            continue
+        ring = row["_ring"]
+        near = min((math.hypot(x - lx, z - lz) for x, z in ring for lx, lz in lap), default=None)
+        w, c = shell.cover(ring, row["roof_z_built"]), coll.cover(ring, row["roof_z_built"])
+        need = near is not None and near <= COLLIDER_REQUIRED_M
+        row.update({"walls_cover": round(w, 4), "collider_cover": round(c, 4), "lap_m": None if near is None else round(near, 1),
+                    "collider_required": need})
+        why = []
+        if w < WALL_COVER_MIN:
+            why.append(f"its walls stand round {w:.0%} of its outline (< {WALL_COVER_MIN:.0%})")
+        if need and c < WALL_COVER_MIN:
+            why.append(f"its collider stands round {c:.0%} of its outline (< {WALL_COVER_MIN:.0%}), {near:.1f} m from the lap: "
+                       "a car would drive through it")
+        if why:
+            row["why"] = "; ".join(filter(None, [row.get("why")] + why))
     # the walls inside each row's outline, against the built road and kerb under them
     road, kerb = Under(V, faces["road"], boxes), Under(V, faces["kerb"], boxes)
     wall_pts = {(round(V[i][0], WELD), round(V[i][2], WELD)) for fc in faces["wall"] for i in fc}
@@ -277,6 +380,9 @@ def run(proj: Path, obj: Path | None = None):
         "roof_err_m": {"min": min((r["roof_err_m"] for r in out if r["roof_err_m"] is not None), default=None),
                        "max": max((r["roof_err_m"] for r in out if r["roof_err_m"] is not None), default=None)},
         "wall_points_judged": judged, "on_road": on_road, "on_kerb": on_kerb, "failed_rows": len(failed),
+        "walls_cover_min": min((r["walls_cover"] for r in out if "walls_cover" in r), default=None),
+        "collider_cover_min": min((r["collider_cover"] for r in out if r.get("collider_required")), default=None),
+        "colliders_required": sum(1 for r in out if r.get("collider_required")),
         "verdict": "PASS" if not (failed or bad or hard_extra or on_road > MAX_ON_ROAD or on_kerb > MAX_ON_KERB) else "FAIL"})
     return rep
 
@@ -293,7 +399,7 @@ def main(argv=None):
         print("[buildings] no blocks group says \"measured\": nothing to judge")
     else:
         for w in rep["refused_rows"]:
-            print(f"[buildings] refused: {w}")
+            print(f"[buildings] REFUSED: {w}")
         for r in rep["rows"]:
             if r.get("held_not_built"):
                 print(f"[buildings] {r['key']}: HELD, not built (as it should be): {r['hold']}")
@@ -301,12 +407,17 @@ def main(argv=None):
             if r.get("hold") and r.get("hold_accepted_because"):
                 print(f"[buildings] {r['key']}: held ({r['hold']}); built because the config accepts it: {r['hold_accepted_because']}")
             err = "-" if r["roof_err_m"] is None else f"{r['roof_err_m']:+.3f}"
-            print(f"[buildings] {r['key']}: {r['area_m2']} m2, wall {r['wall_h_m']} m; IoU {r['iou']:.4f}; roof {err} m off its "
-                  f"measured elevation; {r['wall_points']} wall points, {r['on_road']} on the road, {r['on_kerb']} on a kerb"
-                  + (f"  <-- {r['why']}" if r.get("why") else ""))
+            cov = ("" if "walls_cover" not in r else
+                   f"; walls round {r['walls_cover']:.0%} of its outline, collider round {r['collider_cover']:.0%} "
+                   f"({'required' if r['collider_required'] else 'not required'}, {r['lap_m']} m from the lap)")
+            print(f"[buildings] {r['key']} (building {r['building']}): {r['area_m2']} m2, wall {r['wall_h_m']} m; IoU {r['iou']:.4f}; "
+                  f"roof {err} m off its measured elevation{cov}; {r['wall_points']} wall points, {r['on_road']} on the road, "
+                  f"{r['on_kerb']} on a kerb" + (f"  <-- {r['why']}" if r.get("why") else ""))
         print(f"[buildings] {rep['measured_rows']} measured row(s): {rep['held_not_built']} held and not built, "
               f"{rep['held_accepted']} held and accepted by the config; {rep['failed_rows']} failed; IoU min {rep['iou_min']} "
               f"(floor {IOU_MIN}); roof error {rep['roof_err_m']['min']} .. {rep['roof_err_m']['max']} m (within {ROOF_TOL_M}); "
+              f"walls round at least {rep['walls_cover_min']} of each outline, {rep['colliders_required']} required collider(s) round "
+              f"at least {rep['collider_cover_min']} (floor {WALL_COVER_MIN}); "
               f"{rep['on_road']} wall point(s) on the road, {rep['on_kerb']} on a kerb, of {rep['wall_points_judged']}; "
               f"{rep['extra_roofs']} built roof(s) no row accounts for ({'gated' if rep['extra_roofs_gated'] else 'counted, not gated'})")
         print(f"[buildings] {rep['verdict']}")

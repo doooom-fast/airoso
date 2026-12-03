@@ -450,7 +450,7 @@ def test_the_author_reads_the_key_only_inside_its_guard():
     body = src[src.index("def blocks(col, spec"):src.index("def oriented_box(ring)")]
     uses = [ln for ln in body.splitlines() if "massing." in ln.split("#")[0]]
     guarded = ("measured = massing.is_measured(group)", "why_g = massing.check_group(group)", "massing.check_row(b) for b in items",
-               "massing.stale_acceptances(", "massing.accepted(group)", "massing.hold_of(row)", "massing.author_row(b, ELEV0)",
+               "massing.stale_acceptances(", "massing.accepted(group)", "massing.hold_of(row)", "massing.author_rows(b, ORIGIN)",
                "massing.ROW", "massing.neutral_refusals(used, ovr0)")
     assert len(uses) == 10 and all(any(g in ln for g in guarded) for ln in uses), uses
     # and every one of them sits under a measured guard: the first is the guard itself, the rest are indented under it

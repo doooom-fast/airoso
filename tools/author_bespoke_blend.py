@@ -165,6 +165,7 @@ PREP_SINK_M, PREP_SHOW, PREP_FOOT_M = 0.4, 0.5, 0.15
 SET_IN_SUFFIX = "_SETIN"       # ledger 0083 pass 4b: a set-in deck's walls, BUILDING_<SKIN>_SETIN_<k> (pbr binds BUILDING_<SKIN>)
 SET_IN_LIFT_M = 1.0            # their object transform (the same world positions): the prep's house seat leaves them be
 ELEV0 = 0.0                    # the origin's NAVD88 height (centerline.local.json), set in main
+ORIGIN = {}                    # the origin itself (lon, lat, elev_m), set in main: a measured pitched row's parts are cut in its frame
 RECT_FILL = 0.82               # [invented] a ring filling less of its oriented box than this is not a rectangle: flat roof
 PAD_CELL_M = 4.0               # [invented] a cell of a draped pad
 PAD_LIFT_M = 0.06              # [invented] above the ground, under any kerb
@@ -853,8 +854,14 @@ def blocks(col, spec, proj, to_xy, ground, near_ground, paved, walls, bad):
                 if hold:
                     hold_note[row["key"]] = {"hold": hold, "accepted_because": accept[row["key"]]}
                     print(f"[bespoke] block {row['key']}: held ({hold}) and stood: accepted because {accept[row['key']]}")
-                standing.append(massing.author_row(b, ELEV0)[1])
-                measured_keys.add(row["key"])
+                # a flat row is its one row, as before; a row carrying a MEASURED pitched roof (2026-12-03, its "roof_fit") is
+                # the fit's planes, each a part of the source ring stood as a pass-4 "shed" row (tools/measured_roofs.py)
+                why_p, stood = massing.author_rows(b, ORIGIN)
+                if why_p:
+                    bad.append(why_p)
+                    continue
+                standing.extend(stood)
+                measured_keys.update(s_["key"] for s_ in stood)
             items = standing
         for b in items:
             key, why = b["key"], None
@@ -1850,9 +1857,10 @@ def main():
         return
     origin = json.loads((proj / "data" / "centerline.local.json").read_text(encoding="utf-8"))["origin"]
     to_xy = lonlat_to_xy(origin)
-    global GROUND, GROUND_FAR, PAVED, TRACK_EDGE, CONE_GROUND, WALLS, PREP_SEATS, ELEV0
+    global GROUND, GROUND_FAR, PAVED, TRACK_EDGE, CONE_GROUND, WALLS, PREP_SEATS, ELEV0, ORIGIN
     PREP_SEATS = bool(spec.get("prep_seats", False))
     ELEV0 = float(origin.get("elev_m", 0.0))
+    ORIGIN = origin
     names = spec.get("names") or {}
     GROUND = tuple(names.get("ground", GROUND))
     GROUND_FAR = tuple(names.get("far", GROUND_FAR)) + GROUND

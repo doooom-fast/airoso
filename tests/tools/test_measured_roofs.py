@@ -223,7 +223,7 @@ def test_the_gate_passes_a_roof_stood_as_fitted():
         j = _judge(row)
         assert j["why"] is None and j["iou"] >= 0.999 and j["plane_err_m"] <= 1e-6, j
     j = _judge(_gable())
-    assert j["roof_z_want"] == [25.0, 27.0] and j["roof_z_built"] == [25.0, 27.0] and j["roof_spread_m"] == 2.0
+    assert (j["roof_z_want"], j["ridge_z_want"], j["roof_z_built"], j["ridge_z_built"], j["roof_spread_m"]) == (25.0, 27.0, 25.0, 27.0, 2.0)
 
 
 def test_a_flat_stand_in_for_a_pitched_roof_fails():
@@ -254,3 +254,179 @@ def test_nothing_built_is_said():
     j = mr.judge_built(mm.check_row(row)[1], ring, [], 20.0, TO_XY, lambda r, polys: mm.iou(r, polys, 0.05), 0.98)
     assert j["why"] == "no built roof over its outline"
 
+
+
+# --- the roof-form tables as a pinned authority, and the gate on a built pitched building (2026-12-03) -------------------
+import json  # noqa: E402
+import tempfile  # noqa: E402
+
+import building_gate as gate  # noqa: E402
+import test_measured_massing as tm  # noqa: E402  (its synthetic authority tables and frame)
+
+GABLED = [tm._poly("g1", 21, 5, 80, 20, 100, 42, 7.0, form="multi-facet pitched")]      # 20 m (E) x 22 m (N): the ridge runs north
+G_FIT = {"status": "measured", "n_roof": 900, "form": "gable_long", "ground_m": 1608.4,
+         "fits": {"gable_long": {"rms_m": 0.11, "kept": 0.98, "ridge_m": 7.0, "eave_m": 5.0, "pitch": 0.2, "valid": True},
+                  "flat": {"rms_m": 0.6, "kept": 0.9, "h_m": 6.0}}}
+G_RULE = {"key": "g1", "building_id": 5, "verdict": "pitched: build", "why": None, "fit_why": None,
+          "audit": {"roof_form": "multi-facet pitched", "dominant_slope_deg": 11.3, "second_plane_slope_deg": 11.3, "height_verdict": "agree"},
+          "aerial_look": {"look": "ok", "note": "a gabled roof, the ridge running north"}}
+
+
+def _roof_tables(tmp, auth, fits, rules):
+    """the two roof-form tables of a test block written and pinned into its authority"""
+    (tmp / "source/roof_fits.json").write_text(json.dumps({"buildings": fits}, indent=1) + "\n", encoding="utf-8")
+    pin = mm.sha256_file(tmp / "source/roof_fits.json")
+    (tmp / "source/roof_rule.json").write_text(json.dumps({"forms_table_sha256": pin, "polygons": rules}, indent=1) + "\n", encoding="utf-8")
+    return dict(auth, roof_fits={"file": "source/roof_fits.json", "sha256": pin, "label": "the test fit"},
+                roof_rule={"file": "source/roof_rule.json", "sha256": mm.sha256_file(tmp / "source/roof_rule.json")})
+
+
+def _derive(polys=GABLED, fits=None, rules=None):
+    with tempfile.TemporaryDirectory() as d:
+        tmp = Path(d)
+        auth = _roof_tables(tmp, tm._write_tables(tmp, polys), {"g1": G_FIT} if fits is None else fits, [G_RULE] if rules is None else rules)
+        return mm.expected_rows(tmp, auth)
+
+
+def test_a_fit_that_passed_the_rule_reaches_the_row():
+    rows, why = _derive()
+    assert why == [] and len(rows) == 1
+    r = rows[0]
+    assert r["roof_form"] == "gable" and r["wall_h_m"] == 5.0 and r["ground_navd88_m"] == 1608.4       # the eave, over the lidar ground
+    assert r["roof_fit"] == {"ridge_axis": "long", "ridge_m": 7.0, "eave_m": 5.0, "pitch": 0.2, "rms_m": 0.11, "kept": 0.98, "n_roof": 900}
+    assert "the test fit, 2020 lidar: gable_long, 11.3 deg" in r["roof_form_source"] and "Before the fit: the test audit" in r["roof_form_source"]
+    assert mm.hold_of(mm.check_row(r)[1]) is None                                                    # measured pitched: not held
+    assert mm.compare_rows(rows, rows) == []
+    for name, bad in (("dropped", {k: v for k, v in r.items() if k != "roof_fit"}), ("retyped", dict(r, roof_fit=dict(r["roof_fit"], pitch=0.25))),
+                      ("a key added", dict(r, roof_fit=dict(r["roof_fit"], parapet_m=0.7)))):
+        assert any("its fitted roof (roof_fit) is not the roof-form tables'" in w for w in mm.compare_rows([bad], rows)), name
+
+
+def test_the_fits_own_reason_joins_the_hold_and_the_audits_is_not_said_twice():
+    held = dict(G_RULE, verdict="held", why="the lidar fit is 'poor' (residual 0.6 m); audit hold: mixed", fit_why="the lidar fit is 'poor' (residual 0.6 m)")
+    rows, why = _derive(rules=[held])
+    assert why == [] and rows[0]["hold"] == "the test fit: the lidar fit is 'poor' (residual 0.6 m)" and "roof_fit" not in rows[0]
+    rows, why = _derive(rules=[dict(held, fit_why=None)])                                            # held by the audit alone
+    assert why == [] and "hold" not in rows[0] and mm.hold_of(mm.check_row(rows[0])[1]) is not None   # ... and still held (not flat)
+    rows, why = _derive(rules=[])                                                                    # not in the rule table at all
+    assert why == [] and "its roof form has no second measurement" in rows[0]["hold"]
+
+
+def test_flat_by_both_says_so_and_changes_nothing_else():
+    flat = [tm._poly("g1", 21, 5, 80, 20, 100, 42, 7.0)]
+    fit = {"status": "measured", "n_roof": 400, "form": "shed", "ground_m": 1608.4, "fits": {"shed": {"rms_m": 0.26, "kept": 0.9, "low_m": 6.6, "high_m": 7.4}}}
+    rule = dict(G_RULE, verdict="flat: confirmed by both", low_slope_fall_m=0.85)
+    with tempfile.TemporaryDirectory() as d:
+        base = mm.expected_rows(Path(d), tm._write_tables(Path(d), flat))[0][0]
+    rows, why = _derive(flat, {"g1": fit}, [rule])
+    assert why == [] and {k: v for k, v in rows[0].items() if k != "roof_form_source"} == {k: v for k, v in base.items() if k != "roof_form_source"}
+    assert rows[0]["roof_form_source"] == base["roof_form_source"] + ("; the test fit, 2020 lidar: shed, residual 0.26 m over 400 roof points "
+                                                                     "(one low-slope plane falling 0.85 m across the roof: recorded, stood flat)")
+
+
+def test_the_roof_tables_join_or_the_block_is_refused():
+    _rows, why = _derive(rules=[dict(G_RULE, building_id=6)])
+    assert any("the roof-form tables have it in building 6" in w for w in why)
+    _rows, why = _derive(rules=[dict(G_RULE, verdict="flat: confirmed by both")])                    # the audit calls it pitched
+    assert any("the two do not join" in w for w in why)
+    _rows, why = _derive(fits={})                                                                    # a verdict with no fit behind it
+    assert any("holds no form for it" in w for w in why)
+    _rows, why = _derive(fits={"g1": dict(G_FIT, form="hip", fits={"hip": {"rms_m": 0.1, "kept": 1.0, "ridge_m": 7.0, "eave_m": 5.0, "pitch": 0.2}})})
+    assert any("not a form measured massing stands" in w for w in why)
+    unaudited = [tm._poly("g1", 21, 5, 80, 20, 100, 42, 7.0, in_audit=False)]                        # no audit line: held for that, untouched
+    rows, why = _derive(unaudited)
+    assert why == [] and "roof_fit" not in rows[0] and "this polygon is not in it" in rows[0]["hold"] and "the test fit" not in rows[0]["hold"]
+
+
+def test_the_roof_tables_are_one_pinned_authority():
+    a = tm._auth()
+    assert any("named together or not at all" in w for w in mm.check_authority(dict(a, roof_fits={"file": "f.json", "sha256": "e" * 64, "label": "x"})))
+    both = dict(a, roof_fits={"file": "f.json", "sha256": "e" * 64, "label": "the fit"}, roof_rule={"file": "r.json", "sha256": "f" * 64})
+    assert mm.check_authority(both) == [] and mm.check_authority(a) == []
+    assert any("roof_fits.label" in w for w in mm.check_authority(dict(both, roof_fits={"file": "f.json", "sha256": "e" * 64})))
+    assert any("roof_rule.sha256" in w for w in mm.check_authority(dict(both, roof_rule={"file": "r.json", "sha256": "abc"})))
+    with tempfile.TemporaryDirectory() as d:
+        tmp = Path(d)
+        auth = _roof_tables(tmp, tm._write_tables(tmp, GABLED), {"g1": G_FIT}, [G_RULE])
+        (tmp / "source/roof_fits.json").write_text(json.dumps({"buildings": {"g1": dict(G_FIT, ground_m=1600.0)}}), encoding="utf-8")
+        _rows, why = mm.expected_rows(tmp, auth)                                                     # a fit changed without its pin
+        assert any("authority.roof_fits" in w and "not the pinned file" in w for w in why)
+        auth2 = _roof_tables(tmp, tm._write_tables(tmp, GABLED), {"g1": G_FIT}, [G_RULE])
+        (tmp / "source/roof_rule.json").write_text(json.dumps({"forms_table_sha256": "0" * 64, "polygons": [G_RULE]}), encoding="utf-8")
+        auth2["roof_rule"]["sha256"] = mm.sha256_file(tmp / "source/roof_rule.json")
+        _rows, why = mm.expected_rows(tmp, auth2)                                                    # a rule made from other fits
+        assert any("was not made from authority.roof_fits" in w for w in why)
+
+
+def _pitched_project(tmp, *, flat_at=None, level_walls=False, no_collider=False):
+    """a project whose one building is a measured gable, and the gate OBJ of it built: each planar part's roof on its plane,
+    its walls rising to it, its collider level at the eave (as the author's "shed" rows stand)"""
+    auth = _roof_tables(tmp, tm._write_tables(tmp, GABLED), {"g1": G_FIT}, [G_RULE])
+    (tmp / "track.config.json").write_text(json.dumps({"scenery": {"bespoke": {"blocks": [{"file": "rows.json", "measured": True, "authority": auth}]}}}), encoding="utf-8")
+    expected, why = mm.expected_rows(tmp, auth)
+    assert why == [], why
+    (tmp / "rows.json").write_text(json.dumps(expected), encoding="utf-8")
+    (tmp / "data").mkdir(parents=True, exist_ok=True)
+    (tmp / "data" / "centerline.local.json").write_text(json.dumps(
+        {"origin": tm.ORIGIN, "points_xyz_m": [[float(x), 28.0, 0.0] for x in range(-60, 260, 3)]}), encoding="utf-8")
+    row = mm.check_row(expected[0])[1]
+    to_xy = mm.to_xy(tm.ORIGIN)
+    to_ll = lambda q: (tm.ORIGIN["lon"] + q[0] / tm.M_LON, tm.ORIGIN["lat"] + q[1] / tm.M_LAT)
+    _why, parts = mr.planes(row, to_xy, to_ll)
+    ground_z = row["ground_navd88_m"] - tm.ORIGIN["elev_m"]
+    out, n = [], [0]
+
+    def obj(name, pts, faces):
+        out.append(f"o {name}")
+        out.extend(f"v {x:.4f} {y:.4f} {z:.4f}" for x, y, z in pts)
+        out.extend("f " + " ".join(str(n[0] + i + 1) for i in f) for f in faces)
+        n[0] += len(pts)
+    nx, nz = 28, 14                                          # the built ground, 5 m cells
+    gp = [(5.0 * i, 28.0, 5.0 * j) for j in range(nz + 1) for i in range(nx + 1)]
+    obj("1GRASS_0", gp, [t for j in range(nz) for i in range(nx) for t in ((j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1),
+                                                                          (j * (nx + 1) + i, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i))])
+    obj("1ROAD_road", [(-100, 28.02, 0), (300, 28.02, 0), (300, 28.02, 16), (-100, 28.02, 16)], [(0, 1, 2), (0, 2, 3)])
+    for i, p in enumerate(parts):
+        ring, m = p["ring"], len(p["ring"])
+        at = lambda x, z: ground_z + (flat_at if flat_at is not None else p["h_m"] + p["gx"] * (x - p["ref_xy"][0]) + p["gy"] * (z - p["ref_xy"][1]))
+        tops = [at(x, z) for x, z in ring]
+        wall_tops = [ground_z + p["low_m"]] * m if level_walls else tops
+        obj(f"BUILDING_TILTUP_SETIN_g1_{i}", [(x, 27.85, z) for x, z in ring] + [(x, t, z) for (x, z), t in zip(ring, wall_tops)],
+            [t for k in range(m) for t in ((k, (k + 1) % m, m + (k + 1) % m), (k, m + (k + 1) % m, m + k))])
+        obj(f"ROOFTOP_TAN_g1_{i}", [(x, t, z) for (x, z), t in zip(ring, tops)], [(0, k, k + 1) for k in range(1, m - 1)])
+        if not no_collider:
+            cx, cz = sum(x for x, _ in ring) / m, sum(z for _, z in ring) / m
+            inset = [(x + (cx - x) / math.hypot(cx - x, cz - z) * 0.03, z + (cz - z) / math.hypot(cx - x, cz - z) * 0.03) for x, z in ring]
+            eave = ground_z + p["low_m"]
+            obj(f"1WALL_TILTUP_g1_{i}", [(x, 27.85, z) for x, z in inset] + [(x, eave, z) for x, z in inset],
+                [t for k in range(m) for t in ((k, (k + 1) % m, m + (k + 1) % m), (k, m + (k + 1) % m, m + k))])
+    (tmp / "data" / "track.obj").write_text("\n".join(out) + "\n", encoding="utf-8")
+    return tmp
+
+
+def _gate(**kw):
+    with tempfile.TemporaryDirectory() as d:
+        return gate.run(_pitched_project(Path(d), **kw))
+
+
+def test_the_gate_passes_a_gabled_building_stood_as_fitted():
+    rep = _gate()
+    r = rep["rows"][0]
+    assert rep["verdict"] == "PASS" and rep["refused_rows"] == [], (rep["refused_rows"], r.get("why"))
+    assert r["roof_form"] == "gable" and r["iou"] >= 0.98 and r["plane_err_m"] <= 0.01 and r["why"] is None
+    assert (r["roof_z_want"], r["ridge_z_want"], r["roof_z_built"], r["ridge_z_built"]) == (33.4, 35.4, 33.4, 35.4)   # 28.4 + 5 and + 7
+    assert r["walls_cover"] >= 0.98 and r["collider_cover"] >= 0.98 and rep["extra_roofs"] == 0
+    json.dumps(rep)                                          # the report is plain data (no function left in a row)
+
+
+def test_the_gate_fails_a_flat_stand_in_for_the_gable():
+    for top in (7.0, 5.0):                                   # level at the ridge, or at the eave
+        rep = _gate(flat_at=top)
+        assert rep["verdict"] == "FAIL" and "flat stand-in for a roof measured gable" in rep["rows"][0]["why"], rep["rows"][0]["why"]
+
+
+def test_the_gate_fails_walls_that_stop_at_the_eave_under_the_gable():
+    rep = _gate(level_walls=True)                           # the gable ends left open under the roof
+    assert rep["verdict"] == "FAIL" and "its walls stand round" in rep["rows"][0]["why"], rep["rows"][0]["why"]
+    rep = _gate(no_collider=True)                           # ... and a missing collider 20 m from the lap fails as for any row
+    assert rep["verdict"] == "FAIL" and "its collider stands round" in rep["rows"][0]["why"], rep["rows"][0]["why"]

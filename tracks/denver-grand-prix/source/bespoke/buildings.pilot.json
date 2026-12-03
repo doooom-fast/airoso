@@ -592,7 +592,7 @@
   "ground_navd88_m": 1608.12,
   "roof": "tan",
   "roof_form": "flat",
-  "roof_form_source": "roof audit (PLAYBOX Codex, bridge request 45), 2020 lidar: flat/low-slope; dominant plane 3.227 deg holding 78 % of the samples, a second at 1.221 deg holding 22 %; edge rim: no continuous rim resolved (1 of 10 usable sectors raised); roof returns p10 / p50 / p95 4.627 / 4.783 / 5.245 m over its ground ring",
+  "roof_form_source": "roof audit (PLAYBOX Codex, bridge request 45), 2020 lidar: flat/low-slope; dominant plane 3.227 deg holding 78 % of the samples, a second at 1.221 deg holding 22 %; edge rim: no continuous rim resolved (1 of 10 usable sectors raised); roof returns p10 / p50 / p95 4.627 / 4.783 / 5.245 m over its ground ring; lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md), 2020 lidar: flat, residual 0.231 m over 211 roof points",
   "source": "DRCOG Building Roofprints 2024 (CC BY 3.0): roofprint 188 of building 173 (Commercial), 15 ft stereo height over the building's ground at 5276 ft; 2020 USGS lidar, the plan's own check: agree (roof p95 5.24 m over 204 returns, ground 1608.3 m); roof audit (PLAYBOX Codex, bridge request 45): agree (p95 5.245 m over ground 1608.302 m); roof colour class off the plan's aerial"
  },
  {
@@ -860,7 +860,7 @@
   "ground_navd88_m": 1608.12,
   "roof": "tan",
   "roof_form": "flat",
-  "roof_form_source": "roof audit (PLAYBOX Codex, bridge request 45), 2020 lidar: flat/low-slope; dominant plane 1.373 deg holding 91 % of the samples; edge rim: no continuous rim resolved (1 of 9 usable sectors raised); roof returns p10 / p50 / p95 10.554 / 10.897 / 11.285 m over its ground ring",
+  "roof_form_source": "roof audit (PLAYBOX Codex, bridge request 45), 2020 lidar: flat/low-slope; dominant plane 1.373 deg holding 91 % of the samples; edge rim: no continuous rim resolved (1 of 9 usable sectors raised); roof returns p10 / p50 / p95 10.554 / 10.897 / 11.285 m over its ground ring; lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md), 2020 lidar: shed, residual 0.174 m over 1442 roof points (one low-slope plane falling 0.81 m across the roof: recorded, stood flat)",
   "source": "DRCOG Building Roofprints 2024 (CC BY 3.0): roofprint 189 of building 173 (Commercial), 38 ft stereo height over the building's ground at 5276 ft; 2020 USGS lidar, the plan's own check: agree (roof p95 11.28 m over 1467 returns, ground 1608.58 m); roof audit (PLAYBOX Codex, bridge request 45): agree (p95 11.285 m over ground 1608.583 m); roof colour class off the plan's aerial"
  },
  {
@@ -1524,7 +1524,7 @@
   "ground_navd88_m": 1608.12,
   "roof": "tan",
   "roof_form": "flat",
-  "roof_form_source": "roof audit (PLAYBOX Codex, bridge request 45), 2020 lidar: flat/low-slope; dominant plane 1.459 deg holding 86 % of the samples; edge rim: no continuous rim resolved (2 of 11 usable sectors raised); roof returns p10 / p50 / p95 16.112 / 16.556 / 17.117 m over its ground ring",
+  "roof_form_source": "roof audit (PLAYBOX Codex, bridge request 45), 2020 lidar: flat/low-slope; dominant plane 1.459 deg holding 86 % of the samples; edge rim: no continuous rim resolved (2 of 11 usable sectors raised); roof returns p10 / p50 / p95 16.112 / 16.556 / 17.117 m over its ground ring; lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md), 2020 lidar: shed, residual 0.256 m over 2738 roof points (one low-slope plane falling 1.25 m across the roof: recorded, stood flat)",
   "source": "DRCOG Building Roofprints 2024 (CC BY 3.0): roofprint 190 of building 173 (Commercial), 55 ft stereo height over the building's ground at 5276 ft; 2020 USGS lidar, the plan's own check: agree (roof p95 17.12 m over 2709 returns, ground 1608.58 m); roof audit (PLAYBOX Codex, bridge request 45): agree (p95 17.117 m over ground 1608.576 m); roof colour class off the plan's aerial",
   "_note": "2022 DRAPP aerial: flat membrane roofs behind parapets with a pediment over each wing's street front. PLAYBOX Codex's roof audit: flat/low-slope (1.5 degrees), no continuous rim resolved (2 of 11 sectors raised), roof returns at p50 16.56 m and p95 17.12 m; DRCOG's 55 ft (16.76 m) lies between. The pediments are local and are not built."
  },
@@ -1599,7 +1599,7 @@
   "roof_form": "mixed/unresolved",
   "roof_form_source": "roof audit (PLAYBOX Codex, bridge request 45), 2020 lidar: mixed/unresolved; dominant plane 25.591 deg holding 18 % of the samples, a second at 26.424 deg holding 17 %; edge rim: uncertain (0 of 0 usable sectors raised); roof returns p10 / p50 / p95 19.703 / 21.069 / 22.672 m over its ground ring",
   "source": "DRCOG Building Roofprints 2024 (CC BY 3.0): roofprint 103 of building 96 (Commercial), 74 ft stereo height over the building's ground at 5274 ft; 2020 USGS lidar, the plan's own check: agree (roof p95 22.67 m over 3250 returns, ground 1607.48 m); roof audit (PLAYBOX Codex, bridge request 45): agree (p95 22.672 m over ground 1607.479 m); roof colour class off the plan's aerial",
-  "hold": "roof audit (PLAYBOX Codex, bridge request 45): mixed or rough roof; a single plane explains less than 58% of spatial samples; roof form unresolved",
+  "hold": "roof audit (PLAYBOX Codex, bridge request 45): mixed or rough roof; a single plane explains less than 58% of spatial samples; roof form unresolved; lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md): the lidar fit is 'poor' (residual 0.502 m): no single form holds it",
   "_note": "2022 DRAPP aerial (7.6 cm): this roof is hipped clay tile inside a white cornice, not flat. DRCOG's 74 ft is its highest point (\"for pitched roofs the highest point\"). PLAYBOX Codex's roof audit agrees on the height (lidar p95 22.67 m) and reads the form mixed/unresolved: two planes at 25.6 and 26.4 degrees, each holding under 18 % of the samples, roof returns from 19.7 m (p10) to 22.7 m (p95). Stood flat at 22.56 m its top would be 2.9 m above the roof's lower returns (p10 19.70 m). It is held and not built until its form is fitted. Its colour class \"tan\" is the nearest of the planner's three; the tile is red-orange."
  }
 ]

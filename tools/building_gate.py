@@ -269,6 +269,51 @@ class LevelEdges:
         return hit / len(pts) if pts else 0.0
 
 
+class TopEdges:
+    """every edge of a set of faces that is not vertical, with its two end heights, bucketed: how much of an outline
+    stands under a wall edge whose height THERE is the one asked for. The top run of a wall under a measured pitched roof
+    is not level, so LevelEdges cannot read it (2026-12-03, tools/measured_roofs.py)"""
+
+    def __init__(self, V, faces, boxes):
+        self.b = {}
+        seen = set()
+        for fc in faces:
+            n = len(fc)
+            for k in range(n):
+                p, q = V[fc[k]], V[fc[(k + 1) % n]]
+                if abs(p[0] - q[0]) < 1e-6 and abs(p[2] - q[2]) < 1e-6:
+                    continue
+                e = tuple(sorted(((round(p[0], 3), round(p[2], 3), round(p[1], 2)), (round(q[0], 3), round(q[2], 3), round(q[1], 2)))))
+                if e in seen:
+                    continue
+                seen.add(e)
+                x0, x1, z0, z1 = min(p[0], q[0]), max(p[0], q[0]), min(p[2], q[2]), max(p[2], q[2])
+                if not any(x1 >= b[0] and x0 <= b[1] and z1 >= b[2] and z0 <= b[3] for b in boxes):
+                    continue
+                seg = (p[0], p[2], p[1], q[0], q[2], q[1])
+                for i in range(int(math.floor((x0 - EDGE_TOL_M) / CELL)), int(math.floor((x1 + EDGE_TOL_M) / CELL)) + 1):
+                    for j in range(int(math.floor((z0 - EDGE_TOL_M) / CELL)), int(math.floor((z1 + EDGE_TOL_M) / CELL)) + 1):
+                        self.b.setdefault((i, j), []).append(seg)
+
+    def cover(self, ring, at):
+        """the share of a ring, walked every WALK_M, within EDGE_TOL_M of an edge whose height at the nearest point is
+        within ROOF_TOL_M of at(x, z)"""
+        pts = []
+        for (x0, z0), (x1, z1) in zip(ring, ring[1:] + ring[:1]):
+            n = max(1, int(math.hypot(x1 - x0, z1 - z0) / WALK_M))
+            pts += [(x0 + (x1 - x0) * k / n, z0 + (z1 - z0) * k / n) for k in range(n)]
+        hit = 0
+        for x, z in pts:
+            y = at(x, z)
+            for ax, az, ay, bx, bz, by in self.b.get((int(math.floor(x / CELL)), int(math.floor(z / CELL))), ()):
+                dx, dz = bx - ax, bz - az
+                u = max(0.0, min(1.0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)))
+                if math.hypot(x - (ax + u * dx), z - (az + u * dz)) <= EDGE_TOL_M and abs(ay + u * (by - ay) - y) <= ROOF_TOL_M:
+                    hit += 1
+                    break
+        return hit / len(pts) if pts else 0.0
+
+
 def lap_points(proj: Path):
     """the lap's centre line in plan (data/centerline.local.json): what a collider's need is measured from"""
     return [(p[0], p[2]) for p in json.loads((proj / "data" / "centerline.local.json").read_text(encoding="utf-8")).get("points_xyz_m", [])]
@@ -352,6 +397,8 @@ def run(proj: Path, obj: Path | None = None):
                                   lambda a, b: massing.iou(a, b, SCAN_M), IOU_MIN)
             claimed.update(j.pop("islands"))
             row.update(j)
+            fitted, ground_z = roofs.height_fn(r, xy), want - r["wall_h_m"]
+            row["_roof_at"] = lambda x, z, _f=fitted, _g=ground_z: _g + _f(x, z)      # its walls rise to the fitted roof
         elif best is None or best[0] <= 0.0:
             row.update({"iou": 0.0, "roof_z_built": None, "roof_err_m": None, "roof_spread_m": None,
                         "why": "no built roof over its outline"})
@@ -374,12 +421,21 @@ def run(proj: Path, obj: Path | None = None):
     # each built row's own walls and its own collider, round its own outline at its roof level
     shell, coll, lap = LevelEdges(V, faces["shell"], boxes), LevelEdges(V, faces["collider"], boxes), lap_points(proj)
     ground = GroundUnder(V, faces["grass"] + faces["road"] + faces["kerb"], boxes)
+    top_shell = None                                       # built only where a pitched row is judged
     for row in out:
         if row.get("_skip_walls") or row.get("roof_z_built") is None:
             continue
         ring = row["_ring"]
         near = min((math.hypot(x - lx, z - lz) for x, z in ring for lx, lz in lap), default=None)
-        w, c = shell.cover(ring, row["roof_z_built"]), coll.cover(ring, row["roof_z_built"])
+        roof_at = row.pop("_roof_at", None)
+        if roof_at is not None:
+            # a measured pitched roof: the walls' top run follows the fitted planes (read with its own height at each point);
+            # the collider is the author's, level at the eave, round each planar part
+            if top_shell is None:
+                top_shell = TopEdges(V, faces["shell"], boxes)
+            w, c = top_shell.cover(ring, roof_at), coll.cover(ring, row["roof_z_built"])
+        else:
+            w, c = shell.cover(ring, row["roof_z_built"]), coll.cover(ring, row["roof_z_built"])
         need = near is not None and near <= COLLIDER_REQUIRED_M
         row.update({"walls_cover": round(w, 4), "collider_cover": round(c, 4), "lap_m": None if near is None else round(near, 1),
                     "collider_required": need})
@@ -410,6 +466,7 @@ def run(proj: Path, obj: Path | None = None):
     on_road = on_kerb = judged = 0
     for row, box in zip(out, boxes):
         row.pop("_collider_tri_m", None)
+        row.pop("_roof_at", None)                          # a pitched row with no roof on its planes never reached its walls
         if row.pop("_skip_walls", False):                  # a held row that is not built has no walls to read
             row.update({"wall_points": 0, "on_road": 0, "on_kerb": 0})
             del row["_ring"]

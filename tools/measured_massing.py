@@ -432,10 +432,13 @@ def in_ring(ring, x, y):
 #                                                    _p95_m, ground_z_m, source_hold, hold_or_review}}}
 #   }
 #
+#   (optional, both or neither) "roof_fits" and "roof_rule": the roof-form tables (tools/measured_roofs.py, at its end)
+#
 # The field names are the Denver building plan's and PLAYBOX Codex's roof audit's: the first tables of this kind, and so far
 # the only ones. A second source with other names gets its own derivation beside this one, not a guess here.
 
 AUTHORITY_TABLES = ("table", "plan", "cache", "audit")
+AUTHORITY_ROOFS = ("roof_fits", "roof_rule")   # optional, both or neither (2026-12-03): the roof-form tables (measured_roofs)
 AUDIT_FLAT = "flat/low-slope"            # the audit's word for a roof it measured flat
 AUDIT_RIM = "supported raised rim"       # ... and for a rim it resolved
 FT = 0.3048
@@ -473,9 +476,25 @@ def check_authority(spec):
         tb = spec.get(name)
         if isinstance(tb, dict) and (not isinstance(tb.get("label"), str) or not tb["label"].strip()):
             out.append(f"authority.{name}.label says whose table it is (it is written into every row's source line)")
-    extra = sorted(k for k in spec if k not in AUTHORITY_TABLES + ("buildings",) and not str(k).startswith("_"))
+    named = [n for n in AUTHORITY_ROOFS if n in spec]
+    if named and len(named) != len(AUTHORITY_ROOFS):
+        out.append("authority.roof_fits and authority.roof_rule are named together or not at all: the fitted roofs and the "
+                   "rule that says which may be built are one authority")
+    for name in named:
+        tb = spec.get(name)
+        if not isinstance(tb, dict) or not isinstance(tb.get("file"), str) or not tb["file"].strip():
+            out.append(f"authority.{name} names a file")
+            continue
+        sha = tb.get("sha256")
+        if not isinstance(sha, str) or len(sha) != 64 or any(c not in "0123456789abcdef" for c in sha):
+            out.append(f"authority.{name}.sha256 is the file's sha256 (64 lower-case hex digits): an unpinned table is not an authority")
+    if "roof_fits" in named and isinstance(spec["roof_fits"], dict) and (
+            not isinstance(spec["roof_fits"].get("label"), str) or not spec["roof_fits"]["label"].strip()):
+        out.append("authority.roof_fits.label says whose roof-form tables they are (it is written into a row's lines)")
+    extra = sorted(k for k in spec if k not in AUTHORITY_TABLES + AUTHORITY_ROOFS + ("buildings",) and not str(k).startswith("_"))
     if extra:
-        out.append(f"authority carries {', '.join(extra)}: it takes buildings, table, plan, cache, audit (and _notes)")
+        out.append(f"authority carries {', '.join(extra)}: it takes buildings, table, plan, cache, audit, optionally roof_fits "
+                   "with roof_rule (and _notes)")
     return out
 
 
@@ -483,7 +502,7 @@ def load_authority(proj, spec):
     """(tables, refusals): each pinned file read, its sha256 checked against the pin. ``proj`` is the folder the paths are
     relative to (the track's, or the workshop project the chain synced it into)."""
     proj, tables, out = Path(proj), {}, []
-    for name in AUTHORITY_TABLES:
+    for name in AUTHORITY_TABLES + tuple(n for n in AUTHORITY_ROOFS if n in spec):
         path = proj / spec[name]["file"]
         if not path.exists():
             out.append(f"authority.{name}: {spec[name]['file']} is not there")
@@ -526,6 +545,20 @@ def expected_rows(proj, spec):
     if not isinstance(audit, dict):
         return [], out + ["authority.audit holds no \"rows\" object"]
     t_label, a_label = spec["table"]["label"], spec["audit"]["label"]
+    # the roof-form tables, where the group pins them (optional): each row's roof then has a second measurement behind it
+    roof_fits = roof_rule = r_label = None
+    if "roof_fits" in tables and "roof_rule" in tables:
+        fits_doc, rule_doc = tables["roof_fits"], tables["roof_rule"]
+        if not isinstance(fits_doc, dict) or not isinstance(fits_doc.get("buildings"), dict):
+            return [], out + ["authority.roof_fits holds no \"buildings\" object"]
+        if not isinstance(rule_doc, dict) or not isinstance(rule_doc.get("polygons"), list):
+            return [], out + ["authority.roof_rule holds no \"polygons\" list"]
+        if rule_doc.get("forms_table_sha256") != spec["roof_fits"]["sha256"]:
+            return [], out + ["authority.roof_rule was not made from authority.roof_fits (its forms_table_sha256 is not that "
+                              "file's pin): the rule and the fits it judges are one authority"]
+        roof_fits, r_label = fits_doc["buildings"], spec["roof_fits"]["label"]
+        roof_rule, dup = _unique(rule_doc["polygons"], "authority.roof_rule")
+        out += dup
     rows = []
     for bid in spec["buildings"]:
         mine = sorted((t for t in table if t["building_id"] == bid), key=lambda t: t["object_id"])
@@ -593,6 +626,11 @@ def expected_rows(proj, spec):
                 row["hold"] = "; ".join(holds)
             if crow.get("holes"):
                 row["footprint_holes_lonlat"] = crow["holes"]
+            if roof_rule is not None:
+                why_r, row = roofs.from_tables(row, roof_fits.get(k), roof_rule.get(k), r_label, audited=a is not None)
+                if why_r:
+                    out.append(why_r)
+                    continue
             why, _r = check_row(row)
             if why:
                 out.append(f"the tables give a row the rules refuse: {why}")
@@ -649,6 +687,11 @@ def compare_rows(raw, expected):
                                                                or not all(_same_ring(x, y) for x, y in zip(rh, eh)))):
             out.append(f"row {k}: its footprint's holes are not the source's ({0 if not isinstance(rh, list) else len(rh)} in the row, "
                        f"{0 if eh is None else len(eh)} in the tables): a hole is neither dropped nor redrawn in the rows")
+        rf, ef = r.get("roof_fit"), e.get("roof_fit")
+        if (rf is None) != (ef is None) or (ef is not None and (not isinstance(rf, dict) or sorted(rf) != sorted(ef) or not all(
+                _same_ring([rf[f]], [ef[f]]) if f == "ref_lonlat" else _same(rf[f], ef[f]) for f in ef))):
+            out.append(f"row {k}: its fitted roof (roof_fit) is not the roof-form tables': a fitted plane is neither dropped, "
+                       "added nor retyped in the rows")
         if r.get("hold") != e.get("hold"):
             out.append(f"row {k}: its hold is not the tables' (the row: {r.get('hold')!r}; the tables: {e.get('hold')!r}): "
                        "a hold is neither dropped nor reworded in the rows")

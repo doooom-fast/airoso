@@ -279,8 +279,9 @@ def judge_built(row, ring, tris, ground_z, to_xy, iou, iou_min):
     want_lo, want_hi = ground_z + min(hs), ground_z + max(hs)
     if row["roof_form"] == "gable":
         want_hi = ground_z + float(row["roof_fit"]["ridge_m"])
-    out = {"roof_form": row["roof_form"], "roof_z_want": [round(want_lo, 3), round(want_hi, 3)], "iou": 0.0, "roof_z_built": None,
-           "roof_err_m": None, "roof_spread_m": None, "plane_err_m": None, "islands": []}
+    # roof_z_* are the EAVE (the gate's own fields: its walls and collider are read at that height); ridge_z_* the top
+    out = {"roof_form": row["roof_form"], "roof_z_want": round(want_lo, 3), "ridge_z_want": round(want_hi, 3), "iou": 0.0,
+           "roof_z_built": None, "ridge_z_built": None, "roof_err_m": None, "roof_spread_m": None, "plane_err_m": None, "islands": []}
     if not tris:
         out["why"] = "no built roof over its outline"
         return out
@@ -299,7 +300,7 @@ def judge_built(row, ring, tris, ground_z, to_xy, iou, iou_min):
         v = iou(ring, [t[0] for t in on])
         ys = [y for t in on for y in t[1]]
         lo, hi = min(ys), max(ys)
-        out.update(iou=round(v, 4), roof_z_built=[round(lo, 3), round(hi, 3)], roof_err_m=round(max(lo - want_lo, hi - want_hi, key=abs), 3),
+        out.update(iou=round(v, 4), roof_z_built=round(lo, 3), ridge_z_built=round(hi, 3), roof_err_m=round(max(lo - want_lo, hi - want_hi, key=abs), 3),
                    roof_spread_m=round(hi - lo, 3), plane_err_m=round(max(t[3] for t in on), 3), islands=sorted({t[2] for t in on}))
         if v < iou_min:
             why.append(f"the built roof follows its fitted planes over IoU {v:.3f} of its outline (< {iou_min})")
@@ -315,4 +316,98 @@ def judge_built(row, ring, tris, ground_z, to_xy, iou, iou_min):
             why.append(f"a LEVEL roof stands over {flat:.0%} of its outline: a flat stand-in for a roof measured {row['roof_form']}")
     out["why"] = "; ".join(why) or None
     return out
+
+
+# --- the roof-form tables as an authority (tools/measured_massing.py expected_rows) --------------------------------------
+#
+# Two more pinned tables a measured group's "authority" may name, together or not at all:
+#
+#   "roof_fits": {"file": ..., "sha256": ..., "label": ...}    {"buildings": {key: {status, form, ground_m, n_roof, fits:
+#                                                         {flat | shed | gable_long | gable_short | hip: its numbers}}}}
+#                                                         (tools/lidar_roof_forms.py's fit, packed)
+#   "roof_rule": {"file": ..., "sha256": ...}             {"forms_table_sha256": the roof_fits file's, "polygons": [{key,
+#                                                         building_id, verdict, fit_why, low_slope_fall_m, tool {...},
+#                                                         audit {...}, aerial_look {...}}]}: which fit may be built
+#
+# The field names are the Denver roof-form tables' (tracks/denver-grand-prix/source/buildings/roof_forms.fronting.json and
+# roof_forms.compare.json), the first of this kind. With them pinned, every row's roof has a SECOND measurement behind it:
+
+VERDICT_FLAT = "flat: confirmed by both"
+VERDICT_PITCHED = "pitched: build"
+VERDICT_HELD = "held"
+FIT_FORMS = {"shed": "shed", "gable_long": "gable", "gable_short": "gable"}
+
+
+def from_tables(row, fit, verdict, label, audited=True):
+    """(why, None) or (None, the row the tables give) for one derived row (tools/measured_massing.py expected_rows), its
+    fitted record (or None) and its line of the rule table (or None). ``label`` says whose the roof-form tables are.
+
+      not in the rule table   the row is held: its roof has no second measurement
+      flat: confirmed by both the row is unchanged but for its roof-form source line, which gains the fit's reading (and a
+                              low-slope roof's fall, which is recorded and not built). The audit must call it flat too
+      pitched: build          the row takes its fitted planes (roof_fit), the lidar ground those heights are over
+                              (ground_navd88_m) and the eave as its wall (wall_h_m): what measured_massing then stands
+      held                    the fit's own reasons (fit_why) join the row's hold; the audit's are already there
+
+    ``audited`` is False where the group's own audit table has no line for this polygon: the row is then already held
+    for that, the rule (which needs both measurements) decides nothing for it here, and it is returned as it is.
+
+    A join that does not hold (another building id, a verdict the fit cannot back) is a refusal, never half a row."""
+    key = row["key"]
+    out = dict(row)
+    if not audited:
+        return None, out
+    if verdict is None:
+        out["hold"] = "; ".join(filter(None, [row.get("hold"), f"{label}: this polygon is not in it, so its roof form has no second measurement"]))
+        return None, out
+    if verdict.get("building_id") != row.get("building"):
+        return f"{key}: the roof-form tables have it in building {verdict.get('building_id')!r}, the roofprint table in {row.get('building')!r}: the two do not join", None
+    v = verdict.get("verdict")
+    if v == VERDICT_HELD:
+        if verdict.get("fit_why"):
+            out["hold"] = "; ".join(filter(None, [row.get("hold"), f"{label}: {verdict['fit_why']}"]))
+        return None, out
+    if not isinstance(fit, dict) or fit.get("form") is None:
+        return f"{key}: the rule table says {v!r}, but the fitted table holds no form for it: the two do not join", None
+    form = fit["form"]
+    f = (fit.get("fits") or {}).get(form)
+    if not isinstance(f, dict):
+        return f"{key}: the fitted table names {form!r} without its numbers", None
+    if v == VERDICT_FLAT:
+        if row["roof_form"] != "flat":
+            return f"{key}: the rule table says {v!r}, the audit {row['roof_form']!r}: the two do not join", None
+        said = f"{label}, 2020 lidar: {form}, residual {f['rms_m']} m over {fit['n_roof']} roof points"
+        if verdict.get("low_slope_fall_m") is not None:
+            said += f" (one low-slope plane falling {verdict['low_slope_fall_m']} m across the roof: recorded, stood flat)"
+        out["roof_form_source"] = f"{row['roof_form_source']}; {said}"
+        return None, out
+    if v != VERDICT_PITCHED:
+        return f"{key}: the rule table's verdict {v!r} is not one this reads", None
+    if form not in FIT_FORMS:
+        return f"{key}: the rule table says {v!r} of a {form}, which is not a form measured massing stands", None
+    if not _number(fit.get("ground_m")):
+        return f"{key}: the fitted table gives no lidar ground (ground_m) for the heights of its fit", None
+    if form == "shed":
+        if not isinstance(f.get("ref_lonlat"), list):
+            return f"{key}: the fitted shed has no ref_lonlat", None
+        out["roof_fit"] = {"ref_lonlat": f["ref_lonlat"], "h_m": f["h_c_m"], "gx": f["gx"], "gy": f["gy"], "low_m": f["low_m"],
+                           "high_m": f["high_m"], "rms_m": f["rms_m"], "kept": f["kept"], "n_roof": fit["n_roof"]}
+        low, slope = f["low_m"], math.degrees(math.atan(math.hypot(f["gx"], f["gy"])))
+    else:
+        out["roof_fit"] = {"ridge_axis": "short" if form == "gable_short" else "long", "ridge_m": f["ridge_m"], "eave_m": f["eave_m"],
+                           "pitch": f["pitch"], "rms_m": f["rms_m"], "kept": f["kept"], "n_roof": fit["n_roof"]}
+        low, slope = f["eave_m"], math.degrees(math.atan(f["pitch"]))
+    a = verdict.get("audit") or {}
+    look = (verdict.get("aerial_look") or {}).get("note")
+    out["roof_form"] = FIT_FORMS[form]
+    out["ground_navd88_m"] = fit["ground_m"]
+    out["wall_h_m"] = low
+    out["roof_form_source"] = (
+        f"{label}, 2020 lidar: {form}, {slope:.1f} deg, residual {f['rms_m']} m over {fit['n_roof']} roof points, "
+        f"{f['kept']:.0%} kept; its heights are over the lidar ground {fit['ground_m']} m, and the wall is its eave. "
+        f"Agreed by the audit: {a.get('roof_form')}, planes at {a.get('dominant_slope_deg')}"
+        + (f" / {a['second_plane_slope_deg']}" if a.get("second_plane_slope_deg") is not None else "")
+        + f" deg, height verdict {a.get('height_verdict')}" + (f". Aerial: {look}" if look else "")
+        + f". Before the fit: {row['roof_form_source']}")
+    return None, out
 

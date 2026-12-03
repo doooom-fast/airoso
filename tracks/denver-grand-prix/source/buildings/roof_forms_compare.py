@@ -3,12 +3,17 @@ applied. Standard library only.
 
     python roof_forms_compare.py <audit roof-levels.csv> [roof_forms.compare.json]
 
-<audit roof-levels.csv> is the audit's per-polygon table (PLAYBOX Codex, 2026-12-02, bridge request 45; sha256
-9d830940e8378afdaf52fd8d10bf56f30754c4433bcd571aa2b7a6cd71f956f5); it is not in the repo, and this refuses any other file.
+<audit roof-levels.csv> is the audit's per-polygon table as REISSUED on natively placed footprints (PLAYBOX Codex,
+2026-12-02; sha256 d8e4af89a616b4c1cf21a6e4bc6a79cc4c068fe1dc3689d1b3f6a525aa50eb83); it is not in the repo, and this
+refuses any other file. Its first issue (sha256 9d830940...71f956f5) read the roofs through footprints 1.12 m off the
+lidar and is superseded.
 The output carries, per polygon, both measurements' form, slope and fit, the audit's height verdict and hold, the verdict
 under the rule and why. The audit's columns copied here are PLAYBOX Codex's numbers, not this session's.
 
 Verdicts: "pitched: build" (R1-R5), "flat: confirmed by both", "held" (with why). The thresholds are the rule's, [invented].
+"why" is every reason; "fit_why" only those that are NOT the audit's own (the fit could not measure it, no form holds it,
+the two measurements disagree, the aerial look): the reasons a row's own hold does not already carry, which
+tools/measured_roofs.py adds to it where this table is pinned as an authority.
 """
 from __future__ import annotations
 
@@ -20,7 +25,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-AUDIT_SHA256 = "9d830940e8378afdaf52fd8d10bf56f30754c4433bcd571aa2b7a6cd71f956f5"
+AUDIT_SHA256 = "d8e4af89a616b4c1cf21a6e4bc6a79cc4c068fe1dc3689d1b3f6a525aa50eb83"
 PITCHED_DEG = 5.0        # R1: the audit's own divide between low-slope and pitched
 RMS_M = 0.35             # R2 [invented]
 KEPT = 0.90              # R2 [invented]
@@ -60,15 +65,15 @@ def judge(k, r, a, looks):
                     "n_roof": r.get("n_roof")},
            "audit": {"roof_form": pf, "dominant_slope_deg": dom, "second_plane_slope_deg": sec if secsh > 0 else None,
                      "second_plane_share": secsh or None, "height_verdict": pv, "edge_rim": a["edge_rim"], "hold": hold or None}}
-    why = []
+    why, audit_why = [], []
     if f is None:
-        why.append(f"the tool could not measure it ({r.get('status')})")
+        why.append(f"the lidar fit could not measure it ({r.get('status')})")
     elif f in ("poor", "parts"):
-        why.append(f"the tool's fit is '{f}' (residual {rms} m): no single form holds it")
+        why.append(f"the lidar fit is '{f}' (residual {rms} m): no single form holds it")
     if pv != "agree":
-        why.append(f"audit height verdict '{pv}'")
+        audit_why.append(f"audit height verdict '{pv}'")
     if hold:
-        why.append("audit hold: " + hold)
+        audit_why.append("audit hold: " + hold)
     if f in PITCHED_FORMS and s >= PITCHED_DEG:
         if rms > RMS_M:
             why.append(f"residual {rms} m over {RMS_M}")
@@ -83,20 +88,20 @@ def judge(k, r, a, looks):
                 why.append(f"slopes differ: tool {s:.1f}, audit {dom} deg")
         elif dom is None or sec is None or secsh < SECOND_SHARE or abs(dom - s) > FACET_DEG or abs(sec - s) > FACET_DEG:
             why.append(f"slopes differ: tool {s:.1f}, audit planes {dom} / {sec} deg (second share {secsh})")
-        if not why:
+        if not why and not audit_why:
             look = looks.get(k)
             row["aerial_look"] = look
             if not look:
                 why.append("R1-R4 pass, but the aerial has not been looked at (R5)")
             elif look["look"] != "ok":
                 why.append("R1-R4 pass; the aerial holds it (R5): " + look["note"])
-        verdict = "pitched: build" if not why else "held"
+        verdict = "pitched: build" if not (why or audit_why) else "held"
     elif f in ("flat", "shed", "gable_long", "gable_short") and (f == "flat" or s < PITCHED_DEG):
         if pf != "flat/low-slope":
             why.append(f"the audit calls it '{pf}', the tool {f}" + ("" if f == "flat" else f" at {s:.1f} deg"))
         if rms is not None and rms > FLAT_RMS_M:
             why.append(f"residual {rms} m over {FLAT_RMS_M}")
-        verdict = "flat: confirmed by both" if not why else "held"
+        verdict = "flat: confirmed by both" if not (why or audit_why) else "held"
         if verdict != "held" and f == "shed":
             g = r["fits"]["shed"]
             row["low_slope_fall_m"] = round(g["high_m"] - g["low_m"], 2)
@@ -104,7 +109,7 @@ def judge(k, r, a, looks):
         if f == "hip":
             why.append(f"a hip under {PITCHED_DEG:g} degrees ({s:.1f}): not a form to build")
         verdict = "held"
-    row["verdict"], row["why"] = verdict, "; ".join(why) or None
+    row["verdict"], row["why"], row["fit_why"] = verdict, "; ".join(why + audit_why) or None, "; ".join(why) or None
     return row
 
 
@@ -121,7 +126,7 @@ def main(argv) -> int:
         r = forms["buildings"].get(k)
         if r is None:
             row = {"key": k, "building_id": int(a["building_id"]), "in_plan": False, "verdict": "held",
-                   "why": "not a row of the plan (a held source polygon)"}
+                   "why": "not a row of the plan (a held source polygon)", "fit_why": "not a row of the plan (a held source polygon)"}
         else:
             row = judge(k, r, a, looks)
             f, s, _, _ = tool_of(r)

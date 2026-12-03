@@ -4,6 +4,11 @@ Written on 2026-12-03 BEFORE it was applied to the fitted forms (roof_forms.fron
 roof audit; roof_forms_compare.py applies it and writes roof_forms.compare.json. R5's looks are in
 roof_forms.aerial_looks.json.
 
+Since then two things moved under it, and the rule itself did not: the fits were rerun on the roofprints at their
+corrected position (lidar_roof_job.md), and PLAYBOX Codex reissued its audit on natively placed footprints (roof-levels.csv,
+sha256 d8e4af89...aa50eb83), which supersedes its first issue. The rule is applied to those, unchanged; one roof the
+first issue passed (drcog318656) fails R4 against the reissue, and is held.
+
 A roof-level polygon's PITCHED form (shed, gable, hip) is "measured well enough to build" only when ALL of these hold.
 Every number is [invented] unless it says whose it is.
 

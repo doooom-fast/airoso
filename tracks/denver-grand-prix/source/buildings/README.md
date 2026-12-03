@@ -142,6 +142,21 @@ the build puts them there (the centre line file's origin, `scripts.geometry.proj
   the held test built on them, are off by up to that much far from the origin. The footprints themselves are lon/lat and
   are not affected; this check uses the build's series.
 
+### Not verified: where the roofprints sit in the road's frame (2026-12-03)
+
+The roofprints reached this plan as WGS84 lon/lat from DRCOG's map service (the 11-25 extract) and go to the track frame
+through the build's projection. PLAYBOX Codex has found (bridge note 84) that DRCOG 2024 data taken from that service as
+lon/lat and converted locally lands **−0.869 m east and +0.713 m north (1.12 m)** of its native EPSG:6428 position. Whether
+this plan's roofprints carry that offset against the road and the lidar is being tested in two other lanes: a fit of the
+footprints to the lidar's roof outlines, and an audit of every conversion path. It is not settled, and nothing here is
+shifted.
+
+Until it is, every sub-metre distance of the road check above depends on it: the five polygons that touch the ribbon (by
+0.01–0.33 m) and the 34 within 3 m. A move of that size would change which of them touch. So "it is the ribbon's width
+against a roofprint drawn at the eave" is one reading of the five contacts; the roofprints' registration is another.
+A distance between two things of the same DRCOG source (a roofprint to DRCOG's own edge of pavement, a hole inside its
+roofprint) does not depend on it.
+
 ### Heights, re-read from the table (not re-measured)
 
 `drcog.table.json` carries the 2020 lidar reading beside every DRCOG height. The pilot block (Colfax north side, Grant to

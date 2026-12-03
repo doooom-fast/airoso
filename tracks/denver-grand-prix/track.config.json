@@ -623,7 +623,7 @@
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
       "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
-      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "5f0c29fff666c2e9dae2ec4782be16777e41b2a76ddedd7331527f96bd0cc680"}
      },
      "building_clear_m": 0.0,
      "collider_tri_m": 14.5,
@@ -639,7 +639,7 @@
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
       "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
-      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "5f0c29fff666c2e9dae2ec4782be16777e41b2a76ddedd7331527f96bd0cc680"}
      },
      "building_clear_m": 0.0,
      "collider_tri_m": 14.5,
@@ -655,7 +655,7 @@
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
       "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
-      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "5f0c29fff666c2e9dae2ec4782be16777e41b2a76ddedd7331527f96bd0cc680"}
      },
      "building_clear_m": 0.0,
      "collider_tri_m": 14.5,
@@ -671,7 +671,7 @@
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
       "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
-      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "5f0c29fff666c2e9dae2ec4782be16777e41b2a76ddedd7331527f96bd0cc680"}
      },
      "building_clear_m": 0.0,
      "collider_tri_m": 14.5,
@@ -687,7 +687,7 @@
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
       "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
-      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "5f0c29fff666c2e9dae2ec4782be16777e41b2a76ddedd7331527f96bd0cc680"}
      },
      "building_clear_m": 0.0,
      "collider_tri_m": 14.5,
@@ -703,7 +703,7 @@
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
       "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
-      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "5f0c29fff666c2e9dae2ec4782be16777e41b2a76ddedd7331527f96bd0cc680"}
      },
      "building_clear_m": 0.0,
      "collider_tri_m": 14.5,
@@ -719,7 +719,7 @@
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
       "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
-      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "5f0c29fff666c2e9dae2ec4782be16777e41b2a76ddedd7331527f96bd0cc680"}
      },
      "building_clear_m": 0.0,
      "collider_tri_m": 14.5,
@@ -735,7 +735,7 @@
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
       "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
-      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "5f0c29fff666c2e9dae2ec4782be16777e41b2a76ddedd7331527f96bd0cc680"}
      },
      "building_clear_m": 0.0,
      "collider_tri_m": 14.5,
@@ -751,7 +751,7 @@
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
       "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
-      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "5f0c29fff666c2e9dae2ec4782be16777e41b2a76ddedd7331527f96bd0cc680"}
      },
      "building_clear_m": 0.0,
      "collider_tri_m": 14.5,
@@ -767,7 +767,7 @@
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
       "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
-      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "5f0c29fff666c2e9dae2ec4782be16777e41b2a76ddedd7331527f96bd0cc680"}
      },
      "building_clear_m": 0.0,
      "collider_tri_m": 14.5,
@@ -783,7 +783,7 @@
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
       "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
-      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "5f0c29fff666c2e9dae2ec4782be16777e41b2a76ddedd7331527f96bd0cc680"}
      },
      "building_clear_m": 0.0,
      "collider_tri_m": 14.5,
@@ -799,7 +799,7 @@
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
       "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
-      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "5f0c29fff666c2e9dae2ec4782be16777e41b2a76ddedd7331527f96bd0cc680"}
      },
      "building_clear_m": 0.0,
      "collider_tri_m": 14.5,
@@ -815,7 +815,7 @@
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
       "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
-      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "5f0c29fff666c2e9dae2ec4782be16777e41b2a76ddedd7331527f96bd0cc680"}
      },
      "building_clear_m": 0.0,
      "collider_tri_m": 14.5,
@@ -831,7 +831,7 @@
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
       "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
-      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "5f0c29fff666c2e9dae2ec4782be16777e41b2a76ddedd7331527f96bd0cc680"}
      },
      "building_clear_m": 0.0,
      "collider_tri_m": 14.5,
@@ -847,7 +847,7 @@
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
       "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
-      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "5f0c29fff666c2e9dae2ec4782be16777e41b2a76ddedd7331527f96bd0cc680"}
      },
      "accept_holds": {
       "drcog1147": "its one hole (347.4 m2) is the cutout where roofprint drcog1148 of the same building stands (the hole's area is filled 1.000 by it), and drcog1148 is the taller (9.75 m over this row's 5.49 m): the outer ring stood at 5.49 m lies wholly inside that taller block, so nothing real is roofed over"
@@ -866,7 +866,7 @@
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
       "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
-      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "5f0c29fff666c2e9dae2ec4782be16777e41b2a76ddedd7331527f96bd0cc680"}
      },
      "building_clear_m": 0.0,
      "collider_tri_m": 14.5,
@@ -882,7 +882,7 @@
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
       "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
-      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "5f0c29fff666c2e9dae2ec4782be16777e41b2a76ddedd7331527f96bd0cc680"}
      },
      "building_clear_m": 0.0,
      "collider_tri_m": 14.5,
@@ -898,7 +898,7 @@
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
       "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
-      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "5f0c29fff666c2e9dae2ec4782be16777e41b2a76ddedd7331527f96bd0cc680"}
      },
      "building_clear_m": 0.0,
      "collider_tri_m": 14.5,
@@ -914,7 +914,7 @@
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
       "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
-      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "5f0c29fff666c2e9dae2ec4782be16777e41b2a76ddedd7331527f96bd0cc680"}
      },
      "building_clear_m": 0.0,
      "collider_tri_m": 14.5,
@@ -930,7 +930,7 @@
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
       "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
-      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "5f0c29fff666c2e9dae2ec4782be16777e41b2a76ddedd7331527f96bd0cc680"}
      },
      "accept_holds": {
       "drcog319788": "its one hole (278.5 m2) is the cutout where roofprint drcog319789 of the same building stands (filled 1.000 by it), and drcog319789 is the taller (16.15 m over this row's 12.8 m): the outer ring stood at 12.8 m lies wholly inside that taller block, so nothing real is roofed over"
@@ -949,7 +949,7 @@
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
       "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
-      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "5f0c29fff666c2e9dae2ec4782be16777e41b2a76ddedd7331527f96bd0cc680"}
      },
      "building_clear_m": 0.0,
      "collider_tri_m": 14.5,
@@ -965,7 +965,7 @@
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
       "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
-      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "5f0c29fff666c2e9dae2ec4782be16777e41b2a76ddedd7331527f96bd0cc680"}
      },
      "building_clear_m": 0.0,
      "collider_tri_m": 14.5,

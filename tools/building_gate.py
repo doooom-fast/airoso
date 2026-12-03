@@ -32,6 +32,15 @@ group that says ``"measured": true`` (track.config.json scenery.bespoke.blocks, 
                 WALK_M of its length, each sample over a built ground triangle (1GRASS* / 1ROAD* / 1KERB*) whose
                 longest edge is no more than the group's collider_tri_m (the author's rule, read back off the artifact):
                 a collider with no ground under a sample, or over a coarser triangle than the config allows, fails.
+    CAR HEIGHT  (2026-12-03, after PLAYBOX Codex's fifth control: the collider's lower vertices raised 2.8 m off the
+                ground with its top left in place passed, because the two checks above read the roof-level outline and
+                the ground separately.) The ACTUAL triangles, just above their own ground: at every sample of the
+                outline the collider must be there at the built ground under that sample + each of CAR_HEIGHTS_M (the
+                plane at that height cuts one of its triangles within EDGE_TOL_M of the sample). Under WALL_COVER_MIN of
+                the samples at either height: a car would pass under or through it. The same is asked of the visible
+                walls (BUILDING_* / FARBLOCK_*) wherever there is built ground under the sample: a wall that floats, or
+                has a band missing on one face, is the same defect to the eye. tools/house_seat_check.py reads a
+                building's lowest ring against the ground and does not see a gap at car height on one face.
     FRAME       (2026-12-03) every row says what frame its footprint was served in (tools/measured_massing.py
                 check_frame), and the rows take it from the pinned cache table. A row with no frame, an unknown one, or a
                 source known to be displaced (DRCOG's map service as WGS 84: 1.12 m off Denver's road) with no correction
@@ -79,6 +88,8 @@ EDGE_TOL_M = 0.10     # [invented] a wall or collider edge within this of the ou
 WALL_COVER_MIN = 0.98  # [invented] the share of a built row's outline its walls, and its collider, must stand round
 COLLIDER_REQUIRED_M = 50.0  # [invented] a built row this near the lap must have a collider (the author stands one within
                       # its COLLIDER_REACH_M 60 m by a coarser reading of the distance; between the two it is reported only)
+CAR_HEIGHTS_M = (0.50, 1.20)  # the heights over its own ground at which a collider, and a wall, must be there: a bumper
+                      # and a roofline. PLAYBOX Codex's control read these two; the gate takes them as given
 COLLIDER = ("1WALL_TILTUP",)
 SHELL = ("BUILDING", "FARBLOCK")
 GRASS = ("1GRASS",)
@@ -268,6 +279,54 @@ class LevelEdges:
         return hit / len(pts) if pts else 0.0
 
 
+class Slices:
+    """the triangles of a wall or a collider, bucketed in plan: is the mesh THERE at a point of an outline, at a height?
+    A triangle the horizontal plane at that height cuts gives a segment in plan; the point is on the mesh when it lies
+    within EDGE_TOL_M of one."""
+
+    def __init__(self, V, faces, boxes):
+        self.b = {}
+        for fc in faces:
+            for k in range(1, len(fc) - 1):
+                t = (V[fc[0]], V[fc[k]], V[fc[k + 1]])
+                x0, x1 = min(p[0] for p in t), max(p[0] for p in t)
+                z0, z1 = min(p[2] for p in t), max(p[2] for p in t)
+                if not any(x1 >= b[0] and x0 <= b[1] and z1 >= b[2] and z0 <= b[3] for b in boxes):
+                    continue
+                item = (t, min(p[1] for p in t), max(p[1] for p in t))
+                for i in range(int(math.floor((x0 - EDGE_TOL_M) / CELL)), int(math.floor((x1 + EDGE_TOL_M) / CELL)) + 1):
+                    for j in range(int(math.floor((z0 - EDGE_TOL_M) / CELL)), int(math.floor((z1 + EDGE_TOL_M) / CELL)) + 1):
+                        self.b.setdefault((i, j), []).append(item)
+
+    def at(self, x, z, y):
+        for t, y0, y1 in self.b.get((int(math.floor(x / CELL)), int(math.floor(z / CELL))), ()):
+            if y < y0 or y > y1:
+                continue
+            cut = []                                       # where the plane at y crosses the triangle's edges, in plan
+            for p, q in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])):
+                if (p[1] - y) * (q[1] - y) <= 0.0 and abs(p[1] - q[1]) > 1e-12:
+                    u = (y - p[1]) / (q[1] - p[1])
+                    cut.append((p[0] + u * (q[0] - p[0]), p[2] + u * (q[2] - p[2])))
+                elif abs(p[1] - y) <= 1e-12 and abs(q[1] - y) <= 1e-12:
+                    cut += [(p[0], p[2]), (q[0], q[2])]    # an edge lying in the plane
+            for (ax, az), (bx, bz) in zip(cut, cut[1:]):
+                dx, dz = bx - ax, bz - az
+                dd = dx * dx + dz * dz
+                u = 0.0 if dd < 1e-18 else max(0.0, min(1.0, ((x - ax) * dx + (z - az) * dz) / dd))
+                if math.hypot(x - (ax + u * dx), z - (az + u * dz)) <= EDGE_TOL_M:
+                    return True
+        return False
+
+    def cover(self, samples, grounds):
+        """per height of CAR_HEIGHTS_M: (samples where the mesh is there at ground + that height, samples judged). A
+        sample with no built ground under it is not judged here"""
+        out = []
+        for h in CAR_HEIGHTS_M:
+            judged = [(x, z, g[0]) for (x, z), g in zip(samples, grounds) if g is not None]
+            out.append((sum(1 for x, z, gy in judged if self.at(x, z, gy + h)), len(judged)))
+        return out
+
+
 def lap_points(proj: Path):
     """the lap's centre line in plan (data/centerline.local.json): what a collider's need is measured from"""
     return [(p[0], p[2]) for p in json.loads((proj / "data" / "centerline.local.json").read_text(encoding="utf-8")).get("points_xyz_m", [])]
@@ -279,7 +338,7 @@ def run(proj: Path, obj: Path | None = None):
            "limits": {"IOU_MIN": IOU_MIN, "ROOF_TOL_M": ROOF_TOL_M, "FLAT_M": FLAT_M, "SCAN_M": SCAN_M,
                       "MAX_ON_ROAD": MAX_ON_ROAD, "MAX_ON_KERB": MAX_ON_KERB, "EDGE_TOL_M": EDGE_TOL_M,
                       "WALL_COVER_MIN": WALL_COVER_MIN, "COLLIDER_REQUIRED_M": COLLIDER_REQUIRED_M,
-                      "HELD_BUILT_IOU": HELD_BUILT_IOU}}
+                      "HELD_BUILT_IOU": HELD_BUILT_IOU, "CAR_HEIGHTS_M": list(CAR_HEIGHTS_M)}}
     if not rows and not bad:
         rep.update({"verdict": "NOT ASKED", "rows": []})
         return rep
@@ -364,6 +423,9 @@ def run(proj: Path, obj: Path | None = None):
     # each built row's own walls and its own collider, round its own outline at its roof level
     shell, coll, lap = LevelEdges(V, faces["shell"], boxes), LevelEdges(V, faces["collider"], boxes), lap_points(proj)
     ground = GroundUnder(V, faces["grass"] + faces["road"] + faces["kerb"], boxes)
+    shell_at, coll_at = Slices(V, faces["shell"], boxes), Slices(V, faces["collider"], boxes)
+    share = lambda hit_n: [round(h / n, 4) if n else None for h, n in hit_n]
+    said = lambda hit_n: ", ".join(f"at ground + {h:g} m on {a} of {n} samples" for h, (a, n) in zip(CAR_HEIGHTS_M, hit_n))
     for row in out:
         if row.get("_skip_walls") or row.get("roof_z_built") is None:
             continue
@@ -379,10 +441,26 @@ def run(proj: Path, obj: Path | None = None):
         if need and c < WALL_COVER_MIN:
             why.append(f"its collider stands round {c:.0%} of its outline (< {WALL_COVER_MIN:.0%}), {near:.1f} m from the lap: "
                        "a car would drive through it")
+        samples = massing.arc_samples(ring, WALK_M)
+        got = [ground.edge(x, z) for x, z in samples]
+        # the visible walls just above their own ground, wherever there is built ground under the outline (a far block
+        # past the built ground is not judged): a wall that floats, or lacks a band on one face, shows
+        w_at = shell_at.cover(samples, got)
+        row.update({"walls_at_car_height": share(w_at), "walls_car_hits": [list(v) for v in w_at]})
+        if w_at[0][1] and any(a < WALL_COVER_MIN * n for a, n in w_at):
+            why.append(f"its walls are there {said(w_at)} of its outline (< {WALL_COVER_MIN:.0%}): the wall floats over its "
+                       "ground or has a gap at car height")
+        if need or c > 0.0:
+            # ... and the collider's ACTUAL triangles the same way: at the roof level and over ground is not enough, it
+            # must be there where a car is
+            c_at = coll_at.cover(samples, got)
+            row.update({"collider_at_car_height": share(c_at), "collider_car_hits": [list(v) for v in c_at]})
+            if c_at[0][1] and any(a < WALL_COVER_MIN * n for a, n in c_at):
+                why.append(f"its collider is there {said(c_at)} of its outline (< {WALL_COVER_MIN:.0%}): a car would pass "
+                           "under or through it")
         if c > 0.0:
             # the ground its collider stands on, read off the artifact: every sample over ground, none over a triangle
             # coarser than the group's collider_tri_m (the gate's own drive_test reads a wall over coarser ground as floating)
-            got = [ground.edge(x, z) for x, z in massing.arc_samples(ring, WALK_M)]
             none, edges, limit = sum(1 for g in got if g is None), [g[1] for g in got if g is not None], row["_collider_tri_m"]
             over = sum(1 for e in edges if e > limit + 1e-6)
             row.update({"collider_samples": len(got), "collider_no_ground": none, "collider_ground_edge_max_m": round(max(edges), 3) if edges else None,
@@ -435,6 +513,10 @@ def run(proj: Path, obj: Path | None = None):
         "collider_cover_min": min((r["collider_cover"] for r in out if r.get("collider_required")), default=None),
         "colliders_required": sum(1 for r in out if r.get("collider_required")),
         "collider_samples": sum(r.get("collider_samples", 0) for r in out),
+        "collider_car_cover_min": [min((r["collider_at_car_height"][k] for r in out if r.get("collider_at_car_height")
+                                        and r["collider_at_car_height"][k] is not None), default=None) for k in range(len(CAR_HEIGHTS_M))],
+        "walls_car_cover_min": [min((r["walls_at_car_height"][k] for r in out if r.get("walls_at_car_height")
+                                     and r["walls_at_car_height"][k] is not None), default=None) for k in range(len(CAR_HEIGHTS_M))],
         "collider_no_ground": sum(r.get("collider_no_ground", 0) for r in out),
         "collider_ground_over_8m": sum(r.get("collider_ground_over_8m", 0) for r in out),
         "collider_ground_edge_max_m": max((r["collider_ground_edge_max_m"] for r in out if r.get("collider_ground_edge_max_m") is not None), default=None),
@@ -462,9 +544,12 @@ def main(argv=None):
             if r.get("hold") and r.get("hold_accepted_because"):
                 print(f"[buildings] {r['key']}: held ({r['hold']}); built because the config accepts it: {r['hold_accepted_because']}")
             err = "-" if r["roof_err_m"] is None else f"{r['roof_err_m']:+.3f}"
+            car = lambda k: "not judged" if not r.get(k) else " / ".join(f"{a} of {n}" for a, n in r[k])
             cov = ("" if "walls_cover" not in r else
                    f"; walls round {r['walls_cover']:.0%} of its outline, collider round {r['collider_cover']:.0%} "
-                   f"({'required' if r['collider_required'] else 'not required'}, {r['lap_m']} m from the lap)")
+                   f"({'required' if r['collider_required'] else 'not required'}, {r['lap_m']} m from the lap); at ground + "
+                   f"{' / '.join(f'{h:g}' for h in CAR_HEIGHTS_M)} m the collider is there on {car('collider_car_hits')} samples, "
+                   f"the walls on {car('walls_car_hits')}")
             print(f"[buildings] {r['key']} (building {r['building']}): {r['area_m2']} m2, wall {r['wall_h_m']} m; IoU {r['iou']:.4f}; "
                   f"roof {err} m off its measured elevation{cov}; {r['wall_points']} wall points, {r['on_road']} on the road, "
                   f"{r['on_kerb']} on a kerb" + (f"  <-- {r['why']}" if r.get("why") else ""))
@@ -474,7 +559,10 @@ def main(argv=None):
               f"walls round at least {rep['walls_cover_min']} of each outline, {rep['colliders_required']} required collider(s) round "
               f"at least {rep['collider_cover_min']} (floor {WALL_COVER_MIN}); under the colliders {rep['collider_samples']} samples, "
               f"{rep['collider_no_ground']} with no ground, {rep['collider_ground_over_8m']} over triangles past "
-              f"{massing.COLLIDER_TRI_M:g} m, the longest edge {rep['collider_ground_edge_max_m']} m; "
+              f"{massing.COLLIDER_TRI_M:g} m, the longest edge {rep['collider_ground_edge_max_m']} m; at ground + "
+              f"{' / '.join(f'{h:g}' for h in CAR_HEIGHTS_M)} m the colliders are there on at least "
+              f"{' / '.join(str(v) for v in rep['collider_car_cover_min'])} of each outline's samples and the walls on at least "
+              f"{' / '.join(str(v) for v in rep['walls_car_cover_min'])}; "
               f"{rep['on_road']} wall point(s) on the road, {rep['on_kerb']} on a kerb, of {rep['wall_points_judged']}; "
               f"{rep['extra_roofs']} built roof(s) no row accounts for ({'gated' if rep['extra_roofs_gated'] else 'counted, not gated'}); "
               f"footprints served as: {', '.join(f'{n} {s}' for s, n in rep['frames'].items())}")

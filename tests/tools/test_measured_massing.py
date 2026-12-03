@@ -8,7 +8,8 @@ frame tests are under "the frame" below.
 
 The four controls PLAYBOX Codex ran on the first gate (2026-12-03, bridge request 70), each of which passed then and must
 fail: a row's source id changed (test_control_1_*), a held row deleted from the rows (test_control_2_*), a row twice
-(test_control_3_*), a collider missing (test_control_4_*).
+(test_control_3_*), a collider missing (test_control_4_*). And its fifth, on the corrected build (bridge request 107): the
+collider's lower vertices raised off the ground with its top left in place (test_control_5_*).
 """
 from __future__ import annotations
 
@@ -307,9 +308,11 @@ def _pin(tmp: Path, buildings):
 
 def _project(tmp: Path, polys=None, *, accept=None, unbuilt=(), no_collider=(), no_walls=(), roof_dz=0.0, shift=0.0,
              wall_on_road=False, extra_roof=False, measured=True, other_group=False, rows=None, lap_n=0.0, build_held=(),
-             ground_cell=5.0, ground_box=(0, 0, 140, 70), collider_tri_m=None):
+             ground_cell=5.0, ground_box=(0, 0, 140, 70), collider_tri_m=None, collider_from=None, wall_from=None, gap=None):
     """a project: tables pinned in the config, the rows derived from them (or ``rows(expected)``), and the gate OBJ of the
-    block built as it should be: each standing row's walls, roof and collider. The lap runs west-east along N = lap_n."""
+    block built as it should be: each standing row's walls, roof and collider. The lap runs west-east along N = lap_n.
+    ``collider_from`` / ``wall_from``: the height that mesh starts at instead of below the ground (28.0). ``gap``:
+    {"mesh": "collider" | "wall", "face": i, "band": (lo, hi)}: that one face of that mesh has nothing between lo and hi."""
     polys = ONE if polys is None else polys
     auth = _write_tables(tmp, polys)
     group = {"file": "rows.json", "measured": True, "authority": auth} if measured else {"file": "rows.json", "auto": True}
@@ -333,10 +336,20 @@ def _project(tmp: Path, polys=None, *, accept=None, unbuilt=(), no_collider=(), 
         out.extend("f " + " ".join(str(n[0] + i + 1) for i in f) for f in faces)
         n[0] += len(pts)
 
-    def skirt(name, ring, bottom, top):                    # triangles, as the kn5's gate OBJ has them
+    def skirt(name, ring, bottom, top, gaps=None):         # triangles, as the kn5's gate OBJ has them
         m = len(ring)
-        obj(name, [(x, bottom, z) for x, z in ring] + [(x, top, z) for x, z in ring],
-            [t for i in range(m) for t in ((i, (i + 1) % m, m + (i + 1) % m), (i, m + (i + 1) % m, m + i))])
+        if not gaps:
+            obj(name, [(x, bottom, z) for x, z in ring] + [(x, top, z) for x, z in ring],
+                [t for i in range(m) for t in ((i, (i + 1) % m, m + (i + 1) % m), (i, m + (i + 1) % m, m + i))])
+            return
+        pts, fcs = [], []                                  # one face at a time: a face with a gap is two bands
+        for i in range(m):
+            (x0, z0), (x1, z1) = ring[i], ring[(i + 1) % m]
+            for lo, hi in ([(bottom, gaps[i][0]), (gaps[i][1], top)] if i in gaps else [(bottom, top)]):
+                k = len(pts)
+                pts += [(x0, lo, z0), (x1, lo, z1), (x1, hi, z1), (x0, hi, z0)]
+                fcs += [(k, k + 1, k + 2), (k, k + 2, k + 3)]
+        obj(name, pts, fcs)
     gx0, gz0, gx1, gz1 = ground_box                         # the built ground: a grid of ground_cell m squares, two triangles each
     nx, nz = max(1, round((gx1 - gx0) / ground_cell)), max(1, round((gz1 - gz0) / ground_cell))
     gp = [(gx0 + (gx1 - gx0) * i / nx, 28.0, gz0 + (gz1 - gz0) * j / nz) for j in range(nz + 1) for i in range(nx + 1)]
@@ -354,13 +367,14 @@ def _project(tmp: Path, polys=None, *, accept=None, unbuilt=(), no_collider=(), 
             continue
         ring = [(x + shift, z) for x, z in _ring(p)]
         top = mm.roof_z(e, ORIGIN["elev_m"]) + roof_dz
+        gaps = lambda mesh: {gap["face"]: gap["band"]} if gap and gap["mesh"] == mesh else None
         if p["key"] not in no_walls:
-            skirt(f"BUILDING_TILTUP_SETIN_{p['key']}", ring, 27.85, top)
+            skirt(f"BUILDING_TILTUP_SETIN_{p['key']}", ring, 27.85 if wall_from is None else wall_from, top, gaps("wall"))
         obj(f"ROOFTOP_TAN_{p['key']}", [(x, top, z) for x, z in ring], [(0, 1, 2), (0, 2, 3)])
         if p["key"] not in no_collider:
             cx, cz = sum(x for x, _ in ring) / 4, sum(z for _, z in ring) / 4
             inset = [(x + (cx - x) / math.hypot(cx - x, cz - z) * 0.03, z + (cz - z) / math.hypot(cx - x, cz - z) * 0.03) for x, z in ring]
-            skirt(f"1WALL_TILTUP_{p['key']}", inset, 27.85, top)
+            skirt(f"1WALL_TILTUP_{p['key']}", inset, 27.85 if collider_from is None else collider_from, top, gaps("collider"))
     if extra_roof:
         obj("ROOFTOP_WHITE_x", [(250, 40.0, 250), (260, 40.0, 250), (260, 40.0, 260)], [(0, 1, 2)])
     (tmp / "data" / "track.obj").write_text("\n".join(out) + "\n", encoding="utf-8")
@@ -805,6 +819,68 @@ def test_control_4_a_missing_collider_fails_for_the_building_that_lacks_it():
     assert rep["verdict"] == "FAIL" and rep["failed_rows"] == 1 and by["a1"]["why"] is None and by["a1"]["collider_cover"] == 1.0
     # a2 shares its west wall with a1 at another height: a1's collider there is not a2's
     assert by["a2"]["collider_cover"] == 0.0 and "its collider stands round 0%" in by["a2"]["why"]
+
+
+def test_control_5_a_collider_raised_off_the_ground_fails():
+    """PLAYBOX's fifth control (bridge request 107): every collider vertex below a height raised to it, the tops left in
+    place. The skirt then starts 2.84 m over its ground and a car drives under the wall. Its top still runs round the
+    whole outline at roof level and there is ground under every sample, which is all the gate read before."""
+    rep = _run(ONE, collider_from=28.0 + 2.84)
+    row = rep["rows"][0]
+    assert rep["verdict"] == "FAIL"
+    assert row["collider_cover"] == 1.0 and row["collider_no_ground"] == 0, "the two readings that passed it are unchanged"
+    assert row["collider_car_hits"] == [[0, row["collider_samples"]]] * 2 and row["collider_at_car_height"] == [0.0, 0.0]
+    assert "its collider is there at ground + 0.5 m on 0 of" in row["why"] and "at ground + 1.2 m on 0 of" in row["why"]
+    assert "a car would pass under or through it" in row["why"]
+    assert row["walls_at_car_height"] == [1.0, 1.0], "the visible wall still reaches the ground"
+    # the block as it should be: the collider is there at both heights on every sample
+    good = _run(ONE)["rows"][0]
+    assert good["collider_at_car_height"] == [1.0, 1.0] and good["walls_at_car_height"] == [1.0, 1.0] and good["why"] is None
+    assert gate.CAR_HEIGHTS_M == (0.50, 1.20)
+    # raised only past the lower height: a car's bumper passes under, its roof would not
+    half = _run(ONE, collider_from=28.0 + 0.9)["rows"][0]
+    assert half["collider_at_car_height"] == [0.0, 1.0] and "a car would pass under or through it" in half["why"]
+
+
+def test_a_gap_at_car_height_on_one_face_only_fails_for_the_collider_and_for_the_wall():
+    # ONE is 20 m by 22 m: its south face is 20 of 84 m of outline. A band missing there between 0.3 m and 1.0 m over the
+    # ground: nothing at 0.5 m on that face, everything at 1.2 m
+    rep = _run(ONE, gap={"mesh": "collider", "face": 0, "band": (28.3, 29.0)})
+    row = rep["rows"][0]
+    assert rep["verdict"] == "FAIL" and row["collider_cover"] == 1.0
+    hit, n = row["collider_car_hits"][0]
+    assert n == row["collider_samples"] and 0.74 < hit / n < 0.78, (hit, n)          # the other three faces: 64 of 84 m
+    assert row["collider_car_hits"][1] == [n, n]
+    assert f"its collider is there at ground + 0.5 m on {hit} of {n} samples" in row["why"]
+    assert "a car would pass under or through it" in row["why"] and "its walls are there" not in row["why"]
+    # the same band missing from the visible wall of that face: the collider is whole, the wall is not
+    rep = _run(ONE, gap={"mesh": "wall", "face": 0, "band": (28.3, 29.0)})
+    row = rep["rows"][0]
+    assert rep["verdict"] == "FAIL" and row["walls_cover"] == 1.0 and row["collider_at_car_height"] == [1.0, 1.0]
+    hit, n = row["walls_car_hits"][0]
+    assert 0.74 < hit / n < 0.78 and row["walls_car_hits"][1] == [n, n]
+    assert f"its walls are there at ground + 0.5 m on {hit} of {n} samples" in row["why"]
+    assert "the wall floats over its ground or has a gap at car height" in row["why"] and "its collider is there" not in row["why"]
+    # a gap above both heights (1.5 m to 2.5 m) is not this check's: a car neither passes under nor through at its height
+    assert _run(ONE, gap={"mesh": "collider", "face": 0, "band": (29.5, 30.5)})["rows"][0]["collider_at_car_height"] == [1.0, 1.0]
+
+
+def test_a_wall_that_floats_over_its_ground_fails():
+    rep = _run(ONE, wall_from=28.0 + 2.0)
+    row = rep["rows"][0]
+    assert rep["verdict"] == "FAIL" and row["walls_cover"] == 1.0 and row["walls_at_car_height"] == [0.0, 0.0]
+    assert "its walls are there at ground + 0.5 m on 0 of" in row["why"] and "the wall floats over its ground" in row["why"]
+    assert row["collider_at_car_height"] == [1.0, 1.0]
+
+
+def test_a_far_building_with_no_ground_under_it_is_not_judged_at_car_height():
+    # past the built ground (the ground stops at N 60; the building stands from N 90): no collider is required 90 m from
+    # the lap, there is no ground to measure a car height from, and the wall is not judged there
+    rep = _run([_poly("a1", 11, 7, 80, 90, 100, 112, 16.76)], no_collider=("a1",))
+    row = rep["rows"][0]
+    assert rep["verdict"] == "PASS" and row["collider_required"] is False
+    assert row["walls_car_hits"] == [[0, 0], [0, 0]] and row["walls_at_car_height"] == [None, None]
+    assert "collider_at_car_height" not in row
 
 
 def test_equal_neighbours_share_only_the_wall_they_share():

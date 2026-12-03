@@ -237,13 +237,24 @@ def kerb_faces(c, zm, sgn, start=None, limit=None):
 
 # --- aerial --------------------------------------------------------------------------------------------------------
 
+# The track's longitude and latitude ARE NAD83(2011): the lidar's and the tiles' own datum, written down as WGS 84
+# (the registration audit of 2026-12-03). So lon/lat -> the tiles' grid is a projection and nothing else, and it is named
+# as one: EPSG:6318 (NAD83(2011) geographic) -> EPSG:6428 (NAD83(2011) / Colorado Central, US survey feet) has no datum
+# step for PROJ to choose. 'EPSG:4326' -> 'EPSG:2232', as this read until then, lets PROJ pick: the null shift on a
+# machine without its grids (the Mac that made widths.json), a grid shift (us_noaa_cohpgn.tif) where the grids or the
+# network are present, and then the same code reads the aerial somewhere else. Same Lambert constants, same numbers:
+# byte-identical on that Mac over 362,659 points (tests/tools/test_denver_widths_projection.py pins the origin's).
+DRAPP_CRS = ('EPSG:6318', 'EPSG:6428')
+
+
 class Drapp:
-    """The year's DRAPP tiles as memory maps, EPSG:2232 (US ft), 0.25 ft pixels; tfw = upper-left pixel centre."""
+    """The year's DRAPP tiles as memory maps, EPSG:6428 (US ft; delivered labelled EPSG:2232, the same grid),
+    0.25 ft pixels; tfw = upper-left pixel centre."""
 
     def __init__(self, data, year):
         import tifffile
         from pyproj import Transformer
-        self.tr = Transformer.from_crs('EPSG:4326', 'EPSG:2232', always_xy=True)
+        self.tr = Transformer.from_crs(*DRAPP_CRS, always_xy=True)
         self.tiles = []
         for p in sorted(glob.glob(os.path.join(data, 'drapp', str(year), '*.tif'))):
             t = [float(v) for v in open(p[:-4] + '.tfw').read().split()]

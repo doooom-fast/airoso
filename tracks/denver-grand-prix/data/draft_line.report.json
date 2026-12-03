@@ -1,7 +1,7 @@
 {
  "line": {
   "points": 2185,
-  "length_m": 6569.4,
+  "length_m": 6561.3,
   "osm_lap_m": 6639.2,
   "start_at_offset_m": 1.953,
   "foot_distance_m_max": 7.1,
@@ -297,7 +297,7 @@
     "z_from": 1591.05,
     "z_to": 1591.05,
     "samples_replaced": 22,
-    "why": "measured: the deck's class-17 lidar returns (source/widths/bridges.json, p50 z 1,591.05, abutment ground 1,590.95 / 1,590.98: a level deck)"
+    "why": "measured: the deck's class-17 lidar returns (source/widths/bridges.json, p50 z 1,591.05, abutment ground 1,590.95 / 1,590.98: a level deck). 2020 DECK, DEMOLISHED (noted 2026-12-03): that bridge closed in October 2020 and its replacement opened in April 2021 (Denver DOTI; source/widths/bridges.json note_20261203). This height is the old deck's; no source held has the new deck's, so it stands until one does [open]"
    }
   ],
   "z_min": 1582.486,
@@ -307,45 +307,30 @@
   "mode": "measured",
   "file": "source/widths/widths.json",
   "md5": "7ea06638de8aa9d78aac396c2978cd76",
-  "min": 6.55,
-  "max": 31.97,
+  "min": 6.59,
+  "max": 28.7,
   "edges": {
    "shared_height_points": 161,
    "review_edges": {
     "file": "source/widths/review_edges.json",
-    "md5": "ebf5d75b91d52d4353954226bb39e0b1",
+    "md5": "300c0a93dc846712ef661ebdba7da6fa",
     "stations_set": {
-     "left": 484,
-     "right": 475
+     "left": 2294,
+     "right": 2334
     },
     "areas": [
      1,
      2,
      3,
      4,
-     5,
      6,
      7,
      11,
-     12
+     12,
+     2024
     ]
    },
    "edge_fills": [
-    {
-     "from_s": 2285.0,
-     "to_s": 2327.5,
-     "stations": 16,
-     "ends": [
-      [
-       7.75,
-       13.56
-      ],
-      [
-       4.42,
-       12.07
-      ]
-     ]
-    },
     {
      "from_s": 6620.0,
      "to_s": 6627.5,
@@ -372,8 +357,8 @@
     }
    ],
    "centre_shift_m": {
-    "min": -4.33,
-    "max": 7.14
+    "min": -3.41,
+    "max": 7.03
    },
    "corner_zones": [
     {
@@ -510,25 +495,25 @@
     }
    ],
    "divider_caps": {
-    "count": 120,
+    "count": 96,
     "first": [
-     [
-      1365,
-      "left",
-      8.06,
-      7.89
-     ],
      [
       1366,
       "left",
-      8.14,
+      7.92,
       7.59
      ],
      [
       1367,
       "left",
-      8.21,
+      8.02,
       7.33
+     ],
+     [
+      1368,
+      "left",
+      8.09,
+      7.09
      ]
     ],
     "last": [
@@ -552,14 +537,14 @@
      ]
     ],
     "points": [
-     1365,
+     1366,
      1534
     ]
    },
    "edge_grades_at_points": {
-    "measured": 3322,
-    "detected": 142,
-    "inferred": 904
+    "measured": 4038,
+    "detected": 31,
+    "inferred": 299
    },
    "invented": [
     "corner zones: offset and width linear across each declared corner (curb returns not measured)",
@@ -576,9 +561,9 @@
   "z_max": 1620.48
  },
  "md5": {
-  "centerline.geojson": "a5a1b37cc4c179d99326657622f87e33",
-  "centerline.local.json": "09e3f95733963d701a6ac0a8e85e8216",
-  "heightfield.npy": "a177b2c46c1f3100a8860f5b979d9e37",
-  "heightfield.meta.json": "3a27e72ec5b649c20da79fa1b39694bb"
+  "centerline.geojson": "96e6456e8b6b3c1df03f0e19729fbf39",
+  "centerline.local.json": "ba3bf0e0155426b824ce8909ea8993d7",
+  "heightfield.npy": "1aab71ab9d16e85a38abeb41ed87f17e",
+  "heightfield.meta.json": "4310e060b135271751aa40d5818665e4"
  }
 }

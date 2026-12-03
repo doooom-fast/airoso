@@ -356,7 +356,12 @@
    "deck_edges_from_class17": [
     -7.89,
     8.52
-   ]
+   ],
+   "note_20261203": {
+    "state": "the present deck",
+    "what": "Not rebuilt since the 2020 lidar: FHWA National Bridge Inventory 2025 (October 2024 inspection), structure D-01-CC-030A: built 1984, no reconstruction year, roadway width 14.6 m, deck width 18.3 m. The 2024 flowlines are 14.41 m apart over the middle of the span and the 2020 deck profile's gutters agree with them within 0.3-0.8 m on both sides.",
+    "what_the_build_takes": "track.config.json draft_line.straight_spans: s_from / s_to and deck_z_p50 as z_level (1,584.60 m)"
+   }
   },
   {
    "s_from": 4895.0,
@@ -670,7 +675,27 @@
    "deck_edges_from_class17": [
     -7.63,
     8.7
-   ]
+   ],
+   "note_20261203": {
+    "state": "2020 deck, demolished",
+    "what": "Every number in this entry is the May 2020 lidar of a bridge that no longer exists: it closed in October 2020 and its replacement opened in April 2021, with a raised bicycle track on the south side (Denver DOTI, the project owner; the contractor corroborates). The 2020 lidar cannot measure the new deck's width, grade or the bike track's height.",
+    "sources": [
+     "https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Department-of-Transportation-and-Infrastructure/Programs-Services/Projects/14th-Avenue-Bridge-Over-Cherry-Creek",
+     "https://hamoninfrastructure.com/portfolio/14th-ave-bridge-replacement/",
+     "FHWA National Bridge Inventory 2025 (October 2024 inspection), structure D-01-CC-140A: built 2020, roadway width 10.8 m, deck width 18.9 m"
+    ],
+    "new_deck_in_plan_m": {
+     "motor_surface_between_2024_flowlines": 10.59,
+     "north_sidewalk_2024_polygon": 3.25,
+     "south_bike_track_and_sidewalk_2024_polygon": 4.88,
+     "outer_edge_to_outer_edge_of_the_2024_sidewalks": 18.74,
+     "deck_width_NBI": 18.9,
+     "roadway_width_NBI": 10.8,
+     "_doc": "medians over the middle of the span, DRCOG 2024 planimetry placed natively (CC BY 3.0); the bike track and the sidewalk are one polygon in that data and are not separated here"
+    },
+    "no_source_held": "the new deck's heights and crossfall, and the bike track's height above the roadway (no lidar of the new bridge exists: USGS lists 2008, a South Platte project published 2015 and DRCOG 2020 here)",
+    "what_the_build_takes": "track.config.json draft_line.straight_spans: this entry's s_from / s_to and deck_z_p50 as z_level (the road held level at 1,591.05 m across the span). Nothing else here is read by the build or by any gate; the road's edges on the bridge come from source/widths/review_edges.json (the 2024 flowlines)"
+   }
   }
  ]
 }

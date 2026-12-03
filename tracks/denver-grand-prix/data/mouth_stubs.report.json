@@ -3,7 +3,7 @@
   "class": 41,
   "parallel": 15,
   "short": 0,
-  "excluded": 17,
+  "excluded": 19,
   "duplicate": 56,
   "both_on_lap": 0,
   "cut_short_of_lap": 3
@@ -284,9 +284,15 @@
    "osm_way": 628677807,
    "street": "West 14th Avenue",
    "class": "secondary",
-   "length_m": 40.0,
+   "length_m": 40.1,
    "both_on_lap": false,
-   "lap_node": 176080251
+   "lap_node": 176080251,
+   "override": {
+    "width_m": 6.5,
+    "shift_left_m": -1.1,
+    "extend_m": 0.0,
+    "extend_bearing_deg": null
+   }
   },
   {
    "name": "mouth_secondary_3",
@@ -559,15 +565,6 @@
    "lap_node": 2443906933
   },
   {
-   "name": "mouth_tertiary_15",
-   "osm_way": 282445354,
-   "street": "Bannock Street",
-   "class": "tertiary",
-   "length_m": 35.2,
-   "both_on_lap": false,
-   "lap_node": 2863652549
-  },
-  {
    "name": "mouth_tertiary_16",
    "osm_way": 628636725,
    "street": "Larimer Street",
@@ -626,9 +623,15 @@
    "osm_way": 628622239,
    "street": "Lawrence Street",
    "class": "tertiary",
-   "length_m": 40.0,
+   "length_m": 50.0,
    "both_on_lap": false,
-   "lap_node": 5934861525
+   "lap_node": 5934861525,
+   "override": {
+    "width_m": 9.4,
+    "shift_left_m": -1.8,
+    "extend_m": 10.0,
+    "extend_bearing_deg": null
+   }
   },
   {
    "name": "mouth_unclassified_0",
@@ -665,19 +668,10 @@
    "length_m": 40.0,
    "both_on_lap": false,
    "lap_node": 176108120
-  },
-  {
-   "name": "mouth_unclassified_4",
-   "osm_way": 576125196,
-   "street": "12th Street",
-   "class": "unclassified",
-   "length_m": 40.0,
-   "both_on_lap": false,
-   "lap_node": 1160443953
   }
  ],
- "count": 74,
- "md5": "051e65d00fe2f3a103b3c1cf4239e089",
+ "count": 72,
+ "md5": "9d756bb183e4af66d4d90f56f3b87740",
  "params": {
   "reach_m": 40.0,
   "parallel_m": 20.0,

@@ -291,7 +291,7 @@
     "from_s": 4895.0,
     "to_s": 4937.5,
     "z_level": 1591.05,
-    "why": "measured: the deck's class-17 lidar returns (source/widths/bridges.json, p50 z 1,591.05, abutment ground 1,590.95 / 1,590.98: a level deck)"
+    "why": "measured: the deck's class-17 lidar returns (source/widths/bridges.json, p50 z 1,591.05, abutment ground 1,590.95 / 1,590.98: a level deck). 2020 DECK, DEMOLISHED (noted 2026-12-03): that bridge closed in October 2020 and its replacement opened in April 2021 (Denver DOTI; source/widths/bridges.json note_20261203). This height is the old deck's; no source held has the new deck's, so it stands until one does [open]"
    }
   ],
   "widths": {
@@ -304,11 +304,6 @@
    "_doc": "the measured kerb-to-kerb edges of source/widths/widths.json (claude/dgp-widths-20261125, 1becc3a0): the kerb face from the 2020 lidar's class-2 step, else the asphalt edge (lidar intensity / 2022 aerial) plus the measured 0.46 m gutter pan, else linear fill. Grades over all 5,318 edges: 73 % measured, 4 % detected, 24 % inferred [invented]: 276 under Stout's roof (linear portal to portal), about 330 at junction mouths (bridged straight across), the rest unread. The line is moved to the middle of its two edges and the width is their distance. Constructions [invented]: offset and width linear across each declared corner (tangent + corner_pad_m 6 m); where Kalamath and Santa Fe share one paved street south of Colfax, each direction's edge is cut at the middle between the two lap lines less divider_clear_m 1.8 m [invented] (the edge strip's own width, so neither ribbon's strip stands on the other's pavement: verify_race O, audit_mesh K): a 3.6 m strip of ground between the two directions where the real street is paved across (paint.json's yellow pieces there read 6.6-6.8 m from Kalamath's line, the middle is about 6.6-7.0 m); running means of 15 m on the offset and 9 m on the width. Where the lap's two directions run within shared_height_m 30 m [invented] of each other (Kalamath / Santa Fe), the two lines' heights are blended to their mean (full weight within 20 m): one street, one deck height, so the ground between the two ribbons never stands over the lower one; the real crossfall is not measured.",
    "divider_clear_m": 1.8,
    "edge_fills": [
-    {
-     "from_s": 2285.0,
-     "to_s": 2327.5,
-     "why": "[invented] 15th St short of Lawrence (widths frame s 2,287.5-2,325; OSM s 2,284-2,316): the 5 m pit in 3DEP's ground (DOSSIER 3, read as an artefact; this config's 15th St straight span) is in the lidar's class-2 returns too, and the kerb reader found steps inside it: 5.75-11 m kerb to kerb where the street either side reads 16-21 m. Both edges filled linearly between the measured stations at its ends; drive_test street read grass on top in the lane at the pinch (r6)"
-    },
     {
      "from_s": 6620.0,
      "to_s": 6627.5,
@@ -344,6 +339,21 @@
     "secondary_link": 6.0,
     "tertiary_link": 6.0
    },
+   "overrides": [
+    {
+     "name": "mouth_secondary_2",
+     "width_m": 6.5,
+     "shift_left_m": -1.1,
+     "why": "W 14th Ave west of Speer SB, the same street as the lap's bridge leg, entering head-on where the lap comes off Speer onto the W 14th Ave bridge. Measured on DRCOG's 2024 flowlines along the stub's own line, 18-40 m out: the street is 17 m kerb to kerb (6.4-7.2 m north and 10.3-10.7 m south of OSM's way); the bridge roadway it runs onto is 10.6 m between its kerbs. At the class width (10 m of road plus 1.8 m of kerb, sidewalk and grade strip each side on OSM's way) the stub's south-side lines passed beside the bridge's south kerb and never met the lap's edge (mouth_weld: 'a lateral line stops > 25.0 m short of the host edge', builds eop1 and flow1, 2026-12-03). Built here: the part of the street that continues onto the bridge, 6.5 m of road whose strips end inside the bridge's two kerb lines, moved 1.1 m north of OSM's way (north kerb on the bridge's north kerb line). The street's south 5 m, the lanes that end at the junction, are not built [invented: which part of a street wider than the roadway it meets is the stub]"
+    },
+    {
+     "name": "mouth_tertiary_22",
+     "width_m": 9.4,
+     "shift_left_m": -1.8,
+     "extend_m": 10.0,
+     "why": "Lawrence Street off 15th St (host v1193, 51.8 deg to the lap). Measured on DRCOG's 2024 flowlines along the stub's own line: from 21 m out the kerbs stand 2.6-3.2 m to its left and 6.4-7.0 m to its right, a straight street 9.3-9.6 m kerb to kerb whose middle is 1.8 m right of OSM's way, and the same over the 10 m added here (left 3.0-3.2 m, right 6.4-6.5 m). At the class width of 10 m on OSM's way and the class reach of 40 m, the piece left after the lap's edge cut it was 30.00-30.16 m long, and verify_mouths' 30 m approach window read the piece's own far end as grass on the road (build flow4, 2026-12-03). The street runs on for blocks: the stub is run 10 m further, straight, so the piece is about 40 m and ends 10 m past the window, and it is built on the street's measured middle at its measured width"
+    }
+   ],
    "exclude": [
     {
      "name": "mouth_primary_6",
@@ -412,6 +422,14 @@
     {
      "name": "mouth_secondary_21",
      "why": "W 14th Ave at Kalamath (host v1450): verify_mouths HOST LANE (r8)"
+    },
+    {
+     "name": "mouth_unclassified_4",
+     "why": "12th Street off Colfax's north side (host v393, 42.8 deg to the lap): verify_mouths NOTCH 1 / 41 on the Mac (builds flow2 and flow4, 2026-12-03): the first sample of the span, 0.15 m outside the host's edge at its acute end, reads a kerb surface within 5 mm of the road. What it is, read off build flow4's track.obj: eleven long thin triangles of 1KERB_sidewalk (3 m by 0.15-0.3 m, their near ends on the host's edge line) lying 5.0 mm below to 0.85 mm above 1ROAD_road within 1.4 m of the sample, in two fans, one along the stub and one across it. They are the stub's own kerb and sidewalk strip at the acute corner: this track's side-street kerbs are flush (route.edge curb_h 0.0), the weld mitres the stub's road along the host's edge, and the strip is not cut against that mitre, so strip and road overlap in plan and lie on one plane. PLAYBOX's reproduction agrees (kerb 0.384 mm below the road, grass 22 mm below). Every skew mouth must have that overlap; the check meets it only where its first sample, 0.75 m in from the span's end, lands on it, which is why this mouth passed with the host's half width 5.94 m and fails at 5.85 m. A weld defect, not a kerb in the wrong place and not a data cause: left out; no gate changed"
+    },
+    {
+     "name": "mouth_tertiary_15",
+     "why": "Bannock St's turn lane off W 14th Ave's south side at s 5530 (host v1901; OSM way 282445354, a curved slip lane 35.2 m long between a raised island and the corner, ending on a slant where it joins Bannock Street): verify_mouths APPROACH over 3.0 %/m on the Mac, 2026-12-03. Three things tried, each measured. (1) At the class width of 10 m the ribbon folded on the bend and read 3.20-3.26 %/m 24-26 m out (builds eop2, flow2, flow4). (2) At 5.0 m, the lane's measured width (5.8-6.2 m between the 2024 kerbs 9-15 m out), the fold is gone and it read 3.34 %/m at 26.75 m, the piece's own far end, beside 16 samples with no road: the piece was under 27 m, shorter than the gate's 30 m window (build flow6). (3) At 5.0 m and run 14 m further, turned onto Bannock Street's bearing where the 2024 kerbs stand 11.4 m and 3.2 m either side, the piece is 40.7 m, no sample is off the road, and all three lines still read 2.71-3.05 %/m at 27.5-29.25 m from the mouth, where the weld's 30 m warp ends and where the stub's drafted profile is flat within 2 cm (build flow8). So a bend of about 3 %/m stands where the warp ends; its cause is not found. It read 2.70 %/m and passed while the host's edge bulged 4 m into this mouth. Nothing is wrong at the lap's edge (mouth line 0.001 m, notch 0.001 m). Left out; no gate changed"
     }
    ],
    "_doc": "source/draft/mouth_stubs.py: each side street's mouth for the free roam (the brief's 0.1.0 street layout: the lap's own roads plus each side street's mouth; the full D4 grid comes later). OSM ways meeting the lap's own nodes, followed along OSM's line for reach_m 40 m [invented]; parallel_m 20 m [invented] (a stub whose far end stays this close to the lap is the lap's other carriageway); min_m 12 m [invented] of it off the lap's pavement; widths by class [invented] (Sand Creek's grid table, links 6 m): the side streets' kerbs are not measured. Service roads (alleys, drives) are not mouths here. keep_both_on_lap false: a piece that meets the lap again within its reach (Colfax between Speer's two legs, the Speer / Stout / Kalamath junction) is not built in 0.1.0: its two welded ends failed verify_mouths (notch, approach) in the first run other_lap_clear_m 6 m [invented]: a stub stops before it reaches another part of the lap (Colfax between Speer's two legs, the Speer / Stout / Kalamath junction).",

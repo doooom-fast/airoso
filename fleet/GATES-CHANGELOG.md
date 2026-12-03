@@ -14,6 +14,84 @@ feel right (`fleet/reference/MEASURED.md`). Until that lands, the ⚠ items belo
 
 ---
 
+## 2026-12-03 — The measured-building gate hardened after four controls passed it (opt-in; Denver only)
+
+PLAYBOX Codex's Windows review of the 2026-12-02 gate below (bridge request 70, receipt continuity 2434) ran four controls
+on it. Each passed with IoU 1.0 and each had to fail: a row's building id and source string changed; the held row deleted
+from the rows; a row duplicated; the collider group removed from the gate's view. The gate compared the built scene with
+the rows it was given, so the rows were their own authority. No threshold of 2026-12-02 is loosened; these are added.
+
+| Check | Reads | Threshold | Basis |
+|---|---|---|---|
+| AUTHORITY | the group's `authority`: the buildings the block declares and four tables (roofprint table, planned footprints, source cache with its holes, roof audit), each pinned by sha256 (CR LF read as LF, so the same on a Windows checkout). The expected rows are derived from the tables, joined on roofprint key AND building id (`tools/measured_massing.py` `expected_rows`); the rows file must be exactly that set (`compare_rows`) | any difference fails: a table that is not its pinned file, a join that does not hold, a declared roofprint absent (built or held), a row twice, a row no declared building has, a row whose building, footprint, holes, height, ground, roof, form, rim, hold or source line is not the tables' | controls 1, 2 and 3. The built scene is judged against the DERIVED rows, not the file |
+| WALLS | each built row's visible walls: its outline walked every 0.5 m, each point within `EDGE_TOL_M` 0.10 m ⚠ invented of a level wall edge at its roof level | `WALL_COVER_MIN` 0.98 ⚠ invented of its outline | a roof with no walls under it passed before |
+| COLLIDER | the same for each built row's own collider (1WALL_TILTUP*), where its outline comes within `COLLIDER_REQUIRED_M` 50 m ⚠ invented of the lap (the author stands one within 60 m by a coarser reading; between the two it is reported only) | 0.98 of its outline | control 4. One building's collider never stands in for another's |
+| COLLIDER GROUND | the outline sampled every 0.5 m of its length, each sample over built ground (1GRASS* / 1ROAD* / 1KERB*) | 0 samples with no ground; no ground triangle under it longer than the group's `collider_tri_m` (default 8 m) | the author's own rule, read back off the artifact. Denver's three: 866 samples, 0 with no ground, longest edge 14.182 m against the config's 14.5 m; PLAYBOX's independent check read the same 866, 0 and 14.182 |
+| HOLES | a row carries its source roofprint's holes (`footprint_holes_lonlat`) and is held by them | held like any hold: not built unless `accept_holds` names it with a reason | the author stands an outer ring only and would roof a courtyard over. 152 of Denver's 2,206 cached roofprints have holes; none of the pilot's four |
+
+And at the author, not the gate: every row a measured building rides must be bound by the track's `texture_overrides` to a
+named file (walls and collider: the neutral concrete; a roof: its colour class's own diffuse). PLAYBOX's first Windows pass
+ran on an engine checkout without two stock textures; named by the track and synced in by its `ship.json`, a missing file
+stops the chain at the sync or at the `textures` gate instead of falling back.
+
+| FRAME (added the same day, after the finding below) | every row's `frame`: what frame its footprint was served in, taken from the pinned cache table's rows (`tools/measured_massing.py` `check_frame`) | a row with no frame, an unknown one, `"track-frame"` with no `how`, or a source known to be displaced (`drcog-map-service-wgs84`) with no correction recorded (`shift_m`, [east, north] metres, not both 0, each within `SHIFT_MAX_M` 5 m ⚠ invented) fails; a rows file whose frame is not the cache's fails | the finding below. The author refuses the same rows |
+
+| CAR HEIGHT (added 2026-12-03 after a fifth control, below) | the ACTUAL triangles of each built row's collider (1WALL_TILTUP*) and of its visible walls (BUILDING_* / FARBLOCK_*), just above their own ground: at every sample of the outline (every 0.5 m of its length), the plane at the built ground under that sample + each of `CAR_HEIGHTS_M` 0.50 m and 1.20 m (PLAYBOX Codex's two heights, taken as given) must cut a triangle of the mesh within `EDGE_TOL_M` of the sample | `WALL_COVER_MIN` 0.98 of the samples, at each height, for each mesh; the collider wherever one is required or present, the walls wherever there is built ground under the sample | PLAYBOX's fifth control (bridge request 107): on the exported Street OBJ of `aaed9a8b`, the 1,265 collider vertices below Y = 32 raised to Y = 32 with the tops in place, so the skirt starts 2.84 m or more over its ground. The gate PASSED it: COLLIDER read the top's outline at roof level and COLLIDER GROUND read that there was ground under each sample, separately. Now: "its collider is there at ground + 0.5 m on 0 of 131 samples, at ground + 1.2 m on 0 of 131 samples of its outline (< 98%): a car would pass under or through it", for each of the three. On the genuine build: 131 of 131, 345 of 345 and 390 of 390 at both heights, collider and walls. `tools/house_seat_check.py` reads a building's lowest ring against the ground (0 floating of these three) and does not see a band missing at car height on one face; this check does |
+
+| NO OPENING (added 2026-12-03 after a sixth control, below) | beside the CAR HEIGHT share: the longest RUN of consecutive outline at which a built row's collider, and separately its visible walls, is missing at car height. Every face of the outline is walked on its own every `GAP_STEP_M` 0.025 m ⚠ invented; a sample finds the mesh within `GAP_TOL_M` 0.05 m ⚠ invented (the author stands every collider vertex 0.03 m from its outline vertex) at the built ground under it + 0.50 m and + 1.20 m; consecutive misses are one run, round a corner too | `GAP_MAX_M` 0.10 m ⚠ invented of run READ missing, per building and mesh. From what a car needs: a car is about 1.8 m wide and its tyre 0.2–0.3 m, so the narrowest opening that matters is a tyre's, 0.2 m; an opening reads up to 2 × `GAP_TOL_M` shorter than it is, hence 0.2 − 0.1. Every opening of 0.23 m or more fails; none under 0.15 m does. A sound skirt reads 0. The walls take the same bound: measured massing stands closed prisms, so an opening in a wall at car height is a hole in the building whether or not the collider behind it is whole | PLAYBOX's sixth control (bridge request 118): a 2.60 m clear opening cut at the middle of one 31.46 m face of `drcog190`'s collider, walls and tops intact. The gate PASSED it: 385 of 390 samples is 98.7 %. A share cannot say where the missing part is. Now: "the collider of drcog190 is missing at car height (ground + 0.5 m) along 2.52 m of its outline: face 2 (31.47 m long), from 14.47 m to 17.00 m along it, centred at E 99.32, N 25.10 (the longest run allowed is 0.1 m): a car could enter the building there". Its 0.28 m gap, which also passed, reads 0.18 m and fails too. On the genuine build the longest run is 0.0 m for every collider and every wall |
+
+**Blind to, by design: registration.** The gate compares the built scene with the rows, and the rows carry their footprints
+as lon/lat from the pinned tables. If the tables sit off the road's frame, every row and every built wall is off by the same
+vector and the gate still reads IoU 1.0 (`test_the_gate_cannot_see_a_block_moved_with_its_rows`). Only a shift large enough
+to put a wall on a built road or kerb shows, in the road check. This happened: the first pilot build (2026-12-02) passed
+this gate with every wall 1.12 m off the road, because Denver's roofprints had been taken from DRCOG's map service as WGS 84
+(which the server reaches through NAD83 to ITRF00) while the road, the aerial and the lidar are NAD83(2011) written as
+WGS 84: 0.866 m west, 0.713 m north. Two audits found it, a fit of roofprints to roofs confirmed it, and natively fetched
+rings replaced the served ones (`tracks/denver-grand-prix/source/buildings/README.md`, "The frame"). The FRAME check is what
+the gate CAN do about it: refuse a row that does not say what frame it is in. Whether a recorded frame is true is the
+source's own cross-check (Denver: `check_registration.py`, 46,467 vertices within 1.4 cm), not this gate's.
+
+Proven: `tests/tools/test_measured_massing.py` (77 tests), with one test per control (`test_control_1_` .. `test_control_6_`)
+and one per new refusal. On Denver's rows each control now fails with its own message: "row drcog999 ... is not a roofprint
+of the declared buildings", "row drcog188: building 174, the tables say 173", "roofprint drcog103 of building 96 is not in
+the rows: every roofprint of a declared building is a row, built or held", "row 'drcog188' is there twice", "its collider
+stands round 0% of its outline ... a car would drive through it".
+
+## 2026-12-02 — A new gate: a measured building against its source (opt-in; Denver Grand Prix only)
+
+Kevin, 2026-12-02: "quality over speed, realism over creating things". No gate compared a built building with the source it
+was planned from: `houses` counts shells and `house_seat` reads a building against the ground under it. `tools/building_gate.py`
+(chain step `buildings_source`, run only by a `ship.json` that names it) reads the gate OBJ of the built road kn5 and judges
+every row of a `scenery.bespoke.blocks` group that says `"measured": true` (`tools/measured_massing.py`). No measured group =
+it says so and passes; no other track's config names the key (`tests/tools/test_measured_massing.py` pins that).
+
+| Check | Reads | Threshold | Basis |
+|---|---|---|---|
+| FOOTPRINT | the built roof over a row's outline (the ROOFTOP triangles centred inside it, one height level at a time, the best-fitting level kept: a tower inside its podium's outline or an equal-height neighbour is not this row's roof), intersection over union by scanlines every 0.05 m | `IOU_MIN` 0.98 ⚠ invented | a flat roof is its own ring triangulated, so a standing building reads 1.00 less the scanline's error. Denver's four pilot rows read 1.0000 on the first build |
+| ROOF | the built roof's height against ground_navd88_m + wall_h_m less the origin's elevation | `ROOF_TOL_M` 0.30 m ⚠ invented; level within `FLAT_M` 0.02 m ⚠ invented | 0.30 is `tools/house_seat_check.py` `SET_IN_TOL_M`, which reads the same roofs |
+| ROAD | every wall and collider vertex in a row's box and its outline walked every 0.5 m, against built 1ROAD* and 1KERB* triangles | 0 on either | a wall on the carriageway is never right |
+| EXTRA | built roofs no measured row accounts for | 0, gated only where every blocks group is measured and no hand-measured building is declared; otherwise counted | a mixed track's other roofs are not this gate's |
+| HELD | a held row (its own `hold`, a roof not measured flat, a measured rim) that the group's `accept_holds` does not name, with a roof over its outline at its measured elevation | built over `HELD_BUILT_IOU` 0.25 of its outline ⚠ invented = fail; an acceptance with no reason, or one that accepts nothing, = fail | PLAYBOX Codex's roof audit (bridge request 45): 397 of 874 audited Denver roof levels carry a hold, 268 were not measured flat, 7 have a measured rim. A held polygon is left out and said, or stood for a reason on record |
+
+Hard: exit 1 stops the chain. A row the strict parser refuses (a wrong type, a look, no source) fails the gate as it fails the
+author. Nothing existing is loosened: `house_seat` now also runs on Denver, at its own unchanged limits.
+
+One wiring note on `house_seat`: a measured row is placed like a set-in deck (its roof at a measured elevation) but is NOT
+declared in `data/house_seat.set_in.json`. Declared, the seat gate matched a 4.6 m tier to its 16.8 m neighbour's deck (the
+tiers of one building share outline points, and the gate takes "an island whose corners are a deck's ring" for that deck) and
+read "buried 2" on Denver's first build. Undeclared, the same buildings are read by the gate's ordinary rules: floating
+0, sunken 0, buried 0. Their roofs are judged against their source by this gate instead, at the
+same 0.30 m. Every other track's set-in rows are declared exactly as before.
+
+Proven: `tests/tools/test_measured_massing.py` (38 tests: a building stood as measured passes; a roof 0.35 m off, a building
+1.5 m aside, a missing building, a wall on the road and an unaccounted roof each fail; a tower inside its podium's outline and
+two equal-height neighbours sharing a wall are each read as themselves; a held row left unbuilt passes and is printed, a held
+row built with no accepted reason fails, an accepted one is built and judged, a stale acceptance fails; a track with no
+measured group is "NOT ASKED"). Denver's pilot block on the Mac build: three roofprints of building 173 built (IoU 1.0000
+each, roof error 0.000 m each, no wall or outline point on a road or kerb, no unaccounted roof) and building 96's roofprint
+held and not built (the audit reads its roof form unresolved, two planes at about 26 degrees). The same rows run against
+the earlier build, where building 96 still stood, fail on it as they should.
+
 ## 2026-11-30 — Race-only sign declarations require coverage in each Race layout
 
 With `shared: false` at a per-layout corner, two Race layouts could pass with just one plate because the other Race layout counted the shared Free Roam skip. The verifier now requires each approaching Race layout to have its own plate or its own valid skip. It also rejects a shared plate where the declaration forbids one. The regression adds a second forward Race layout, removes and restores its plate, then checks that a forbidden shared plate fails. The installed Denver Race plate exists and the Free Roam skip remains valid. No geometry or threshold changed.

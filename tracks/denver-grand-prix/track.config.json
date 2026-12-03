@@ -569,7 +569,50 @@
   "fence_auto": false,
   "fences": false,
   "draft_lamps": false,
-  "_doc": "0.1.0: no lamps, no signs, no buildings, no trees (lamps, signals and signs are 0.1.1 from the survey; buildings and landmarks P4)"
+  "bespoke": {
+   "_doc": "P4 pilot (2026-12-02; Kevin: \"quality over speed, realism over creating things\"): the first buildings, one block, as MEASURED MASSING (tools/measured_massing.py). Colfax's north side from Grant St to Sherman St, beside the grid. BUILT: building 173, DRCOG 2024 roofprints 188, 189, 190, each a flat roof at DRCOG's ground + stereo height, walls to the built ground, the neutral plain concrete (texture_overrides BUILDING_TILTUP), no parapet, no facade. Flat and rimless are measurements here, not defaults: PLAYBOX Codex's roof audit (bridge request 45; source/buildings/roof_audit.pilot.json) reads all three flat/low-slope (1.4 to 3.2 deg) with no continuous rim, and their heights agree. HELD, NOT BUILT: building 96, roofprint 103. The same audit agrees on its height and holds its form: mixed/unresolved, two planes at about 26 deg; the 2022 aerial shows a hipped tile roof. A flat top at its 22.56 m would stand 2.9 m above the roof's lower returns, so it waits for a fitted form; no accept_holds names it. Rows: source/buildings/measured_rows.py -> source/bespoke/buildings.pilot.json (4 rows, 1 held). Gated against their rows by tools/building_gate.py (ship.json gate buildings_source) and seated by house_seat. Everything else on the lap is still unbuilt.",
+   "names": {
+    "ground": ["TERRAIN"],
+    "far": ["TERRAIN"],
+    "paved": ["ROAD", "CURB", "1ROAD", "1KERB"],
+    "walls": ["1WALL", "BARRIER"],
+    "_doc": "the lm-v4 assembler's names at the author stage (read off Denver's own loop.blend: TERRAIN, ROAD, CURB; no GRASS_FAR mesh here)"
+   },
+   "prep_seats": true,
+   "blocks": [
+    {
+     "file": "source/bespoke/buildings.pilot.json",
+     "measured": true,
+     "authority": {
+      "buildings": [173, 96],
+      "table": {
+       "file": "source/buildings/drcog.table.json",
+       "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552",
+       "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"
+      },
+      "plan": {
+       "file": "source/bespoke/buildings.json",
+       "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"
+      },
+      "cache": {
+       "file": "source/buildings/drcog.cache.json",
+       "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"
+      },
+      "audit": {
+       "file": "source/buildings/roof_audit.pilot.json",
+       "sha256": "e03d401d4fef046c04c133a30f10b1aa98e0e6198f369b5bc7e7b3af50995b4b",
+       "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"
+      },
+      "_doc": "The rows are not their own authority (2026-12-03, after PLAYBOX Codex's Windows review: a changed source id, a deleted held row, a duplicated row and a missing collider each passed the first gate). The block DECLARES its buildings, 173 and 96: every roofprint of both is a row, built or held. The rows are derived from these four tables (the roofprint table, the planned footprints, the source cache with its holes, the roof audit), joined on roofprint key and Building_ID (tools/measured_massing.py expected_rows), and source/bespoke/buildings.pilot.json must be exactly that set; the author and the gate refuse anything else. Each sha256 is the file's with CR LF read as LF (the same on a Windows checkout); a table changes only together with its pin here. The audit table is four rows of PLAYBOX Codex's own table (its file says so)."
+     },
+     "building_clear_m": 0.0,
+     "collider_tri_m": 14.5,
+     "_building_clear_doc": "a real downtown wall stands at its measured place; the nearest of these four is 3.8 m from the ribbon's edge on 0.2.0 (source/buildings/road_check.json), and a footprint ON the paved is still refused",
+     "_collider_tri_doc": "the terrain under this block is the 10 m grid (longest triangle edge 14.18 m, read off the built gate OBJ under all four footprints), over the author's 8 m default: without this the walls would stand with no collider and a car could drive through them. 14.5 is High Plains' own value for the same 10 m grid (ledger 0094 round 2)"
+    }
+   ]
+  },
+  "_doc": "0.1.0: no lamps, no signs, no trees (lamps, signals and signs are 0.1.1 from the survey). Buildings: the P4 pilot block only (bespoke above); landmarks P4"
  },
  "lighting": {
   "presets": [
@@ -593,6 +636,20 @@
    "diffuse": "assets/textures/concrete_plain_diffuse.jpg",
    "normal": "assets/textures/concrete_plain_normal.jpg",
    "_doc": "ledger 0098 (\"On every track now\"): the owned plain concrete (tools/make_owned_surfaces.py, CC0, MEANT FOR 1KERB_SIDEWALK) in place of the Hamburg board-formed concrete (building_diffuse.jpg, mined) on every edge strip, corner return and the fork 91/92 island (1KERB_sidewalk_*: the only meshes of the road kn5 that bound building_diffuse.jpg on 0.2.7's m7d). Its mean colour was measured off building_diffuse.jpg"
+  },
+  "BUILDING_TILTUP": {
+   "diffuse": "assets/textures/concrete_plain_diffuse.jpg",
+   "normal": "assets/textures/concrete_plain_normal.jpg",
+   "_doc": "P4 pilot (2026-12-02): the NEUTRAL wall of measured massing (tools/measured_massing.py NEUTRAL_*). The owned plain concrete (tools/make_owned_surfaces.py, CC0, generated, no joints, no openings) in place of the engine's tilt-up panels on this row: it says a wall is not surveyed yet, it is not a facade. The author refuses a measured wall on a row not bound to it"
+  },
+  "1WALL_TILTUP": {
+   "diffuse": "assets/textures/concrete_plain_diffuse.jpg",
+   "normal": "assets/textures/concrete_plain_normal.jpg",
+   "_doc": "P4 pilot (2026-12-03): a measured building's collider (1WALL_TILTUP_<k>, 0.03 m inside its shell, renderable) wears the same neutral concrete as its walls, not the engine's tilt-up panels. The author refuses a measured collider on a row not bound to it"
+  },
+  "ROOFTOP_TAN": {
+   "diffuse": "assets/textures/roof_tan_diffuse.jpg",
+   "_doc": "P4 pilot (2026-12-03): the tan roof class's own file (tools/make_bespoke_assets.py, CC0), named here and synced in by ship.json sync_in.assets rather than left to the engine's asset set: PLAYBOX Codex's first Windows pass ran on an engine checkout without it. A build without the file stops at the sync (\"airoso has no ...\") or at the textures gate; it does not fall back. The author refuses a measured roof on a ROOFTOP row not bound to its class's diffuse"
   }
  },
  "kerb": {

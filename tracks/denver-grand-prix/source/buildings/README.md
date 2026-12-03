@@ -324,3 +324,75 @@ lost every inner ring: a podium's cutout where its tower stands, a courtyard, a 
   `check_against_road.py` writes the `road_check.json` here.
 - `tests/tools/test_denver_buildings_frame.py` (13), `test_plan_buildings.py`, `test_house_gate.py` and
   `test_circuit_buildings.py` pass (53 tests).
+
+## The pilot block as measured massing (2026-12-02; native rings and the reissued audit 2026-12-03)
+
+Colfax's north side from Grant St to Sherman St, beside the grid: buildings 173 (roofprints 188, 189, 190) and 96
+(roofprint 103). The block DECLARES those two buildings in `track.config.json` (`scenery.bespoke.blocks[0].authority`) and
+pins the four tables its rows come from by sha256: `drcog.table.json`, `source/bespoke/buildings.json`, `drcog.cache.json`
+(the native rings, with the holes and each row's `frame`) and `roof_audit.pilot.json`. `tools/measured_massing.py` derives the rows from them, joined on roofprint key
+and Building_ID: every roofprint of both buildings, built or held. `measured_rows.py` only writes that set to
+`source/bespoke/buildings.pilot.json`, with `measured_notes.json`'s readings as each row's `_note`:
+
+`python tracks/denver-grand-prix/source/buildings/measured_rows.py tracks/denver-grand-prix`
+
+The author and the gate derive the same rows from the same pinned tables and refuse a rows file that differs in any id,
+footprint, frame, hole, height, ground, hold or source line, lacks a roofprint of a declared building, or has one twice. A
+table changes only together with its pin.
+
+**Every row says what frame its footprint is in**, in the cache's own words: `"frame": {"served_as": "track-frame", "how":
+"DRCOG native EPSG:6428, no datum shift (drcog.native.provenance.json)"}`. A row with no frame, or one from DRCOG's map
+service with no correction recorded, is refused by the author and by the gate. The first builds of this block (2026-12-02)
+stood on the rings as served: every wall was 0.866 m west and 0.713 m north of where it stands now.
+
+`roof_audit.pilot.json` is four rows of **PLAYBOX Codex's** roof audit as REISSUED inside the native rings (bridge note 98;
+the full table's sha256 is `d8e4af89…`, in the file), copied here because the rows are built from them; the file says whose
+it is. It is not this folder's measurement. For these four polygons no height verdict, roof form or rim reading changed
+from the first run; the numbers below are the reissue's.
+
+A row carries the footprint, DRCOG's height, DRCOG's ground for the building, the roof's colour class, the roof form the
+audit MEASURED with its plane and rim numbers, a `source` line, and a `hold` where there is a reason not to stand it. It
+carries nothing the planner invents. `track.config.json` `scenery.bespoke.blocks` stands the file with `"measured": true`
+(`tools/measured_massing.py`): a row measured flat and not held stands as one flat roof at ground + height, walls to the
+built ground, the neutral plain concrete. A held row is not stood unless the config accepts its hold by name with a reason.
+`tools/building_gate.py` compares what was built with these rows.
+
+| Roofprint | Building | Audit: height | Audit: roof form | Audit: edge rim | Hold | Built |
+|---|---|---|---|---|---|---|
+| `drcog188` | 173 | agree (p95 5.24 m, DRCOG 4.57) | flat/low-slope, 2.9° | no continuous rim (1 of 9 sectors raised) | none | yes, flat at 4.57 m |
+| `drcog189` | 173 | agree (11.29 / 11.58) | flat/low-slope, 1.3° | no continuous rim (1 of 11) | none | yes, flat at 11.58 m |
+| `drcog190` | 173 | agree (17.13 / 16.76) | flat/low-slope, 1.5° | no continuous rim (1 of 12) | none | yes, flat at 16.76 m |
+| `drcog103` | 96 | agree (22.64 / 22.56) | **mixed/unresolved**: no plane holds it (the two largest, at 1.3° and 5.2°, hold 18.5 % and 17.6 % of the samples) | uncertain | **roof form unresolved** | **no** |
+
+- **Building 173** is flat because it was measured flat, and has no parapet because no rim was measured. The 2022 aerial
+  shows membrane roofs behind low parapets with a pediment over each wing's street front; the audit does not resolve a
+  continuous rim, so none is built.
+- **Building 96** is left out. The audit and the 2022 aerial agree it is not flat (a hipped clay-tile roof). DRCOG's 22.56 m
+  is its highest point; the roof's returns run from 19.75 m (p10) to 22.64 m (p95). A flat top would stand 2.8 m above the
+  roof's lower returns. Its measured form is not fitted yet; when it is, the row can stand in that form. The config accepts
+  no reason to stand it flat meanwhile.
+- The audit's ground is a ring's median (1608.3–1608.6 m for building 173, spread up to 1.3 m between p10 and p90); the rows
+  stand on DRCOG's common lowest ground (1608.12 m), 0.2–0.5 m lower. The built roofs are therefore that much lower than a
+  roof stood on the audit's datum would be; both are inside the audit's own agreement. As absolute elevations, the built
+  roofs against the lidar's median roof surface (the reissued audit's ground ring + p50) are −0.41 m (`drcog188`), +0.16 m
+  (`drcog189`) and −0.27 m (`drcog190`). PLAYBOX Codex's Windows review of the first build (receipt continuity 2434) read
+  −0.395, +0.220 and −0.252 m from the first audit and kept the datum: DRCOG's stereo height and DRCOG's common lowest
+  ground are one source observation, so the pair belongs together; the same height over the lidar ring's median would mix
+  two datums.
+- The textures are named by the track, not left to the engine's asset set: walls and collider (rows `BUILDING_TILTUP`,
+  `1WALL_TILTUP`) bind `concrete_plain_diffuse.jpg` with `concrete_plain_normal.jpg`; the roof (row `ROOFTOP_TAN`) binds
+  `roof_tan_diffuse.jpg`. All three are in `texture_overrides` and in `ship.json` `sync_in.assets`. A build without one of
+  them stops (the sync, the author's refusal, or the `textures` gate); it does not fall back on another texture.
+- **The collider and the walls are checked where a car is.** At every sample of each outline the gate cuts the built
+  collider and the built wall at 0.50 m and 1.20 m over the built ground under that sample. This block: 131 of 131, 345 of
+  345 and 390 of 390 samples at both heights, collider and walls. (A collider whose lower vertices had been raised 2.8 m
+  off the ground passed the gate before this: PLAYBOX Codex's fifth control.) And no opening: walked every 0.025 m, the
+  longest run of outline where a collider or a wall is missing at those heights is 0.0 m on all three; the gate allows
+  0.10 m. (A 2.60 m opening in one face of `drcog190`'s collider passed on the share alone: its sixth control.)
+- **The gate cannot see registration; the frame check is what it can do.** It compares the build with the rows, and both
+  carry the same lon/lat, so the first builds passed it with every wall 1.12 m off the road. The rings are native now
+  ("The frame" above), the rows say so, and the cross-check that they are where they should be is the plan's
+  (`check_registration.py`), not the gate's.
+- The roof colour class is one of three (white, tan, dark).
+- None of the four roofprints has a hole in the source.
+- Facades, parapets, cornices, pediments and the ground between kerb and wall are not built.

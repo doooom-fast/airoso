@@ -422,6 +422,47 @@ street). The 32 islands are listed, not built. One roofprint of the building pla
 west of Logan) meets the lap ribbon at v20 and v25, in the untouched rebuild zone, before and after this change. Nothing
 here was checked on the street after 2024, and nothing was driven.
 
+### Kevin's lines against the 2024 survey (its own commit, 2026-12-03)
+
+His rules decide it: "Mix them so newest you have for everything" (2026-11-25); "quality over speed, realism over
+creating things, smoothness over jagged" (2026-12-02). A line drawn by eye on the 2022 photograph does not outrank a
+2024 survey of the same kerb. So in his areas 2, 3, 7 and 11, each looked at on the aerial, his stations are set like
+any other (the flowline, or a bridge across a mouth): 365 station sides, `kevin_offset` kept in each row. In all four
+his lines trace the kerbs the survey maps (in building shadow on Stout and 15th they drift 1-3 m onto the sidewalk);
+no stretch follows a different real thing, with one exception that went the other way:
+- **the gore on Kalamath, s 4062.5-4102.5 left** (`stills/flowline_kevin_gore.jpg`): his divider line leaves the island's
+  nose at 5 m and runs straight out to 23.75 m, across a raised, planted island whose west kerb the survey maps at
+  5.7-8.0 m; the built road stood up to 6 m onto the island. The island's kerb is the edge now.
+
+Kept, 236 station sides in those areas, and why: 151 within 15 m of a declared corner (the draft lays a corner between
+its zone's ends, and #71's hairpin is built on his lines there); 85 on area 7's left side, which is the Kalamath /
+Santa Fe pair's divider, not a kerb. Areas 1, 6 and 12 (Colfax's rebuilt part and Logan's last block) and 4 and 5
+(traces he approved; not named in the decision) are not touched.
+
+| Area | Side | Stations (s) | Station sides | His line (m) | Edge now (m) | Now minus his (m) | Now from |
+|---|---|---|---|---|---|---|---|
+| 2 Stout / 15th St | left | 1840.0-1870.0 | 13 | 5.71 to 6.84 | 5.67 to 5.94 | -1.17 to +0.05 (median -0.08) | flowline 11, join 2 |
+| 2 Stout / 15th St | left | 1940.0-1980.0 | 17 | 7.99 to 9.54 | 7.52 to 8.79 | -1.98 to +0.57 (median -0.86) | join 11, flowline 6 |
+| 2 Stout / 15th St | right | 1842.5-1870.0 | 12 | 7.37 to 9.49 | 5.93 to 7.18 | -3.19 to -0.19 (median -1.54) | join 8, flowline 4 |
+| 2 Stout / 15th St | right | 1940.0-1980.0 | 17 | 6.83 to 7.15 | 7.05 to 7.55 | +0.12 to +0.68 (median +0.40) | flowline 12, join 5 |
+| 3 Speer SB | left | 3682.5-3720.0 | 16 | 5.62 to 7.04 | 5.72 to 6.54 | -0.50 to +0.74 (median +0.68) | flowline 12, join 4 |
+| 3 Speer SB | left | 3780.0-3812.5 | 14 | 4.73 to 5.76 | 5.07 to 5.49 | -0.40 to +0.41 (median +0.06) | flowline 10, join 4 |
+| 3 Speer SB | right | 3677.5-3720.0 | 18 | 8.76 to 11.45 | 9.31 to 12.09 | +0.03 to +0.97 (median +0.31) | flowline 9, bridged 7, join 2 |
+| 3 Speer SB | right | 3780.0-3812.5 | 14 | 8.40 to 8.44 | 8.29 to 8.47 | -0.15 to +0.04 (median -0.02) | flowline 14 |
+| 7 Kalamath / Santa Fe | left | 4062.5-4102.5 | 17 | 5.25 to 23.75 | 5.16 to 8.18 | -15.57 to -0.09 (median -4.11) | flowline 10, bridged 5, join 2 |
+| 7 Kalamath / Santa Fe | right | 3945.0-4102.5 | 64 | 6.22 to 9.41 | 6.49 to 7.43 | -2.92 to +0.40 (median -0.07) | flowline 48, bridged 13, join 3 |
+| 7 Kalamath / Santa Fe | right | 4285.0-4412.5 | 52 | 9.24 to 10.81 | 9.03 to 11.54 | -1.13 to +1.13 (median -0.36) | flowline 36, bridged 16 |
+| 11 E 14th Ave / Logan | left | 6117.5-6215.0 | 40 | 4.65 to 4.66 | 4.15 to 4.68 | -0.51 to +0.03 (median -0.36) | flowline 30, bridged 7, join 3 |
+| 11 E 14th Ave / Logan | left | 6285.0-6295.0 | 5 | 3.10 to 3.37 | 3.87 to 5.67 | +0.50 to +2.57 (median +1.54) | join 5 |
+| 11 E 14th Ave / Logan | right | 6115.0-6215.0 | 41 | 8.27 to 8.28 | 6.72 to 10.49 | -1.56 to +2.21 (median -0.94) | flowline 21, join 11, bridged 9 |
+| 11 E 14th Ave / Logan | right | 6285.0-6327.5 | 18 | 5.40 to 5.53 | 5.33 to 5.89 | -0.19 to +0.48 (median -0.14) | flowline 13, join 5 |
+| 11 E 14th Ave / Logan | right | 6352.5-6367.5 | 7 | 5.30 to 7.00 | 5.69 to 7.01 | -1.25 to +1.71 (median +1.05) | join 7 |
+
+Of the 365: 166 move more than 0.5 m, 83 more than 1 m, 28 more than 2 m (median -0.14 m). 108 lap vertices move more
+than 0.3 m, 19 more than 1 m, the most 4.1 m at v1439 (the gore). v0-v679 and v2179-v2184 are untouched: Colfax, the
+start, both closures and turn 12. This commit can be reverted alone; the commit before it is the same road with his
+lines standing.
+
 **Owed to the city-floor work** (real raised things beside or in the road that this table does not build): the raised
 bicycle track and sidewalks of the W 14th Ave bridge (the track's inner edge is the lap's right edge at s 4895-4937.5);
 the 32 small refuge and channelising islands listed in `meta.added_20261203_flowline.islands_passed_over`.

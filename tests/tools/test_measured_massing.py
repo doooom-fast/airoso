@@ -1043,8 +1043,11 @@ LABEL = "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98
 
 def test_denvers_block_declares_its_buildings_and_pins_its_tables():
     cfg = json.loads((DENVER / "track.config.json").read_text(encoding="utf-8"))
-    groups = cfg["scenery"]["bespoke"]["blocks"]
-    assert len(groups) == 1 and groups[0]["measured"] is True and mm.check_group(groups[0]) == []
+    # the pilot's group is the first; since 2026-12-03 the whole-confirmed buildings follow it, one measured group per block
+    # (tests/tools/test_denver_confirmed_buildings.py)
+    groups = [g for g in cfg["scenery"]["bespoke"]["blocks"] if g.get("file") == "source/bespoke/buildings.pilot.json"]
+    assert len(groups) == 1 and groups[0] is cfg["scenery"]["bespoke"]["blocks"][0]
+    assert groups[0]["measured"] is True and mm.check_group(groups[0]) == []
     auth = groups[0]["authority"]
     assert auth["buildings"] == [173, 96]
     assert [auth[n]["file"] for n in mm.AUTHORITY_TABLES] == ["source/buildings/drcog.table.json", "source/bespoke/buildings.json",
@@ -1107,7 +1110,9 @@ def test_denvers_rows_reproduce_and_each_control_fails_on_them():
         rows_p = t / "source/bespoke/buildings.pilot.json"
         committed = json.loads(rows_p.read_text())
         rows_p.write_text("[]")
-        subprocess.run([sys.executable, str(DENVER / "source/buildings/measured_rows.py"), str(t)], check=True, capture_output=True)
+        # the maker is told which group (Denver has more than one measured group since 2026-12-03)
+        subprocess.run([sys.executable, str(DENVER / "source/buildings/measured_rows.py"), str(t), "source/bespoke/buildings.pilot.json"],
+                       check=True, capture_output=True)
         assert json.loads(rows_p.read_text()) == committed
         auth = json.loads((t / "track.config.json").read_text())["scenery"]["bespoke"]["blocks"][0]["authority"]
         expected = mm.expected_rows(t, auth)[0]
@@ -1122,7 +1127,8 @@ def test_denvers_rows_reproduce_and_each_control_fails_on_them():
         cfg = json.loads((t / "track.config.json").read_text())
         cfg["scenery"]["bespoke"]["blocks"][0]["authority"]["buildings"] = [173, 334163]
         (t / "track.config.json").write_text(json.dumps(cfg))
-        bad = subprocess.run([sys.executable, str(DENVER / "source/buildings/measured_rows.py"), str(t)], capture_output=True, text=True)
+        bad = subprocess.run([sys.executable, str(DENVER / "source/buildings/measured_rows.py"), str(t), "source/bespoke/buildings.pilot.json"],
+                             capture_output=True, text=True)
         assert bad.returncode != 0 and "no footprint for it in authority.plan" in (bad.stderr + bad.stdout)
 
 

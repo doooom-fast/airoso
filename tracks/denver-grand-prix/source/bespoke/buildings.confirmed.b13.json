@@ -1,0 +1,82 @@
+[
+ {
+  "key": "drcog323012",
+  "building": 334188,
+  "footprint_lonlat": [
+   [
+    -104.9993563,
+    39.739769
+   ],
+   [
+    -104.9994403,
+    39.7397692
+   ],
+   [
+    -104.9994406,
+    39.7397319
+   ],
+   [
+    -104.9994446,
+    39.739732
+   ],
+   [
+    -104.9994446,
+    39.7397262
+   ],
+   [
+    -104.9995762,
+    39.7397268
+   ],
+   [
+    -104.9995779,
+    39.7395029
+   ],
+   [
+    -104.999449,
+    39.7395023
+   ],
+   [
+    -104.9994496,
+    39.7394324
+   ],
+   [
+    -104.9993568,
+    39.739432
+   ],
+   [
+    -104.9993563,
+    39.7395025
+   ],
+   [
+    -104.9992278,
+    39.7395019
+   ],
+   [
+    -104.9992261,
+    39.7397233
+   ],
+   [
+    -104.999226,
+    39.7397269
+   ],
+   [
+    -104.9992353,
+    39.7397269
+   ],
+   [
+    -104.9993565,
+    39.7397275
+   ]
+  ],
+  "wall_h_m": 13.72,
+  "ground_navd88_m": 1590.14,
+  "roof": "white",
+  "roof_form": "flat",
+  "roof_form_source": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98), 2020 lidar: flat/low-slope; dominant plane 2.501 deg holding 87 % of the samples; edge rim: no continuous rim resolved (0 of 11 usable sectors raised); roof returns p10 / p50 / p95 12.955 / 13.432 / 13.977 m over its ground ring; lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md), 2020 lidar: shed, residual 0.297 m over 1706 roof points (one low-slope plane falling 1.67 m across the roof: recorded, stood flat)",
+  "source": "DRCOG Building Roofprints 2024 (CC BY 3.0): roofprint 323012 of building 334188 (Commercial), 45 ft stereo height over the building's ground at 5217 ft; 2020 USGS lidar, the plan's own check: agree (roof p95 14.0 m over 1689 returns, ground 1590.3 m); roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98): agree (p95 13.977 m over ground 1590.302 m); roof colour class off the plan's aerial",
+  "frame": {
+   "served_as": "track-frame",
+   "how": "DRCOG native EPSG:6428, no datum shift (drcog.native.provenance.json)"
+  }
+ }
+]

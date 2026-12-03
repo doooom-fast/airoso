@@ -612,10 +612,368 @@
      "collider_tri_m": 14.5,
      "_building_clear_doc": "a real downtown wall stands at its measured place; the nearest of these four is 3.8 m from the ribbon's edge on 0.2.0 (source/buildings/road_check.json), and a footprint ON the paved is still refused",
      "_collider_tri_doc": "the terrain under this block is the 10 m grid (longest triangle edge 14.18 m, read off the built gate OBJ under all four footprints), over the author's 8 m default: without this the walls would stand with no collider and a car could drive through them. 14.5 is High Plains' own value for the same 10 m grid (ledger 0094 round 2)"
+    },
+    {
+     "file": "source/bespoke/buildings.confirmed.b01.json",
+     "measured": true,
+     "authority": {
+      "buildings": [57, 334589],
+      "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
+      "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
+      "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+     },
+     "building_clear_m": 0.0,
+     "collider_tri_m": 14.5,
+     "_doc": "East Colfax Avenue, Colfax Avenue to Grant Street (block B01 of the 2026-12-02 scoping pass): every roofprint of buildings 57, 334589, each confirmed flat by both measurements (source/buildings/confirmed.declared.json; the tables and their meaning are the pilot group's)"
+    },
+    {
+     "file": "source/bespoke/buildings.confirmed.b08.json",
+     "measured": true,
+     "authority": {
+      "buildings": [1420],
+      "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
+      "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
+      "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+     },
+     "building_clear_m": 0.0,
+     "collider_tri_m": 14.5,
+     "_doc": "West Colfax Avenue, 14th Street to Court Place (block B08 of the 2026-12-02 scoping pass): every roofprint of building 1420, each confirmed flat by both measurements (source/buildings/confirmed.declared.json; the tables and their meaning are the pilot group's)"
+    },
+    {
+     "file": "source/bespoke/buildings.confirmed.b09.json",
+     "measured": true,
+     "authority": {
+      "buildings": [334070],
+      "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
+      "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
+      "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+     },
+     "building_clear_m": 0.0,
+     "collider_tri_m": 14.5,
+     "_doc": "West Colfax Avenue, Court Place to Tremont Place (block B09 of the 2026-12-02 scoping pass): every roofprint of building 334070, each confirmed flat by both measurements (source/buildings/confirmed.declared.json; the tables and their meaning are the pilot group's)"
+    },
+    {
+     "file": "source/bespoke/buildings.confirmed.b10.json",
+     "measured": true,
+     "authority": {
+      "buildings": [36, 131],
+      "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
+      "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
+      "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+     },
+     "building_clear_m": 0.0,
+     "collider_tri_m": 14.5,
+     "_doc": "West Colfax Avenue, Tremont Place to 12th Street / Glenarm Place (block B10 of the 2026-12-02 scoping pass): every roofprint of buildings 36, 131, each confirmed flat by both measurements (source/buildings/confirmed.declared.json; the tables and their meaning are the pilot group's)"
+    },
+    {
+     "file": "source/bespoke/buildings.confirmed.b12.json",
+     "measured": true,
+     "authority": {
+      "buildings": [334536, 334554],
+      "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
+      "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
+      "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+     },
+     "building_clear_m": 0.0,
+     "collider_tri_m": 14.5,
+     "_doc": "West Colfax Avenue, Galapago Street / Welton Street to Speer Boulevard (block B12 of the 2026-12-02 scoping pass): every roofprint of buildings 334536, 334554, each confirmed flat by both measurements (source/buildings/confirmed.declared.json; the tables and their meaning are the pilot group's)"
+    },
+    {
+     "file": "source/bespoke/buildings.confirmed.b13.json",
+     "measured": true,
+     "authority": {
+      "buildings": [334188],
+      "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
+      "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
+      "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+     },
+     "building_clear_m": 0.0,
+     "collider_tri_m": 14.5,
+     "_doc": "North Speer Boulevard, Speer Boulevard to Stout Street (block B13 of the 2026-12-02 scoping pass): every roofprint of building 334188, each confirmed flat by both measurements (source/buildings/confirmed.declared.json; the tables and their meaning are the pilot group's)"
+    },
+    {
+     "file": "source/bespoke/buildings.confirmed.b15.json",
+     "measured": true,
+     "authority": {
+      "buildings": [7388, 7458, 8651],
+      "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
+      "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
+      "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+     },
+     "building_clear_m": 0.0,
+     "collider_tri_m": 14.5,
+     "_doc": "Stout Street, 14th Street to 15th Street (block B15 of the 2026-12-02 scoping pass): every roofprint of buildings 7388, 7458, 8651, each confirmed flat by both measurements (source/buildings/confirmed.declared.json; the tables and their meaning are the pilot group's)"
+    },
+    {
+     "file": "source/bespoke/buildings.confirmed.b16.json",
+     "measured": true,
+     "authority": {
+      "buildings": [9066],
+      "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
+      "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
+      "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+     },
+     "building_clear_m": 0.0,
+     "collider_tri_m": 14.5,
+     "_doc": "15th Street, 15th Street to Champa Street (block B16 of the 2026-12-02 scoping pass): every roofprint of building 9066, each confirmed flat by both measurements (source/buildings/confirmed.declared.json; the tables and their meaning are the pilot group's)"
+    },
+    {
+     "file": "source/bespoke/buildings.confirmed.b17.json",
+     "measured": true,
+     "authority": {
+      "buildings": [10182],
+      "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
+      "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
+      "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+     },
+     "building_clear_m": 0.0,
+     "collider_tri_m": 14.5,
+     "_doc": "15th Street, Champa Street to Curtis Street (block B17 of the 2026-12-02 scoping pass): every roofprint of building 10182, each confirmed flat by both measurements (source/buildings/confirmed.declared.json; the tables and their meaning are the pilot group's)"
+    },
+    {
+     "file": "source/bespoke/buildings.confirmed.b20.json",
+     "measured": true,
+     "authority": {
+      "buildings": [12608],
+      "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
+      "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
+      "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+     },
+     "building_clear_m": 0.0,
+     "collider_tri_m": 14.5,
+     "_doc": "15th Street, Lawrence Street to Larimer Street (block B20 of the 2026-12-02 scoping pass): every roofprint of building 12608, each confirmed flat by both measurements (source/buildings/confirmed.declared.json; the tables and their meaning are the pilot group's)"
+    },
+    {
+     "file": "source/bespoke/buildings.confirmed.b22.json",
+     "measured": true,
+     "authority": {
+      "buildings": [15947],
+      "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
+      "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
+      "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+     },
+     "building_clear_m": 0.0,
+     "collider_tri_m": 14.5,
+     "_doc": "15th Street, Market Street to Blake Street (block B22 of the 2026-12-02 scoping pass): every roofprint of building 15947, each confirmed flat by both measurements (source/buildings/confirmed.declared.json; the tables and their meaning are the pilot group's)"
+    },
+    {
+     "file": "source/bespoke/buildings.confirmed.b24.json",
+     "measured": true,
+     "authority": {
+      "buildings": [12124, 13307],
+      "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
+      "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
+      "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+     },
+     "building_clear_m": 0.0,
+     "collider_tri_m": 14.5,
+     "_doc": "Blake Street, 14th Street to Auraria Parkway / Speer Boulevard (block B24 of the 2026-12-02 scoping pass): every roofprint of buildings 12124, 13307, each confirmed flat by both measurements (source/buildings/confirmed.declared.json; the tables and their meaning are the pilot group's)"
+    },
+    {
+     "file": "source/bespoke/buildings.confirmed.b25.json",
+     "measured": true,
+     "authority": {
+      "buildings": [12389],
+      "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
+      "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
+      "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+     },
+     "building_clear_m": 0.0,
+     "collider_tri_m": 14.5,
+     "_doc": "North Speer Boulevard, Auraria Parkway / Speer Boulevard to Auraria Parkway (block B25 of the 2026-12-02 scoping pass): every roofprint of building 12389, each confirmed flat by both measurements (source/buildings/confirmed.declared.json; the tables and their meaning are the pilot group's)"
+    },
+    {
+     "file": "source/bespoke/buildings.confirmed.b30.json",
+     "measured": true,
+     "authority": {
+      "buildings": [2077],
+      "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
+      "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
+      "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+     },
+     "building_clear_m": 0.0,
+     "collider_tri_m": 14.5,
+     "_doc": "North Speer Boulevard, Saint Francis Way to Champa Street / Kalamath Street (block B30 of the 2026-12-02 scoping pass): every roofprint of building 2077, each confirmed flat by both measurements (source/buildings/confirmed.declared.json; the tables and their meaning are the pilot group's)"
+    },
+    {
+     "file": "source/bespoke/buildings.confirmed.b31.json",
+     "measured": true,
+     "authority": {
+      "buildings": [1112],
+      "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
+      "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
+      "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+     },
+     "accept_holds": {
+      "drcog1147": "its one hole (347.4 m2) is the cutout where roofprint drcog1148 of the same building stands (the hole's area is filled 1.000 by it), and drcog1148 is the taller (9.75 m over this row's 5.49 m): the outer ring stood at 5.49 m lies wholly inside that taller block, so nothing real is roofed over"
+     },
+     "building_clear_m": 0.0,
+     "collider_tri_m": 14.5,
+     "_doc": "North Kalamath Street, Champa Street / Kalamath Street to Colfax Avenue (block B31 of the 2026-12-02 scoping pass): every roofprint of building 1112, each confirmed flat by both measurements (source/buildings/confirmed.declared.json; the tables and their meaning are the pilot group's)"
+    },
+    {
+     "file": "source/bespoke/buildings.confirmed.b32.json",
+     "measured": true,
+     "authority": {
+      "buildings": [331573, 332428],
+      "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
+      "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
+      "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+     },
+     "building_clear_m": 0.0,
+     "collider_tri_m": 14.5,
+     "_doc": "North Kalamath Street, Colfax Avenue to 14th Avenue (block B32 of the 2026-12-02 scoping pass): every roofprint of buildings 331573, 332428, each confirmed flat by both measurements (source/buildings/confirmed.declared.json; the tables and their meaning are the pilot group's)"
+    },
+    {
+     "file": "source/bespoke/buildings.confirmed.b33.json",
+     "measured": true,
+     "authority": {
+      "buildings": [330856],
+      "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
+      "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
+      "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+     },
+     "building_clear_m": 0.0,
+     "collider_tri_m": 14.5,
+     "_doc": "West 14th Avenue, 14th Avenue to Santa Fe Drive (block B33 of the 2026-12-02 scoping pass): every roofprint of building 330856, each confirmed flat by both measurements (source/buildings/confirmed.declared.json; the tables and their meaning are the pilot group's)"
+    },
+    {
+     "file": "source/bespoke/buildings.confirmed.b37.json",
+     "measured": true,
+     "authority": {
+      "buildings": [330381],
+      "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
+      "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
+      "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+     },
+     "building_clear_m": 0.0,
+     "collider_tri_m": 14.5,
+     "_doc": "North Speer Boulevard, Colfax Avenue to 14th Avenue (block B37 of the 2026-12-02 scoping pass): every roofprint of building 330381, each confirmed flat by both measurements (source/buildings/confirmed.declared.json; the tables and their meaning are the pilot group's)"
+    },
+    {
+     "file": "source/bespoke/buildings.confirmed.b38.json",
+     "measured": true,
+     "authority": {
+      "buildings": [331806],
+      "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
+      "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
+      "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+     },
+     "building_clear_m": 0.0,
+     "collider_tri_m": 14.5,
+     "_doc": "West 14th Avenue, 14th Avenue to Speer Boulevard (block B38 of the 2026-12-02 scoping pass): every roofprint of building 331806, each confirmed flat by both measurements (source/buildings/confirmed.declared.json; the tables and their meaning are the pilot group's)"
+    },
+    {
+     "file": "source/bespoke/buildings.confirmed.b44.json",
+     "measured": true,
+     "authority": {
+      "buildings": [328189, 330862, 330896],
+      "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
+      "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
+      "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+     },
+     "accept_holds": {
+      "drcog319788": "its one hole (278.5 m2) is the cutout where roofprint drcog319789 of the same building stands (filled 1.000 by it), and drcog319789 is the taller (16.15 m over this row's 12.8 m): the outer ring stood at 12.8 m lies wholly inside that taller block, so nothing real is roofed over"
+     },
+     "building_clear_m": 0.0,
+     "collider_tri_m": 14.5,
+     "_doc": "West 14th Avenue, Cherokee Street to Bannock Street (block B44 of the 2026-12-02 scoping pass): every roofprint of buildings 328189, 330862, 330896, each confirmed flat by both measurements (source/buildings/confirmed.declared.json; the tables and their meaning are the pilot group's)"
+    },
+    {
+     "file": "source/bespoke/buildings.confirmed.b45.json",
+     "measured": true,
+     "authority": {
+      "buildings": [329802],
+      "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
+      "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
+      "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+     },
+     "building_clear_m": 0.0,
+     "collider_tri_m": 14.5,
+     "_doc": "West 14th Avenue Parkway, Bannock Street to Broadway (block B45 of the 2026-12-02 scoping pass): every roofprint of building 329802, each confirmed flat by both measurements (source/buildings/confirmed.declared.json; the tables and their meaning are the pilot group's)"
+    },
+    {
+     "file": "source/bespoke/buildings.confirmed.near.json",
+     "measured": true,
+     "authority": {
+      "buildings": [14084, 334601],
+      "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
+      "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
+      "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
+      "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
+     },
+     "building_clear_m": 0.0,
+     "collider_tri_m": 14.5,
+     "_doc": "within 60 m of the lap but not on the scoping pass's fronting list (PLAYBOX Codex's audit reached them through its 60 m benchmark): every roofprint of buildings 14084, 334601, each confirmed flat by both measurements (source/buildings/confirmed.declared.json; the tables and their meaning are the pilot group's)"
     }
    ]
   },
-  "_doc": "0.1.0: no lamps, no signs, no trees (lamps, signals and signs are 0.1.1 from the survey). Buildings: the P4 pilot block only (bespoke above); landmarks P4"
+  "_doc": "0.1.0: no lamps, no signs, no trees (lamps, signals and signs are 0.1.1 from the survey). Buildings: the P4 pilot block and, since 2026-12-03, the 32 other whole-confirmed buildings round the lap as measured massing, one measured group per block (bespoke above; source/buildings/confirmed.declared.json says which stand and which of the forty do not, and why); landmarks P4"
  },
  "lighting": {
   "presets": [
@@ -653,6 +1011,14 @@
   "ROOFTOP_TAN": {
    "diffuse": "assets/textures/roof_tan_diffuse.jpg",
    "_doc": "P4 pilot (2026-12-03): the tan roof class's own file (tools/make_bespoke_assets.py, CC0), named here and synced in by ship.json sync_in.assets rather than left to the engine's asset set: PLAYBOX Codex's first Windows pass ran on an engine checkout without it. A build without the file stops at the sync (\"airoso has no ...\") or at the textures gate; it does not fall back. The author refuses a measured roof on a ROOFTOP row not bound to its class's diffuse"
+  },
+  "ROOFTOP_WHITE": {
+   "diffuse": "assets/textures/roof_white_diffuse.jpg",
+   "_doc": "2026-12-03, the whole-confirmed buildings: the white roof class's own file (tools/make_bespoke_assets.py, CC0), named and synced in as ROOFTOP_TAN is, for the same reason. A colour class is the planner's reading of the aerial (white, tan or dark), not a surveyed material"
+  },
+  "ROOFTOP_DARK": {
+   "diffuse": "assets/textures/roof_dark_diffuse.jpg",
+   "_doc": "2026-12-03, the whole-confirmed buildings: the dark roof class's own file, as ROOFTOP_WHITE"
   }
  },
  "kerb": {

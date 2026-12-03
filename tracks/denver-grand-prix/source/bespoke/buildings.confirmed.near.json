@@ -1,0 +1,138 @@
+[
+ {
+  "key": "drcog14534",
+  "building": 14084,
+  "footprint_lonlat": [
+   [
+    -105.0037263,
+    39.748547
+   ],
+   [
+    -105.0036778,
+    39.7485687
+   ],
+   [
+    -105.0039034,
+    39.7488689
+   ],
+   [
+    -105.0039052,
+    39.7488681
+   ],
+   [
+    -105.0039823,
+    39.7488335
+   ],
+   [
+    -105.0039946,
+    39.7487999
+   ],
+   [
+    -105.0037848,
+    39.7485208
+   ]
+  ],
+  "wall_h_m": 9.75,
+  "ground_navd88_m": 1582.52,
+  "roof": "tan",
+  "roof_form": "flat",
+  "roof_form_source": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98), 2020 lidar: flat/low-slope; dominant plane 1.043 deg holding 86 % of the samples; edge rim: partial/uncertain (6 of 12 usable sectors raised); roof returns p10 / p50 / p95 9.696 / 9.81 / 10.528 m over its ground ring; lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md), 2020 lidar: flat, residual 0.258 m over 763 roof points",
+  "source": "DRCOG Building Roofprints 2024 (CC BY 3.0): roofprint 14534 of building 14084 (Commercial), 32 ft stereo height over the building's ground at 5192 ft; 2020 USGS lidar, the plan's own check: agree (roof p95 10.42 m over 767 returns, ground 1582.52 m); roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98): agree (p95 10.528 m over ground 1582.525 m); roof colour class off the plan's aerial",
+  "frame": {
+   "served_as": "track-frame",
+   "how": "DRCOG native EPSG:6428, no datum shift (drcog.native.provenance.json)"
+  }
+ },
+ {
+  "key": "drcog323418",
+  "building": 334601,
+  "footprint_lonlat": [
+   [
+    -104.9812368,
+    39.739918
+   ],
+   [
+    -104.981691,
+    39.7399191
+   ],
+   [
+    -104.9817003,
+    39.7399191
+   ],
+   [
+    -104.9817004,
+    39.7398893
+   ],
+   [
+    -104.981688,
+    39.7398893
+   ],
+   [
+    -104.9816884,
+    39.739784
+   ],
+   [
+    -104.9814788,
+    39.7397836
+   ],
+   [
+    -104.9814787,
+    39.7398126
+   ],
+   [
+    -104.9814831,
+    39.7398126
+   ],
+   [
+    -104.9814831,
+    39.7398203
+   ],
+   [
+    -104.981448,
+    39.7398202
+   ],
+   [
+    -104.981448,
+    39.7398127
+   ],
+   [
+    -104.9814546,
+    39.7398127
+   ],
+   [
+    -104.9814547,
+    39.7397844
+   ],
+   [
+    -104.9813615,
+    39.7397842
+   ],
+   [
+    -104.9813616,
+    39.7397568
+   ],
+   [
+    -104.9812616,
+    39.7397566
+   ],
+   [
+    -104.9812616,
+    39.7397783
+   ],
+   [
+    -104.9812373,
+    39.7397783
+   ]
+  ],
+  "wall_h_m": 11.89,
+  "ground_navd88_m": 1610.87,
+  "roof": "white",
+  "roof_form": "flat",
+  "roof_form_source": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98), 2020 lidar: flat/low-slope; dominant plane 3.051 deg holding 95 % of the samples; edge rim: no continuous rim resolved (2 of 12 usable sectors raised); roof returns p10 / p50 / p95 10.88 / 11.147 / 11.53 m over its ground ring; lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md), 2020 lidar: shed, residual 0.149 m over 1585 roof points (one low-slope plane falling 0.96 m across the roof: recorded, stood flat)",
+  "source": "DRCOG Building Roofprints 2024 (CC BY 3.0): roofprint 323418 of building 334601 (Commercial), 39 ft stereo height over the building's ground at 5285 ft; 2020 USGS lidar, the plan's own check: agree (roof p95 11.68 m over 1563 returns, ground 1611.31 m); roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98): agree (p95 11.53 m over ground 1611.466 m); roof colour class off the plan's aerial",
+  "frame": {
+   "served_as": "track-frame",
+   "how": "DRCOG native EPSG:6428, no datum shift (drcog.native.provenance.json)"
+  }
+ }
+]

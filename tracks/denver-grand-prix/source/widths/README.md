@@ -18,7 +18,7 @@ The first run writes a lidar corridor cache to `<data>/widths-cache/`.
 | `widths.json` | Every 2.5 m along OSM's lap line (2,659 stations, 6,646 m): both edges as an offset from the line, lap-frame E/N and lon/lat, grade, source, both readings, the kerb step height, the aerial−lidar difference, raised medians, and whether another OSM carriageway lies between the kerbs |
 | `stretches.json` | Per contiguous OSM way, 101 stretches: width p10/p50/p90, grades, confidence, the measured gutter pan, two-reading count and disagreement (>0.3 m) with its runs, share spanning an opposing carriageway |
 | `bridges.json` | Blake over Cherry Creek and W 14th Ave's bridge: the deck from class 17 lidar, its profile along (every 2 m) and across (every 0.5 m at mid-span), and the ground at both abutments |
-| `review_edges.json` | The edges Kevin has reviewed, per station and side, applied over `widths.json` by the draft (`draft_line.widths.review_edges`). Areas 2, 3, 6, 7 and 11 are his own drawn traces (2026-11-30); areas 1, 4 and 5 were added on 2026-12-02, each run checked against the 2022 aerial first. `meta.added_20261202` lists every run, what the check found, and what was not taken and why |
+| `review_edges.json` | The edges Kevin has reviewed, per station and side, applied over `widths.json` by the draft (`draft_line.widths.review_edges`). Areas 2, 3, 6, 7 and 11 are his own drawn traces (2026-11-30); areas 1, 4 and 5 were added on 2026-12-02, each run checked against the 2022 aerial first. `meta.added_20261202` lists every run, what the check found, and what was not taken and why. On 2026-12-03 every other kerb was reconciled with DRCOG's 2024 flowline (`meta.added_20261203_flowline`; the last section below) |
 | `stout_portals.json` | Stout under the Convention Center: both portals' widths, road height, the covered span, and the inside declared |
 | `widths.py` | How it was read. Every tuning value is `[invented]` and written into each file's `meta.tuning_invented` |
 
@@ -301,3 +301,116 @@ kerb steps at 5.5-5.75 m follow it); the Kalamath branch's east kerb comes in 1.
 ## Credits
 
 The five JPEGs in `stills/` are crops of the DRAPP 2022 aerial (Denver Regional Aerial Photography Project, 2022, DRCOG), with the edges drawn on them by `widths.py`. Credit: "DRAPP 2022, DRCOG".
+
+## Every kerb against DRCOG's 2024 flowline, in the road's own frame (2026-12-03)
+
+Kevin, 2026-11-25: "Mix them so newest you have for everything". 2026-12-02: "i will always opt for quality over speed,
+realism over creating things, smoothness over jagged". The edges above are the 2020 lidar's kerb step and the 2022
+aerial. A measured 2024 source covers the whole lap: DRCOG's planimetry, `PLANIMETRICS_2024_EDGE_PAVEMENT_POLYGON`
+(Type Corridor / Median) and `PLANIMETRICS_2024_POLYGON_SIDEWALKS` (CC BY 3.0, DRCOG Regional Data Catalog; a local
+extract of the lap's box, not in git). `review_edges.json` now carries it for 3,764 of the 5,318 station sides
+(`meta.added_20261203_flowline`: the rule, every tuning value, the inputs' checksums, the old kerb read against the
+flowline per street, the islands, the joins).
+
+**The frame (registration audit, 2026-12-03; the Mac's and PLAYBOX Codex's agree).** This track's longitude and latitude
+are NAD83(2011) written down as WGS 84: the 2020 lidar (USGS EPT), the DRAPP tiles (EPSG:6428) and Kevin's lines are
+all in it and need nothing. DRCOG's service returns `outSR=4326` through NAD83 to ITRF00, so its numbers stand
+**0.866 m west and 0.713 m north** of the native ones (PLAYBOX, 639 native vertex pairs: -0.870, +0.713 m). The extract
+is taken back before use (the inverse, pinned as a pipeline in the maker). Checks:
+- kerbs on both sides of the street, streets of every bearing (a shift is antisymmetric across the street, a gutter pan
+  symmetric): the 2024 line as served stands E -0.82, N +0.81 m (+-0.03) from the lidar's kerb faces at 837 stations;
+  placed natively, E -0.07, N +0.21 m (989 stations). The lidar's asphalt edge against the 2022 aerial's, the same joint
+  in both: E -0.04, N +0.20 m (404). One sensor against itself (lidar kerb face against lidar asphalt edge) gives
+  N +0.21 m too, so 0.2 m north is this test's floor, not a shift;
+- PLAYBOX's native-coordinate table: its 4,786 2024 points lie on this extract's boundary within 0.06 m (median 0.004 m).
+
+`widths.py` now names its aerial projection (EPSG:6318 to EPSG:6428, no datum step): 'EPSG:4326' to 'EPSG:2232' let PROJ
+choose, the null shift on the Mac that made `widths.json` and a grid shift on a machine with PROJ's grids. Same
+numbers, byte for byte, over 362,659 points on that Mac (`tests/tools/test_denver_widths_projection.py`); the reader
+was not run again end to end.
+
+**The flowline itself is the lap's edge; nothing is added to it.** DRCOG's metadata: "The delineated edge is the
+flowline (i.e. lowest point in curb) ... Medians are delineated by a curb or raised surface but not a paint line." A
+Corridor polygon's boundary is the foot of a kerb; a Median polygon is a raised island; neither is paint. PLAYBOX
+Codex's twelve kerb sections (the original 2020 ground returns, the native flowline, the 2022 ortho) put the mapped
+flowline a median 0.049 m outside the fitted mid-rise of the kerb step and 0.499 m outside its foot: the flowline is the
+kerb face to about 5 cm, and the gutter pan inside it is road. This file's flowline is that table's to 0.014 m at all
+fifteen of its sections.
+
+`widths.json`'s `kerb_face` is a different thing: the far side of the rise in 0.25 m bins, a median 0.31 m beyond the
+same sections' mid-rise and 0.10 m short of the rise's 90 % point. Round the lap it stands 0.18 m beyond the flowline
+(both sides weighed equally so a registration offset cancels; by street -0.01 m on Colfax west of Broadway to 0.39 m
+on Blake, quartile spreads of 0.4-0.5 m). That is the convention every lidar-read edge in this file followed until
+now, and it is NOT carried over: no stand-off is consistent in the twelve sections either (flowline minus mid-rise:
+15th +0.24 / +0.10, Speer +0.46 / -0.20, Kalamath -0.20 / -0.37, W 14th -0.24 / -0.61, Colfax +0.58 / +0.09). After
+this change 311 lidar- or aerial-read station sides remain, all in stretches this change does not touch (220 in
+Colfax's rebuilt part, 91 in the three declared stretches); they keep the old convention, about 0.2-0.3 m beyond the
+kerb face, and where they meet a flowline station the set side is led onto them (rule 4), so no step is left. Kevin's
+lines stand a median 0.27 m beyond the flowline.
+
+**The rule** (`make_review_edges_20261203_flowline.py`, beside the other makers, not in git; its checksum is in the
+meta). Every tuning value is [invented] and in the meta.
+1. Untouched: Stout under the roof (276 station sides); Colfax from Logan through the start line to Broadway (374:
+   rebuilt after the 2024 flight); every station one of Kevin's reviewed lines sets (770); three declared stretches
+   (134): the recessed parking bay on Colfax's north side at Civic Center (s 525-605: the 2024 polygon stops at the
+   bay's mouth, cars park beyond it, the kerb is the back of the bay), the Kalamath / Santa Fe pair's shared divider
+   side (s 3940-4430 left), and Logan's last 20 m into turn 12.
+2. Where the first way out of 2024 pavement runs along the lap (within 25 degrees of the station's tangent), that
+   flowline is the edge (2,935). A Median polygon shorter than 30 m along the lap is an island in the
+   carriageway, passed over and listed (32 of them: refuge and channelising islands the build does not have).
+3. Mouths, kerb returns, median openings and the islands are bridged straight between the kerb either side, up to 60 m
+   (723). This is what `kerb_bridged` did by hand on 2026-12-03, now at every mouth.
+4. Where a set station meets a kept one, the set side is led onto it at no more than 0.15 m per station, over at most
+   40 m (106 station sides, 19 joins). Kevin's stations never move.
+
+Paint is never an edge and neither is a lane line: the lap is kerb to kerb, and the one edge that is not a kerb is the
+Kalamath / Santa Fe divider, a declared construction that is left alone.
+
+`draft_line.widths.edge_fills` loses its 15th St entry (s 2285-2327.5): the 2024 kerbs run straight through the lidar's
+pit. `draft_line.mouths.exclude` gains four mouths, each with what was found; none fails because a kerb is in the wrong
+place (W 14th Ave west of Speer: the lap's own street, wider than the bridge roadway it runs into; Bannock St's turn
+lane: the stub folds on itself 24-26 m out; 12th Street and Lawrence Street: one or two samples where the ground
+stands within 5 mm of the stub's road under a twisted weld).
+
+**What it found** (each looked at on the 2022 aerial; `stills/flowline_*.jpg`: green the edge now, yellow the edge
+before, cyan the 2024 pavement boundary, magenta 2024 medians):
+- **Both creek bridges were built wider than their own decks.** `bridges.json` (class 17 lidar) puts the W 14th Ave
+  deck's edges 16.3 m apart and Blake's 16.4 m, parapets included. The edge of record was 23.5 m kerb to kerb on W 14th
+  (21.1-25.1) and 20.0 m on Blake (11.7-21.7): the lidar's "kerbs" were railings and ground beyond the deck. The 2024
+  flowlines are 10.57 m apart on W 14th (10.49-11.21) and 14.41 m on Blake (12.50-14.53), and those are now the
+  edges. On W 14th's south side the 2024 kerb is the edge of a concrete bikeway that is not in the 2020 lidar (the
+  deck's cross profile then ran level to a gutter 6.5-7 m from the line, and a December 2019 street photo shows a
+  painted lane on the asphalt): built since, newest source taken.
+- **Colfax west of the last median** (s 1027-1090, left): the lidar's step at 6-8 m followed the double yellow centre
+  line (`flowline_colfax_median_end.jpg`); there is no raised median there in 2022 or 2024, and from s 1095 the edge of
+  record was already the south kerb. A misread, not a painted edge by design: the lap takes the street to its south
+  kerb from the median's end.
+- **15th St and Blake**: the lidar's line wandered 1-5 m either side of straight kerbs, and the config filled a pit
+  between two of its readings. At s 2450-2480 on the right the kerb fitted on 2026-12-02 from lidar steps (PR #70, and
+  supported in review) runs 1.4-2.0 m beyond the kerb, behind the lamp posts, along the foot of the building
+  (`flowline_15th_area5.jpg`).
+- **W 14th Ave's south side**: the lidar's line ran in the tree lawn for most of the leg.
+- **Mouths**: the lidar's bulges into side streets (up to 6.9 m) are gone; the kerb line is carried across.
+
+**How much moved.** Of the 3,764 station sides set: median -0.32 m (inward); 2,265 by more than 0.3 m, 979 by more than
+1 m, 531 by more than 2 m, 132 by more than 5 m. The lap keeps its 2,185 points; v0-v163 (Logan, Colfax to Broadway,
+the start, both closures) and v2096-v2184 are identical in position, height and width; 771 vertices move more than
+0.3 m, 252 more than 1 m, 28 more than 3 m, the most 9.5 m (v430, Colfax west of the last median). The ribbon's median
+width goes from 14.5 to 13.4 m, the plan length from 6,569.4 to 6,563.8 m.
+
+**Smoothness, on the ribbon the build sweeps** (the draft's line through the assembler's own smoothing, cut at every
+station; outside the declared corners +-15 m; the stations set here): a cut standing more than 0.05 m off its
+neighbours' chord, 574 before and 184 after; more than 0.10 m, 138 and 14; more than 0.20 m, 16 and none (worst 0.44 m
+before, 0.16 m after, where the last Colfax median ends). Lateral change per 2.5 m over 0.15 m: 1,043 and 402; over
+0.30 m: 452 and 66.
+
+**Where Kevin's lines and the 2024 kerb face disagree** by more than 0.5 m: 305 of his 770 station sides (632 have a
+2024 kerb beside them), in 36 stretches; the PR that added this section lists each with both numbers. His lines stand.
+
+**Not settled here.** Inside the Colfax rebuild the 2024 line is given, not used (the flight predates the rebuilt
+street). The 32 islands are listed, not built. One roofprint of the building plan (`drcog8`, Colfax's north side just
+west of Logan) meets the lap ribbon at v20 and v25, in the untouched rebuild zone, before and after this change. Nothing
+here was checked on the street after 2024, and nothing was driven.
+
+The stills are crops of the DRCOG DRAPP 2022 aerial (Denver Regional Council of Governments, Denver Regional Aerial
+Photography Project) with DRCOG's 2024 planimetry drawn on them (CC BY 3.0, DRCOG Regional Data Catalog).

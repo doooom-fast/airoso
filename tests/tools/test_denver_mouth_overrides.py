@@ -38,6 +38,19 @@ def test_shift_is_to_the_left_of_the_stub_s_own_direction():
     assert all(abs(x + 2.0) < 1e-12 for x, _y in got) and [y for _x, y in got] == [0.0, 3.0]   # heading north, left is west
 
 
+def test_an_extension_runs_straight_on_or_turns_gently_onto_a_bearing():
+    east = [(0.0, 0.0), (3.0, 0.0)]
+    assert ms.extended(east, 0.0) == east
+    got = ms.extended(east, 7.0)                                   # 3 + 3 + 1 m, straight on
+    assert [round(x, 9) for x, _y in got[2:]] == [6.0, 9.0, 10.0] and all(abs(y) < 1e-12 for _x, y in got)
+    south = ms.extended(east, 30.0, 180.0)                         # heading east, onto due south, 10 degrees a point
+    import math
+    hs = [math.degrees(math.atan2(b[0] - a[0], b[1] - a[1])) % 360.0 for a, b in zip(south, south[1:])]
+    assert all(abs((h1 - h0 + 180.0) % 360.0 - 180.0) <= ms.EXTEND_TURN_DEG + 1e-9 for h0, h1 in zip(hs, hs[1:]))
+    assert abs(hs[-1] - 180.0) < 1e-9                              # nine points of 10 degrees, then due south
+    assert abs(sum(math.dist(a, b) for a, b in zip(south[1:], south[2:])) - 30.0) < 1e-9
+
+
 def test_the_config_s_overrides_are_named_measured_and_reasoned():
     mc = json.loads((T / "track.config.json").read_text(encoding="utf-8"))["draft_line"]["mouths"]
     rep = json.loads((T / "data" / "mouth_stubs.report.json").read_text(encoding="utf-8"))
@@ -47,4 +60,5 @@ def test_the_config_s_overrides_are_named_measured_and_reasoned():
         assert ov["name"] not in excluded, ov["name"]
         assert len(ov.get("why", "")) > 80, "an override says what was measured"
         assert 3.0 <= float(ov.get("width_m", 10.0)) <= 20.0 and abs(float(ov.get("shift_left_m", 0.0))) <= 6.0
+        assert 0.0 <= float(ov.get("extend_m", 0.0)) <= 30.0
         assert built[ov["name"]]["override"]["width_m"] == float(ov.get("width_m", mc["widths"][built[ov["name"]]["class"]]))

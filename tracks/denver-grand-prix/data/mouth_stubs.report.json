@@ -3,7 +3,7 @@
   "class": 41,
   "parallel": 15,
   "short": 0,
-  "excluded": 20,
+  "excluded": 19,
   "duplicate": 56,
   "both_on_lap": 0,
   "cut_short_of_lap": 3
@@ -289,7 +289,9 @@
    "lap_node": 176080251,
    "override": {
     "width_m": 6.5,
-    "shift_left_m": -1.1
+    "shift_left_m": -1.1,
+    "extend_m": 0.0,
+    "extend_bearing_deg": null
    }
   },
   {
@@ -617,6 +619,21 @@
    "lap_node": 4940096571
   },
   {
+   "name": "mouth_tertiary_22",
+   "osm_way": 628622239,
+   "street": "Lawrence Street",
+   "class": "tertiary",
+   "length_m": 50.0,
+   "both_on_lap": false,
+   "lap_node": 5934861525,
+   "override": {
+    "width_m": 9.4,
+    "shift_left_m": -1.8,
+    "extend_m": 10.0,
+    "extend_bearing_deg": null
+   }
+  },
+  {
    "name": "mouth_unclassified_0",
    "osm_way": 1176119047,
    "street": "Sherman Street",
@@ -653,8 +670,8 @@
    "lap_node": 176108120
   }
  ],
- "count": 71,
- "md5": "d669b3de8aaeba57064f9d4ae2a70320",
+ "count": 72,
+ "md5": "9d756bb183e4af66d4d90f56f3b87740",
  "params": {
   "reach_m": 40.0,
   "parallel_m": 20.0,

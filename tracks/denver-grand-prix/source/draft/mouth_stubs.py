@@ -19,7 +19,11 @@ its reach (a road between two parts of the lap) is not built unless keep_both_on
 within another part of the lap's half width + other_lap_clear_m [invented]. Widths: draft_line.mouths.widths by OSM
 class [invented] (Sand Creek's grid table: the side streets' kerbs are not measured).
 
-One mouth's own measure (draft_line.mouths.overrides, 2026-12-03): {"name", "width_m", "shift_left_m", "why"}. Where a
+One mouth's own measure (draft_line.mouths.overrides, 2026-12-03): {"name", "width_m", "shift_left_m", "extend_m",
+"extend_bearing_deg", "why"}. extend_m runs the stub on past its far end, a point every STEP_M: straight on along its
+last segment, or (extend_bearing_deg, a compass bearing) turning by at most EXTEND_TURN_DEG per point onto that
+bearing, for a stub whose way ends on a slant where the street it joins runs on. The street over the added length is
+to be looked at first (its kerbs on the 2024 flowlines): the why says what was measured. Where a
 side street's kerbs ARE measured (DRCOG's 2024 flowlines along the stub's own line) and the class width is wrong for it
 (a 5 m turn lane built 10 m wide), the stub takes that width, and its line is moved sideways by shift_left_m (+ = to
 the left of its direction away from the lap) where OSM's way is not the middle of what is built. Named mouths only;
@@ -58,6 +62,30 @@ def shifted(xy, shift_left_m: float):
         dx, dy = b_[0] - a_[0], b_[1] - a_[1]
         n = math.hypot(dx, dy) or 1.0
         out.append((q[0] - dy / n * shift_left_m, q[1] + dx / n * shift_left_m))
+    return out
+
+
+EXTEND_TURN_DEG = 10.0   # [invented] the most an extension turns per STEP_M point onto its bearing
+
+
+def extended(xy, extend_m: float, bearing_deg=None, step_m: float = STEP_M):
+    """the polyline run on past its last point by extend_m, a point every step_m (the last one at the exact length):
+    along its last segment, or turning by at most EXTEND_TURN_DEG per point onto compass bearing_deg (0 = north,
+    90 = east); extend_m <= 0 returns it as it is"""
+    out = [tuple(q) for q in xy]
+    if not extend_m or extend_m <= 0 or len(out) < 2:
+        return out
+    h = math.atan2(out[-1][0] - out[-2][0], out[-1][1] - out[-2][1])          # heading as a compass angle, radians
+    target = None if bearing_deg is None else math.radians(float(bearing_deg))
+    done = 0.0
+    while done < extend_m - 1e-9:
+        d = min(step_m, extend_m - done)
+        if target is not None:
+            turn = (target - h + math.pi) % (2.0 * math.pi) - math.pi
+            lim = math.radians(EXTEND_TURN_DEG)
+            h += max(-lim, min(lim, turn))
+        out.append((out[-1][0] + math.sin(h) * d, out[-1][1] + math.cos(h) * d))
+        done += d
     return out
 
 
@@ -245,7 +273,7 @@ def build(dem_dir: Path) -> dict:
         w, shift, ov = stub_measure(name, s["class"], classes, overrides)
         if ov is not None:
             used_ov.add(name)
-            s = dict(s, xy=shifted(s["xy"], shift))
+            s = dict(s, xy=extended(shifted(s["xy"], shift), float(ov.get("extend_m", 0.0)), ov.get("extend_bearing_deg")))
         zs = [z_at(lon0 + x / ml, lat0 + y / mt) for x, y in s["xy"]]
         h = 1
         zs = [sum(zs[max(0, i - h):i + h + 1]) / len(zs[max(0, i - h):i + h + 1]) for i in range(len(zs))]
@@ -267,7 +295,7 @@ def build(dem_dir: Path) -> dict:
                       "widths_m": [w] * len(s["xy"])})
         rep["stubs"].append({"name": name, "osm_way": s["osm_way"], "street": s["name"], "class": s["class"],
                              "length_m": round(sum(math.dist(p_, q_) for p_, q_ in zip(s["xy"], s["xy"][1:])), 1), "both_on_lap": s["both_on_lap"],
-                             "lap_node": s["nodes"][0], **({"override": {"width_m": w, "shift_left_m": shift}} if ov is not None else {})})
+                             "lap_node": s["nodes"][0], **({"override": {"width_m": w, "shift_left_m": shift, "extend_m": float(ov.get("extend_m", 0.0)), "extend_bearing_deg": ov.get("extend_bearing_deg")}} if ov is not None else {})})
     if set(overrides) - used_ov:
         raise SystemExit("[mouth_stubs] draft_line.mouths.overrides names no stub: %s" % sorted(set(overrides) - used_ov))
     for ds in dss:

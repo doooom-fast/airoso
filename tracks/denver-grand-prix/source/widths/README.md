@@ -193,6 +193,57 @@ DRAPP 2022 aerial before it went in:
 - On the three stretches checked, the aerial's kerb head lies 0.5-0.8 m inside the lidar's kerb step. The new runs keep
   the lidar's convention, like the rest of the lap. Not resolved.
 
+## The built edge, 2026-12-03: mouths and false reads beside the reviewed runs
+
+PLAYBOX Codex cut the **built** road mesh at these stations (its Windows review of PR #70, 2026-12-02) and found the
+boundary's offset changing 0.96 m in 2.5 m at Sherman, 0.41 m on the Kalamath branch and 0.41 m beside Kalamath's
+median. The 12-02 "largest step" figures were taken on the station offsets inside each run; they did not describe what
+was built. Kevin, 2026-12-02: "smoothness over jagged".
+
+**Why the built edge is not the station offset.** The assembler smooths the centre line (a Gaussian of 6 m, twice) and
+not the width. An abrupt change in either side's edge therefore bends *both* built edges for about 10 m either way. A
+mouth where the lidar found kerb steps inside the side street, or a false read, does that to the run beside it: at
+s 6632.5 the built south edge stood 2.45 m outside Kevin's line, at s 6580 1.85 m inside it.
+
+**What changed (`review_edges.json`, source `kerb_bridged`, 85 station-sides in 9 bridges):** the kerb line is carried
+straight across each such mouth or false read, between the kerb either side, as `widths.py` already does at the mouths
+it could not read. Each was looked at on the 2022 aerial:
+
+| Where | Side | Stations set (s) | The lidar read | Now |
+|---|---|---|---|---|
+| Colfax across Sherman's south leg | left | 6635-12.5 | 17.5-25 m (steps inside the Capitol's drive) | 17.22 to 17.25 m |
+| Colfax just west of Grant | left | 6557.5-6577.5 | 9.5-15.5 m (not a kerb: two lanes of traffic) | 16.25 to 16.54 m |
+| Colfax across Grant's south leg | left | 6512.5-6542.5 | 3.0-14.2 m (open intersection) | 14.75 to 16.5 m |
+| Colfax across Grant's north leg | right | 6525-6550 | 3.5-4.52 m (one aerial read in the mouth) | 3.0 to 3.93 m |
+| 15th St across the 16th St Mall | right | 2415-2447.5 | 5.2-10.25 m (inside the right-hand lane) | 9.39 to 9.78 m |
+| 15th St across the 16th St Mall | left | 2427.5-2445 | 8.3-11.0 m (the Mall's plaza corner) | 8.0 to 9.22 m |
+| Kalamath branch, the median's nose | left | 4415-4427.5 | 10-22.5 m (open junction; the divider cap rules) | 8.05 to 5.75 m |
+| Kalamath branch across the east leg | right | 4415-4425 | 9.5-12.1 m (the corner's return) | 9.34 to 8.5 m |
+| Kalamath across the slip lane and island | right | 3925-3942.5 | 6.3-14.0 m | 10.0 to 9.41 m |
+
+The 12-01 left fill of s 6512.5-6525 is gone from `track.config.json`; the Grant bridge covers it.
+
+**The measure.** The built 1ROAD boundary cut along each station's own normal (PLAYBOX's cut; the Mac reproduces its
+three numbers within 4 mm, and exactly from the draft by applying the assembler's own line smoothing). Two figures per
+stretch: the change in offset per 2.5 m (PLAYBOX's), and how far each cut stands off the chord of its two neighbours in
+the world (a kink). The first also carries the survey line's own jogs: at Grant the OSM line steps about 1 m across the
+intersection, so a straight kerb still reads 0.35 m per 2.5 m there. The second is what is judged: 0.05 m `[invented]`.
+
+**Kept, because the street does it:** 15th St's east kerb comes in 4 m over s 2482.5-2497.5 (a kerb extension; 14
+kerb steps at 5.5-5.75 m follow it); the Kalamath branch's east kerb comes in 1.4 m into the bend from s 4467.5.
+
+**Found, not changed:**
+- Kalamath's median (s 3880-3982.5, and s 3995-4100 / 4280-4432.5 on the lap's other pass): the built edge is the
+  divider between the lap's two directions (`draft_line.py`'s cap: half the distance between the two lap lines less
+  1.8 m), not the kerb. On the southbound pass it stands 1.2-2.3 m inside the median's west kerb, which the 12-02 run
+  set at 8.5 m; that run only governs s 3817.5-3877.5. The cap needs its own change (the real median is about 2.6 m
+  wide; the two ribbons' edge strips need 3.6 m).
+- Colfax's south edge west of Sherman (s 40-55) swings from the kerb to the centre line: the Colfax-today block.
+- Colfax's south kerb east of Grant (s 6490-6510) is the lidar's 14.75 m; area 12's automatic trace lies about 1.9 m
+  further out, in a building's shadow. Area 12 is not reviewed.
+- The mouths beside Kevin's own 11-30 runs (areas 2, 3, 6, 7, 11) were measured and are in the PR's table; they are not
+  bridged here.
+
 ## Not done
 
 - No sign faces or post heights (unchanged from the survey).

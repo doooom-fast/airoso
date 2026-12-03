@@ -239,10 +239,17 @@ carried `source/bespoke/buildings.json` (2,203 rows; 3 left out as under 4 m²).
 ## The pilot block as measured massing (2026-12-02)
 
 Colfax's north side from Grant St to Sherman St, beside the grid: buildings 173 (roofprints 188, 189, 190) and 96
-(roofprint 103). `measured_rows.py` writes `source/bespoke/buildings.pilot.json` straight from the tables above and from
-`roof_audit.pilot.json`, with `measured_notes.json`'s readings as each row's `_note`:
+(roofprint 103). The block DECLARES those two buildings in `track.config.json` (`scenery.bespoke.blocks[0].authority`) and
+pins the four tables its rows come from by sha256: `drcog.table.json`, `source/bespoke/buildings.json`, `drcog.cache.json`
+(with the holes) and `roof_audit.pilot.json`. `tools/measured_massing.py` derives the rows from them, joined on roofprint key
+and Building_ID: every roofprint of both buildings, built or held. `measured_rows.py` only writes that set to
+`source/bespoke/buildings.pilot.json`, with `measured_notes.json`'s readings as each row's `_note`:
 
-`python tracks/denver-grand-prix/source/buildings/measured_rows.py tracks/denver-grand-prix tracks/denver-grand-prix/source/bespoke/buildings.pilot.json 173 96`
+`python tracks/denver-grand-prix/source/buildings/measured_rows.py tracks/denver-grand-prix`
+
+The author and the gate derive the same rows from the same pinned tables and refuse a rows file that differs in any id,
+footprint, hole, height, ground, hold or source line, lacks a roofprint of a declared building, or has one twice. A table
+changes only together with its pin.
 
 `roof_audit.pilot.json` is four rows of **PLAYBOX Codex's** roof audit (bridge request 45), copied here because the rows are
 built from them; the file says whose it is and gives the full table's sha256. It is not this folder's measurement.
@@ -272,7 +279,13 @@ built ground, the neutral plain concrete. A held row is not stood unless the con
   stand on DRCOG's common lowest ground (1608.12 m), 0.2–0.5 m lower. The built roofs are therefore that much lower than a
   roof stood on the audit's datum would be; both are inside the audit's own agreement. As absolute elevations, the built
   roofs against the lidar's median roof surface (the audit's ground ring + p50) are −0.39 m (`drcog188`), +0.22 m
-  (`drcog189`) and −0.25 m (`drcog190`).
+  (`drcog189`) and −0.25 m (`drcog190`). PLAYBOX Codex's Windows review (receipt continuity 2434) read the same three
+  (−0.395, +0.220, −0.252 m) and kept the datum: DRCOG's stereo height and DRCOG's common lowest ground are one source
+  observation, so the pair belongs together; the same height over the lidar ring's median would mix two datums.
+- The textures are named by the track, not left to the engine's asset set: walls and collider (rows `BUILDING_TILTUP`,
+  `1WALL_TILTUP`) bind `concrete_plain_diffuse.jpg` with `concrete_plain_normal.jpg`; the roof (row `ROOFTOP_TAN`) binds
+  `roof_tan_diffuse.jpg`. All three are in `texture_overrides` and in `ship.json` `sync_in.assets`. A build without one of
+  them stops (the sync, the author's refusal, or the `textures` gate); it does not fall back on another texture.
 - The roof colour class is one of three (white, tan, dark).
 - None of the four roofprints has a hole in the source.
 - Facades, parapets, cornices, pediments and the ground between kerb and wall are not built.

@@ -24,6 +24,17 @@ measured rim (``roof_rim_m`` over 0: this form builds no rim). A held row is NOT
 stands only where the group's ``accept_holds`` names its key with the reason it is accepted anyway, and then it stands flat
 at its height with that reason on record. An acceptance for a row that is not held is refused (a stale one hides nothing).
 
+A HOLE IS HELD (2026-12-03). A source roofprint can have inner rings: a podium's cutout where its tower stands, a
+courtyard, a light well. The author stands an OUTER ring only and would roof a hole over, so a row carries its source's
+holes as data (``footprint_holes_lonlat``) and is HELD by them until the author can build one; a cutout that a tower's own
+row fills is the kind of reason ``accept_holds`` is for.
+
+WHAT A MEASURED BUILDING WEARS, AND FROM WHERE. Its walls and its collider ride the TILTUP rows and its roof the ROOFTOP row
+of its colour class; the track's texture_overrides must bind every one of those rows to a named file (walls and collider:
+the neutral concrete; a roof: its class's own diffuse, ROOF_DIFFUSE). The author refuses a row left to the engine's own
+table: a build must take these textures from the files the track names (and its ship.json syncs in), or fail, never fall
+back on whatever asset set the engine happens to hold.
+
 THE ROWS ARE NOT THEIR OWN AUTHORITY (2026-12-03, after PLAYBOX Codex's Windows review of the first gate: a row whose
 source id had been changed, a held row deleted from the file, a duplicated row and a missing collider each passed). A
 measured group names its AUTHORITY: the buildings the block declares, and the tables its rows come from, each pinned by
@@ -57,8 +68,12 @@ ROW = "TILTUP"                                   # the engine row a measured wal
 NEUTRAL_DIFFUSE = "concrete_plain_diffuse.jpg"   # tools/make_owned_surfaces.py, CC0, generated: plain cast concrete, no joints
 NEUTRAL_NORMAL = "concrete_plain_normal.jpg"
 ROOF_CLASSES = ("white", "tan", "dark")          # tools/plan_buildings.py's colour classes, read off the aerial
-ROW_KEYS = ("key", "building", "footprint_lonlat", "wall_h_m", "ground_navd88_m", "roof", "source",
+ROW_KEYS = ("key", "building", "footprint_lonlat", "footprint_holes_lonlat", "wall_h_m", "ground_navd88_m", "roof", "source",
             "roof_form", "roof_form_source", "roof_rim_m", "hold")
+COLLIDER_ROW = "1WALL_TILTUP"                    # the row a measured building's collider rides (the author's Batcher)
+COLLIDER_TRI_M = 8.0                             # tools/author_bespoke_blend.py COLLIDER_TRI_M: the longest ground-triangle edge a
+                                                 # collider may stand over unless the group names its own collider_tri_m
+ROOF_DIFFUSE = {"white": "roof_white_diffuse.jpg", "tan": "roof_tan_diffuse.jpg", "dark": "roof_dark_diffuse.jpg"}
 FLAT = "flat"                                    # the one measured roof form this module stands
 GROUP_REFUSED = ("skin", "eave_overhang_m", "rake_m", "fascia_m", "base_grime_m", "rooftop_units", "post_collider",
                  "post_step_m", "canopy_roof")   # the ledger-0094 detail keys: each is a look, none is a measurement
@@ -113,6 +128,10 @@ def hold_of(row):
         why.append(f"its roof was measured {row['roof_form']!r}, not flat: stood flat, its walls would be taller than its eaves")
     if row.get("roof_rim_m"):
         why.append(f"a raised rim of {row['roof_rim_m']:g} m was measured, which this form does not build")
+    if row.get("footprint_holes_lonlat"):
+        n = len(row["footprint_holes_lonlat"])
+        why.append(f"its source roofprint has {n} hole{'s' if n != 1 else ''} (a courtyard, a light well or a tower's cutout) "
+                   "that the author cannot build yet: it stands an outer ring only and would roof the hole over")
     return "; ".join(why) or None
 
 
@@ -160,6 +179,15 @@ def check_row(b):
     bid = b.get("building")
     if bid is not None and (isinstance(bid, bool) or not isinstance(bid, (int, str))):
         return f"block {key}: building {bid!r} is not an id (an integer or a string)", None
+    holes = b.get("footprint_holes_lonlat")
+    if "footprint_holes_lonlat" in b:
+        if not isinstance(holes, list) or not holes:
+            return f"block {key}: footprint_holes_lonlat is a non-empty list of rings; leave the key out where the source has no hole", None
+        for hole in holes:
+            if (not isinstance(hole, list) or len(hole) < 3 or any(
+                    not isinstance(q, (list, tuple)) or len(q) != 2 or not _number(q[0]) or not _number(q[1])
+                    or not -180.0 <= q[0] <= 180.0 or not -90.0 <= q[1] <= 90.0 for q in hole) or abs(_shoelace(hole)) <= 0.0):
+                return f"block {key}: a hole of its footprint is not a ring of at least 3 [lon, lat] points with an area", None
     form, form_src = b.get("roof_form"), b.get("roof_form_source")
     if not isinstance(form, str) or not form.strip():
         return f"block {key}: no roof_form (what its roof was MEASURED to be: \"flat\", or the measurer's own word for anything else)", None
@@ -177,6 +205,8 @@ def check_row(b):
         row["roof_rim_m"] = float(rim)
     if hold:
         row["hold"] = hold
+    if holes:
+        row["footprint_holes_lonlat"] = [[[float(q[0]), float(q[1])] for q in hole] for hole in holes]
     return None, row
 
 
@@ -188,7 +218,7 @@ def author_row(b, elev0):
     why, row = check_row(b)
     if why:
         return why, None
-    for k in ("roof_form", "roof_form_source", "roof_rim_m", "hold"):     # judged by hold_of before this; not the author's keys
+    for k in ("roof_form", "roof_form_source", "roof_rim_m", "hold", "footprint_holes_lonlat"):   # judged by hold_of; not the author's keys
         row.pop(k, None)
     g = row.pop("ground_navd88_m")
     row.update({"form": "flat", "skin": ROW.lower(),
@@ -213,6 +243,23 @@ def neutral_refusals(rows_used, overrides):
         if d != NEUTRAL_DIFFUSE or n != NEUTRAL_NORMAL:
             out.append(f"measured massing rides {row}, but texture_overrides[{row!r}] binds {d or 'nothing'} + {n or 'nothing'}, "
                        f"not the neutral {NEUTRAL_DIFFUSE} + {NEUTRAL_NORMAL}")
+    return out
+
+
+def roof_refusals(roof_rows, overrides):
+    """refusals where a ROOFTOP row measured roofs ride ({"ROOFTOP_TAN", ...}) is not bound by the track's texture_overrides
+    to its colour class's own diffuse (ROOF_DIFFUSE). The engine's table has the same file, but an engine checkout with a
+    narrower asset set has no file to bind (PLAYBOX's first Windows pass, 2026-12-03): named by the track and synced in by
+    its ship.json, a missing file stops the chain instead."""
+    out = []
+    for row in sorted(roof_rows):
+        want = ROOF_DIFFUSE.get(row.split("_", 1)[-1].lower())
+        got = _name((overrides.get(row) or {}).get("diffuse"))
+        if want is None:
+            out.append(f"measured roofs ride {row}, which is not a colour class this form knows ({', '.join(ROOF_CLASSES)})")
+        elif got != want:
+            out.append(f"measured roofs ride {row}, but texture_overrides[{row!r}] binds {got or 'nothing'}, not {want}: "
+                       "the track names the file, so a build without it fails instead of falling back")
     return out
 
 
@@ -308,6 +355,23 @@ def iou(ring, polys, step=0.05):
     return both / union if union > 0 else 0.0
 
 
+def arc_samples(ring, step):
+    """points round a closed ring every ``step`` m of its length (ceil(perimeter / step) of them, evenly spaced)"""
+    edges = [(a, b, math.dist(a, b)) for a, b in zip(ring, ring[1:] + ring[:1])]
+    per = sum(e[2] for e in edges)
+    n = max(1, math.ceil(per / step))
+    out, i, acc = [], 0, 0.0
+    for k in range(n):
+        s = k * per / n
+        while i < len(edges) - 1 and acc + edges[i][2] < s:
+            acc += edges[i][2]
+            i += 1
+        a, b, d = edges[i]
+        u = 0.0 if d <= 0 else min(1.0, (s - acc) / d)
+        out.append((a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u))
+    return out
+
+
 def in_ring(ring, x, y):
     inside = False
     n = len(ring)
@@ -328,6 +392,8 @@ def in_ring(ring, x, y):
 #                                                    feet), held (a reason or null), post_2020 (bool), lidar_verdict,
 #                                                    lidar_2020 {p95_m, n_roof, ground_m}
 #     "plan":  {"file": ..., "sha256": ...},         the planned rows: key -> footprint_lonlat, roof (the colour class)
+#     "cache": {"file": ..., "sha256": ...},         the source footprints: key -> geom (the outer ring, which the plan's
+#                                                    footprint must be) and, where the source has them, holes (inner rings)
 #     "audit": {"file": ..., "sha256": ..., "label": ...}    {"rows": {key: {building_id, stereo_height_m, verdict,
 #                                                    roof_form, dominant_slope_deg, plane_inlier_share,
 #                                                    second_plane_slope_deg, second_plane_share, edge_rim, edge_rim_est_m,
@@ -338,7 +404,7 @@ def in_ring(ring, x, y):
 # The field names are the Denver building plan's and PLAYBOX Codex's roof audit's: the first tables of this kind, and so far
 # the only ones. A second source with other names gets its own derivation beside this one, not a guess here.
 
-AUTHORITY_TABLES = ("table", "plan", "audit")
+AUTHORITY_TABLES = ("table", "plan", "cache", "audit")
 AUDIT_FLAT = "flat/low-slope"            # the audit's word for a roof it measured flat
 AUDIT_RIM = "supported raised rim"       # ... and for a rim it resolved
 FT = 0.3048
@@ -358,7 +424,7 @@ def check_authority(spec):
     if spec is None:
         return ["a measured group names its \"authority\": the buildings it declares and the pinned tables its rows come from"]
     if not isinstance(spec, dict):
-        return ["\"authority\" is an object: buildings, table, plan, audit"]
+        return ["\"authority\" is an object: buildings, table, plan, cache, audit"]
     out = []
     ids = spec.get("buildings")
     if (not isinstance(ids, list) or not ids
@@ -378,7 +444,7 @@ def check_authority(spec):
             out.append(f"authority.{name}.label says whose table it is (it is written into every row's source line)")
     extra = sorted(k for k in spec if k not in AUTHORITY_TABLES + ("buildings",) and not str(k).startswith("_"))
     if extra:
-        out.append(f"authority carries {', '.join(extra)}: it takes buildings, table, plan, audit (and _notes)")
+        out.append(f"authority carries {', '.join(extra)}: it takes buildings, table, plan, cache, audit (and _notes)")
     return out
 
 
@@ -423,6 +489,8 @@ def expected_rows(proj, spec):
     out += dup
     _t, dup = _unique(table, "authority.table")
     out += dup
+    cache, dup = _unique(tables["cache"], "authority.cache")
+    out += dup
     audit = tables["audit"].get("rows") if isinstance(tables["audit"], dict) else None
     if not isinstance(audit, dict):
         return [], out + ["authority.audit holds no \"rows\" object"]
@@ -438,6 +506,11 @@ def expected_rows(proj, spec):
             if p is None:
                 out.append(f"{k} (building {bid}): no footprint for it in authority.plan, so it cannot be a row; a block that "
                            "declares this building cannot be stood as measured until it has one")
+                continue
+            crow = cache.get(k)
+            if crow is None or not _same_ring(p["footprint_lonlat"], crow.get("geom")):
+                out.append(f"{k} (building {bid}): authority.plan's footprint is not authority.cache's outer ring for it"
+                           + (" (no cache row)" if crow is None else "") + ": the two do not join")
                 continue
             a = audit.get(k)
             holds = []
@@ -487,6 +560,8 @@ def expected_rows(proj, spec):
                 row["roof_rim_m"] = rim
             if holds:
                 row["hold"] = "; ".join(holds)
+            if crow.get("holes"):
+                row["footprint_holes_lonlat"] = crow["holes"]
             why, _r = check_row(row)
             if why:
                 out.append(f"the tables give a row the rules refuse: {why}")
@@ -538,6 +613,11 @@ def compare_rows(raw, expected):
                         ("roof_form", "measured roof form"), ("roof_rim_m", "measured rim")):
             if not _same(r.get(f), e.get(f)):
                 out.append(f"row {k}: its {what} is {r.get(f)!r}, the tables give {e.get(f)!r}")
+        rh, eh = r.get("footprint_holes_lonlat"), e.get("footprint_holes_lonlat")
+        if (rh is None) != (eh is None) or (eh is not None and (not isinstance(rh, list) or len(rh) != len(eh)
+                                                               or not all(_same_ring(x, y) for x, y in zip(rh, eh)))):
+            out.append(f"row {k}: its footprint's holes are not the source's ({0 if not isinstance(rh, list) else len(rh)} in the row, "
+                       f"{0 if eh is None else len(eh)} in the tables): a hole is neither dropped nor redrawn in the rows")
         if r.get("hold") != e.get("hold"):
             out.append(f"row {k}: its hold is not the tables' (the row: {r.get('hold')!r}; the tables: {e.get('hold')!r}): "
                        "a hold is neither dropped nor reworded in the rows")

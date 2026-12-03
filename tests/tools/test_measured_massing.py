@@ -157,10 +157,10 @@ def test_a_hold_and_a_rim_are_what_they_say_or_refused():
 # --- the scene: a project with pinned tables, the rows derived from them, and a built gate OBJ ---------------------------
 
 def _poly(key, oid, bid, e0, n0, e1, n1, h, *, ground_ft=5276, form="flat/low-slope", verdict="agree", hold=None, held=None,
-          rim=None, in_audit=True, in_plan=True, post_2020=False):
+          rim=None, in_audit=True, in_plan=True, post_2020=False, hole=None):
     return {"key": key, "oid": oid, "bid": bid, "box": (e0, n0, e1, n1), "h": h, "ground_ft": ground_ft, "form": form,
             "verdict": verdict, "hold": hold, "held": held, "rim": rim, "in_audit": in_audit, "in_plan": in_plan,
-            "post_2020": post_2020}
+            "post_2020": post_2020, "hole": hole}
 
 
 ONE = [_poly("a1", 11, 7, 80, 20, 100, 42, 16.76)]
@@ -193,7 +193,9 @@ def _write_tables(tmp: Path, polys):
         "second_plane_share": 0, "edge_rim": "supported raised rim" if p["rim"] else "no continuous rim resolved",
         "edge_rim_est_m": p["rim"], "edge_sectors_usable": 10, "edge_sectors_raised": 9 if p["rim"] else 1, "source_hold": None,
         "hold_or_review": p["hold"]} for p in polys if p["in_audit"]}}
-    for name, doc in (("table", table), ("plan", plan), ("audit", audit)):
+    cache = [dict({"key": p["key"], "geom": [_ll(e, n) for e, n in _ring(p)]},
+                  **({"holes": [[_ll(e, n) for e, n in _ring({"box": p["hole"]})]]} if p.get("hole") else {})) for p in polys if p["in_plan"]]
+    for name, doc in (("table", table), ("plan", plan), ("cache", cache), ("audit", audit)):
         (src / f"{name}.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
     order = []
     for p in polys:
@@ -206,11 +208,13 @@ def _pin(tmp: Path, buildings):
     return {"buildings": list(buildings),
             "table": {"file": "source/table.json", "sha256": mm.sha256_file(tmp / "source/table.json"), "label": "the test roofprints"},
             "plan": {"file": "source/plan.json", "sha256": mm.sha256_file(tmp / "source/plan.json")},
+            "cache": {"file": "source/cache.json", "sha256": mm.sha256_file(tmp / "source/cache.json")},
             "audit": {"file": "source/audit.json", "sha256": mm.sha256_file(tmp / "source/audit.json"), "label": "the test audit"}}
 
 
 def _project(tmp: Path, polys=None, *, accept=None, unbuilt=(), no_collider=(), no_walls=(), roof_dz=0.0, shift=0.0,
-             wall_on_road=False, extra_roof=False, measured=True, other_group=False, rows=None, lap_n=0.0, build_held=()):
+             wall_on_road=False, extra_roof=False, measured=True, other_group=False, rows=None, lap_n=0.0, build_held=(),
+             ground_cell=5.0, ground_box=(0, 0, 140, 70), collider_tri_m=None):
     """a project: tables pinned in the config, the rows derived from them (or ``rows(expected)``), and the gate OBJ of the
     block built as it should be: each standing row's walls, roof and collider. The lap runs west-east along N = lap_n."""
     polys = ONE if polys is None else polys
@@ -218,6 +222,8 @@ def _project(tmp: Path, polys=None, *, accept=None, unbuilt=(), no_collider=(), 
     group = {"file": "rows.json", "measured": True, "authority": auth} if measured else {"file": "rows.json", "auto": True}
     if accept is not None:
         group["accept_holds"] = accept
+    if collider_tri_m is not None:
+        group["collider_tri_m"] = collider_tri_m
     groups = [group] + ([{"file": "rows.json", "auto": True}] if other_group else [])
     (tmp / "track.config.json").write_text(json.dumps({"scenery": {"bespoke": {"blocks": groups}}}), encoding="utf-8")
     expected, why = mm.expected_rows(tmp, auth)
@@ -238,7 +244,12 @@ def _project(tmp: Path, polys=None, *, accept=None, unbuilt=(), no_collider=(), 
         m = len(ring)
         obj(name, [(x, bottom, z) for x, z in ring] + [(x, top, z) for x, z in ring],
             [t for i in range(m) for t in ((i, (i + 1) % m, m + (i + 1) % m), (i, m + (i + 1) % m, m + i))])
-    obj("1GRASS_0", [(-100, 28.0, -100), (300, 28.0, -100), (300, 28.0, 300), (-100, 28.0, 300)], [(0, 1, 2), (0, 2, 3)])
+    gx0, gz0, gx1, gz1 = ground_box                         # the built ground: a grid of ground_cell m squares, two triangles each
+    nx, nz = max(1, round((gx1 - gx0) / ground_cell)), max(1, round((gz1 - gz0) / ground_cell))
+    gp = [(gx0 + (gx1 - gx0) * i / nx, 28.0, gz0 + (gz1 - gz0) * j / nz) for j in range(nz + 1) for i in range(nx + 1)]
+    gf = [t3 for j in range(nz) for i in range(nx)
+          for t3 in ((j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1), (j * (nx + 1) + i, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i))]
+    obj("1GRASS_0", gp, gf)
     z_road = min(p["box"][1] for p in polys)
     road_n1 = z_road + 1.0 if wall_on_road else z_road - 4.0       # a road along the south side: under the wall, or 4 m clear
     obj("1ROAD_road", [(-100, 28.02, z_road - 20), (300, 28.02, z_road - 20), (300, 28.02, road_n1), (-100, 28.02, road_n1)],
@@ -279,7 +290,8 @@ def _refused(rep, *needles):
 
 def _auth():
     return {"buildings": [7], "table": {"file": "t.json", "sha256": "a" * 64, "label": "the roofprints"},
-            "plan": {"file": "p.json", "sha256": "b" * 64}, "audit": {"file": "a.json", "sha256": "c" * 64, "label": "the audit"}}
+            "plan": {"file": "p.json", "sha256": "b" * 64}, "cache": {"file": "c.json", "sha256": "d" * 64},
+            "audit": {"file": "a.json", "sha256": "c" * 64, "label": "the audit"}}
 
 
 def _group(**over):
@@ -354,6 +366,24 @@ def test_the_walls_wear_the_neutral_material_or_the_run_is_refused():
     assert len(out) == 1 and "tiltup_wall_normal.jpg" in out[0]
     assert mm.neutral_refusals(set(), {}) == []
     assert (ROOT / "assets" / "textures" / mm.NEUTRAL_DIFFUSE).exists() and (ROOT / "assets" / "textures" / mm.NEUTRAL_NORMAL).exists()
+    # the collider rides its own row, and that row is bound the same way or refused
+    out = mm.neutral_refusals({"BUILDING_TILTUP", mm.COLLIDER_ROW}, {"BUILDING_TILTUP": bound})
+    assert len(out) == 1 and "1WALL_TILTUP" in out[0]
+    assert mm.neutral_refusals({"BUILDING_TILTUP", mm.COLLIDER_ROW}, {"BUILDING_TILTUP": bound, "1WALL_TILTUP": bound}) == []
+
+
+def test_a_roof_wears_its_classes_own_file_named_by_the_track():
+    tan = {"diffuse": "assets/textures/roof_tan_diffuse.jpg"}
+    assert mm.roof_refusals({"ROOFTOP_TAN"}, {"ROOFTOP_TAN": tan}) == []
+    out = mm.roof_refusals({"ROOFTOP_TAN", "ROOFTOP_WHITE"}, {"ROOFTOP_TAN": tan})
+    assert len(out) == 1 and "ROOFTOP_WHITE" in out[0] and "binds nothing, not roof_white_diffuse.jpg" in out[0] and "falling back" in out[0]
+    out = mm.roof_refusals({"ROOFTOP_TAN"}, {"ROOFTOP_TAN": {"diffuse": "assets/textures/roof_dark_diffuse.jpg"}})
+    assert len(out) == 1 and "roof_dark_diffuse.jpg, not roof_tan_diffuse.jpg" in out[0]
+    assert "not a colour class" in mm.roof_refusals({"ROOFTOP_SHINGLE"}, {})[0]
+    assert mm.roof_refusals(set(), {}) == []
+    for name in mm.ROOF_DIFFUSE.values():
+        assert (ROOT / "assets" / "textures" / name).exists(), name
+    assert set(mm.ROOF_DIFFUSE) == set(mm.ROOF_CLASSES)
 
 
 # --- the authority: pinned tables, the derived rows, the comparison ------------------------------------------------------
@@ -387,6 +417,52 @@ def test_the_tables_holds_all_reach_the_row():
     assert "height verdict 'lidar high'" in h and "the test audit: possible canopy" in h and rows[0]["roof_rim_m"] == 0.4
     assert "raised rim of 0.4 m" in mm.hold_of(rows[0])
     assert rows[1]["roof_form"] == "unresolved" and "is not in it" in rows[1]["hold"] and "not flat" in mm.hold_of(rows[1])
+
+
+HOLED = [_poly("p1", 41, 5, 30, 20, 70, 60, 12.0, hole=(42, 30, 58, 50)), _poly("p2", 42, 5, 80, 20, 100, 42, 16.76)]
+
+
+def test_a_hole_in_the_source_reaches_the_row_and_holds_it():
+    with tempfile.TemporaryDirectory() as d:
+        rows, why = mm.expected_rows(Path(d), _write_tables(Path(d), HOLED))
+    assert why == [] and len(rows[0]["footprint_holes_lonlat"]) == 1 and len(rows[0]["footprint_holes_lonlat"][0]) == 4
+    assert "footprint_holes_lonlat" not in rows[1] and "hold" not in rows[0]              # no audit hold: the hole itself holds it
+    h = mm.hold_of(mm.check_row(rows[0])[1])
+    assert "has 1 hole" in h and "cannot build yet" in h and "roof the hole over" in h and mm.hold_of(mm.check_row(rows[1])[1]) is None
+    assert "footprint_holes_lonlat" not in mm.author_row(rows[0], 1580.0)[1]              # the author's row never carries it
+    # a hole is neither dropped nor redrawn in the rows
+    for mut, needle in ((lambda r: r[0].pop("footprint_holes_lonlat"), "1 in the tables"),
+                        (lambda r: r[0]["footprint_holes_lonlat"][0].pop(), "holes are not the source's"),
+                        (lambda r: r[1].update(footprint_holes_lonlat=r[0]["footprint_holes_lonlat"]), "row p2: its footprint's holes")):
+        raw = json.loads(json.dumps(rows))
+        mut(raw)
+        assert any(needle in w for w in mm.compare_rows(raw, rows)), needle
+    for bad in ([], "ring", [[[0, 0], [1, 1]]], [[["a", 0], [1, 1], [2, 0]]], [[[0.0, 0.0], [1.0, 1.0], [2.0, 2.0]]], None):
+        why, row = mm.check_row(dict(rows[1], footprint_holes_lonlat=bad))
+        assert row is None and ("footprint_holes_lonlat" in why or "a hole of its footprint" in why), bad
+
+
+def test_a_holed_polygon_is_not_built_unless_its_hole_is_accepted():
+    rep = _run(HOLED)
+    by = {r["key"]: r for r in rep["rows"]}
+    assert rep["verdict"] == "PASS" and by["p1"]["held_not_built"] is True and "has 1 hole" in by["p1"]["hold"] and by["p2"]["why"] is None
+    rep = _run(HOLED, build_held=("p1",))
+    assert rep["verdict"] == "FAIL" and "HELD and built anyway" in {r["key"]: r for r in rep["rows"]}["p1"]["why"]
+    rep = _run(HOLED, accept={"p1": "the cutout is where tower p9 stands; its own row fills it"})
+    assert rep["verdict"] == "PASS" and rep["held_accepted"] == 1 and {r["key"]: r for r in rep["rows"]}["p1"]["iou"] > 0.99
+
+
+def test_the_plan_and_the_cache_join_on_the_outer_ring():
+    with tempfile.TemporaryDirectory() as d:
+        tmp = Path(d)
+        _write_tables(tmp, TWO)
+        c = json.loads((tmp / "source/cache.json").read_text())
+        c[1]["geom"][0][0] += 1e-5
+        (tmp / "source/cache.json").write_text(json.dumps(c, indent=1) + "\n")
+        rows, why = mm.expected_rows(tmp, _pin(tmp, [7, 9]))
+        assert [r["key"] for r in rows] == ["a1", "b1"] and len(why) == 1 and "a2 (building 7)" in why[0] and "do not join" in why[0]
+        (tmp / "source/cache.json").write_text(json.dumps(c[:1] + c[2:], indent=1) + "\n")
+        assert any("no cache row" in w for w in mm.expected_rows(tmp, _pin(tmp, [7, 9]))[1])
 
 
 def test_a_table_that_is_not_its_pinned_file_is_refused():
@@ -657,6 +733,40 @@ def test_missing_walls_fail_and_a_far_building_needs_no_collider():
     assert rep["colliders_required"] == 0 and rep["collider_cover_min"] is None
 
 
+def test_a_collider_stands_on_ground_the_config_allows():
+    rep = _run()
+    r = rep["rows"][0]
+    assert r["collider_samples"] in (168, 169) and r["collider_no_ground"] == 0 and r["collider_ground_over_8m"] == 0    # 84 m of outline
+    assert abs(r["collider_ground_edge_max_m"] - math.hypot(5, 5)) < 1e-3 and r["collider_tri_m"] == mm.COLLIDER_TRI_M
+    # a 10 m ground grid (14.14 m diagonals) under the default 8 m: the collider is over ground the config does not allow
+    rep = _run(ground_cell=10.0)
+    assert rep["verdict"] == "FAIL" and "past the group's collider_tri_m 8 m" in rep["rows"][0]["why"]
+    assert rep["rows"][0]["collider_ground_over_8m"] > 0 and abs(rep["rows"][0]["collider_ground_edge_max_m"] - math.hypot(10, 10)) < 1e-3
+    # the same ground with the group's own allowance, as High Plains and Denver declare it
+    rep = _run(ground_cell=10.0, collider_tri_m=14.5)
+    assert rep["verdict"] == "PASS" and rep["rows"][0]["collider_tri_m"] == 14.5 and rep["collider_ground_over_8m"] > 0
+    # ground that stops short of the building: a collider over nothing
+    rep = _run(ground_box=(0, 0, 90, 70))
+    r = rep["rows"][0]
+    assert rep["verdict"] == "FAIL" and r["collider_no_ground"] > 0 and "no built ground under" in r["why"]
+
+
+def test_the_colliders_default_allowance_is_the_authors():
+    src = (ROOT / "tools" / "author_bespoke_blend.py").read_text(encoding="utf-8")
+    assert f"COLLIDER_TRI_M = {mm.COLLIDER_TRI_M}" in src and 'Batcher(col, "1WALL_TILTUP")' in src and mm.COLLIDER_ROW == "1WALL_TILTUP"
+
+
+def test_arc_samples_are_evenly_spaced_round_the_outline():
+    sq = [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)]
+    pts = mm.arc_samples(sq, 0.5)
+    assert len(pts) == 80 and pts[0] == (0.0, 0.0) and abs(pts[20][0] - 10.0) < 1e-9 and abs(pts[20][1]) < 1e-9
+    assert len(mm.arc_samples(sq, 0.3)) == math.ceil(40 / 0.3) and len(mm.arc_samples([(0, 0), (0.1, 0), (0.1, 0.1)], 0.5)) == 1
+    # Denver's three built outlines: PLAYBOX Codex's independent check walked 131, 345 and 390 half-metre samples (866)
+    rows = json.loads((DENVER / "source/bespoke/buildings.pilot.json").read_text(encoding="utf-8"))
+    xy = mm.to_xy(ORIGIN)
+    assert [len(mm.arc_samples([xy(q) for q in r["footprint_lonlat"]], 0.5)) for r in rows[:3]] == [131, 345, 390]
+
+
 # --- holds on a built scene ---------------------------------------------------------------------------------------------
 
 def test_a_held_row_left_unbuilt_passes_and_is_said():
@@ -748,7 +858,7 @@ def test_the_author_reads_the_key_only_inside_its_guard():
     guarded = ("measured = massing.is_measured(group)", "why_g = massing.check_group(group)", "massing.expected_rows(proj, group[\"authority\"])",
                "massing.compare_rows(items, expected)", "massing.check_row(b) for b in items", "massing.stale_acceptances(",
                "massing.accepted(group)", "massing.hold_of(row)", "massing.author_row(b, ELEV0)", "massing.ROW",
-               "massing.neutral_refusals(used, ovr0)")
+               "massing.COLLIDER_ROW", "massing.neutral_refusals(used | with_collider, ovr0)", "massing.roof_refusals(")
     assert all(any(g in ln for g in guarded) for ln in uses), uses
     assert all(any(g in ln for ln in uses) for g in guarded), uses
     # the first use is the guard itself; nothing of the module is touched before it
@@ -766,7 +876,7 @@ def test_denvers_block_declares_its_buildings_and_pins_its_tables():
     auth = groups[0]["authority"]
     assert auth["buildings"] == [173, 96]
     assert [auth[n]["file"] for n in mm.AUTHORITY_TABLES] == ["source/buildings/drcog.table.json", "source/bespoke/buildings.json",
-                                                             "source/buildings/roof_audit.pilot.json"]
+                                                             "source/buildings/drcog.cache.json", "source/buildings/roof_audit.pilot.json"]
     for n in mm.AUTHORITY_TABLES:
         assert mm.sha256_file(DENVER / auth[n]["file"]) == auth[n]["sha256"], n
     expected, why = mm.expected_rows(DENVER, auth)
@@ -780,7 +890,11 @@ def test_denvers_block_declares_its_buildings_and_pins_its_tables():
     assert [r["roof_form"] for r in checked] == ["flat", "flat", "flat", "mixed/unresolved"]
     assert [mm.hold_of(r) is None for r in checked] == [True, True, True, False]
     assert "roof form unresolved" in mm.hold_of(checked[3]) and not any("roof_rim_m" in r for r in checked)
+    assert not any("footprint_holes_lonlat" in r for r in rows)                       # none of the pilot's four has a hole
     assert mm.accepted(groups[0]) == {} and mm.stale_acceptances(checked, groups[0]) == []
+    # the cache carries the source's holes (PLAYBOX Codex's restoration): a block that declared such a building holds it
+    held, why = mm.expected_rows(DENVER, dict(auth, buildings=[92]))
+    assert why == [] and [len(r.get("footprint_holes_lonlat", [])) for r in held] == [0, 0, 1, 0] and "has 1 hole" in mm.hold_of(held[2])
     for r in rows:
         assert "DRCOG Building Roofprints 2024 (CC BY 3.0): roofprint" in r["source"] and "roof audit (PLAYBOX Codex, bridge request 45)" in r["source"]
         assert "roof audit (PLAYBOX Codex, bridge request 45), 2020 lidar:" in r["roof_form_source"] and "edge rim:" in r["roof_form_source"]
@@ -793,7 +907,8 @@ def test_denvers_rows_reproduce_and_each_control_fails_on_them():
     with tempfile.TemporaryDirectory() as d:
         t = Path(d) / "track"
         for rel in ("track.config.json", "source/bespoke/buildings.pilot.json", "source/bespoke/buildings.json",
-                    "source/buildings/drcog.table.json", "source/buildings/roof_audit.pilot.json", "source/buildings/measured_notes.json"):
+                    "source/buildings/drcog.table.json", "source/buildings/drcog.cache.json", "source/buildings/roof_audit.pilot.json",
+                    "source/buildings/measured_notes.json"):
             (t / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(DENVER / rel, t / rel)
         rows_p = t / "source/bespoke/buildings.pilot.json"
@@ -821,8 +936,14 @@ def test_denvers_rows_reproduce_and_each_control_fails_on_them():
 def test_denvers_chain_binds_the_neutral_wall_and_runs_the_gates():
     cfg = json.loads((DENVER / "track.config.json").read_text(encoding="utf-8"))
     ovr = {k.upper(): v for k, v in cfg["texture_overrides"].items()}
-    assert mm.neutral_refusals({"BUILDING_" + mm.ROW}, ovr) == []
+    assert mm.neutral_refusals({"BUILDING_" + mm.ROW, mm.COLLIDER_ROW}, ovr) == []
+    assert mm.roof_refusals({"ROOFTOP_TAN"}, ovr) == []
     ship = json.loads((DENVER / "ship.json").read_text(encoding="utf-8"))
+    # every file a measured building wears is named by the track and synced in by the chain: none is left to the engine's set
+    for row in ("BUILDING_TILTUP", "1WALL_TILTUP", "ROOFTOP_TAN"):
+        for kind, rel in ovr[row].items():
+            if not kind.startswith("_"):
+                assert rel in ship["sync_in"]["assets"] and (ROOT / rel).exists(), (row, rel)
     assert "bespoke" in ship["steps"]["author"]
     assert "house_seat" in ship["steps"]["gate"] and "buildings_source" in ship["steps"]["gate"]
     auth = cfg["scenery"]["bespoke"]["blocks"][0]["authority"]

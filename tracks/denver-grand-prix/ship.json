@@ -66,6 +66,7 @@
       "source/bespoke/buildings.pilot.json",
       "source/bespoke/buildings.json",
       "source/buildings/drcog.table.json",
+      "source/buildings/drcog.cache.json",
       "source/buildings/roof_audit.pilot.json"
     ],
     "optional": [
@@ -75,7 +76,8 @@
       "assets/textures/asphalt_dense_diffuse.jpg",
       "assets/textures/asphalt_dense_normal.jpg",
       "assets/textures/concrete_plain_diffuse.jpg",
-      "assets/textures/concrete_plain_normal.jpg"
+      "assets/textures/concrete_plain_normal.jpg",
+      "assets/textures/roof_tan_diffuse.jpg"
     ]
   },
   "sync_out": {

@@ -59,7 +59,8 @@ y = N, z = up). The collection is emptied first, so the tool is idempotent, and 
               (tools/measured_massing.py): each row {"key", "footprint_lonlat", "wall_h_m", "ground_navd88_m", "roof":
               white | tan | dark, "source", optional "building"} stands as its source measured it and nothing more: flat, its
               roof at ground_navd88_m + wall_h_m (the set_in placement on the built ground, roof_z_m past it), its walls on
-              the TILTUP row, which the track's texture_overrides must bind to the neutral plain concrete. A row naming a
+              the TILTUP row, which the track's texture_overrides must bind to the neutral plain concrete (its collider's
+              row 1WALL_TILTUP too, and its roof's ROOFTOP_<class> row to that class's own diffuse). A row naming a
               form, skin, parapet or ridge, a wrong type, or no source is refused (never coerced, never dropped); a block
               of another group on the same row is refused. A row also says what its roof was MEASURED to be ("roof_form",
               "roof_form_source") and may carry a "hold" or a measured "roof_rim_m": a HELD row (a hold, a roof not
@@ -1260,7 +1261,11 @@ def blocks(col, spec, proj, to_xy, ground, near_ground, paved, walls, bad):
         # a measured wall wears the neutral material or nothing: the engine's own TILTUP row is tilt-up concrete panels
         row_of = lambda r: ("FARBLOCK_" if r["off_terrain"] else "BUILDING_") + massing.ROW
         used = {row_of(r) for r in rows if r["key"] in measured_keys}
-        bad += massing.neutral_refusals(used, ovr0)
+        # ... and so does its collider, and its roof wears its colour class's own file: every row a measured building rides
+        # is bound by the track to a NAMED file (2026-12-03), so a build without one fails instead of falling back
+        with_collider = {massing.COLLIDER_ROW} if any(r.get("collider") for r in rows if r["key"] in measured_keys) else set()
+        bad += massing.neutral_refusals(used | with_collider, ovr0)
+        bad += massing.roof_refusals({f"ROOFTOP_{r['roof']}" for r in rows if r["key"] in measured_keys}, ovr0)
         mixed = sorted(r["key"] for r in rows if r["key"] not in measured_keys and r.get("skin") == massing.ROW and row_of(r) in used)
         if mixed:
             bad.append(f"{len(mixed)} block(s) of another group ride the row measured massing binds to the neutral material "

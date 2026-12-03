@@ -297,7 +297,7 @@
     "z_from": 1591.05,
     "z_to": 1591.05,
     "samples_replaced": 22,
-    "why": "measured: the deck's class-17 lidar returns (source/widths/bridges.json, p50 z 1,591.05, abutment ground 1,590.95 / 1,590.98: a level deck)"
+    "why": "measured: the deck's class-17 lidar returns (source/widths/bridges.json, p50 z 1,591.05, abutment ground 1,590.95 / 1,590.98: a level deck). 2020 DECK, DEMOLISHED (noted 2026-12-03): that bridge closed in October 2020 and its replacement opened in April 2021 (Denver DOTI; source/widths/bridges.json note_20261203). This height is the old deck's; no source held has the new deck's, so it stands until one does [open]"
    }
   ],
   "z_min": 1582.486,

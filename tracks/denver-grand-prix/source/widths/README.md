@@ -378,9 +378,19 @@ before, cyan the 2024 pavement boundary, magenta 2024 medians):
   deck's edges 16.3 m apart and Blake's 16.4 m, parapets included. The edge of record was 23.5 m kerb to kerb on W 14th
   (21.1-25.1) and 20.0 m on Blake (11.7-21.7): the lidar's "kerbs" were railings and ground beyond the deck. The 2024
   flowlines are 10.57 m apart on W 14th (10.49-11.21) and 14.41 m on Blake (12.50-14.53), and those are now the
-  edges. On W 14th's south side the 2024 kerb is the edge of a concrete bikeway that is not in the 2020 lidar (the
-  deck's cross profile then ran level to a gutter 6.5-7 m from the line, and a December 2019 street photo shows a
-  painted lane on the asphalt): built since, newest source taken.
+  edges. On W 14th's south side the 2024 kerb is the inner edge of a raised bicycle track. **The W 14th Ave bridge was
+  replaced**: the old structure closed in October 2020 and the new one opened in April 2021, with a raised bicycle
+  track (Denver DOTI, the project owner: https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Department-of-Transportation-and-Infrastructure/Programs-Services/Projects/14th-Avenue-Bridge-Over-Cherry-Creek ; the contractor:
+  https://hamoninfrastructure.com/portfolio/14th-ave-bridge-replacement/ ). FHWA's 2025 National Bridge Inventory (October 2024 inspection) has
+  structure D-01-CC-140A, W 14th Ave: built 2020, roadway 10.8 m, deck 18.9 m; and D-01-CC-030A, Blake St: built 1984,
+  no reconstruction, roadway 14.6 m, deck 18.3 m. So Blake's 2020 deck is the present deck and its old edge was simply
+  wrong; **W 14th's entry in `bridges.json` describes a demolished bridge** (its May 2020 lidar cannot measure the new
+  deck's width, grade or the bike track's height). The flowline widths here sit 0.2 m inside the inventory's roadway
+  widths on both bridges, which is what a kerb-to-kerb definition gives; nothing is adjusted to it. What the build takes
+  from `bridges.json` is one height per bridge (`draft_line.straight_spans` `z_level`: the road held level across the
+  span); for W 14th that height is the old deck's and stays, flagged, until a source for the new deck exists. Each
+  entry carries a `note_20261203` with this, the new deck's plan dimensions from the 2024 polygons, and what no source
+  held can give.
 - **Colfax west of the last median** (s 1027-1090, left): the lidar's step at 6-8 m followed the double yellow centre
   line (`flowline_colfax_median_end.jpg`); there is no raised median there in 2022 or 2024, and from s 1095 the edge of
   record was already the south kerb. A misread, not a painted edge by design: the lap takes the street to its south
@@ -411,6 +421,10 @@ before, 0.16 m after, where the last Colfax median ends). Lateral change per 2.5
 street). The 32 islands are listed, not built. One roofprint of the building plan (`drcog8`, Colfax's north side just
 west of Logan) meets the lap ribbon at v20 and v25, in the untouched rebuild zone, before and after this change. Nothing
 here was checked on the street after 2024, and nothing was driven.
+
+**Owed to the city-floor work** (real raised things beside or in the road that this table does not build): the raised
+bicycle track and sidewalks of the W 14th Ave bridge (the track's inner edge is the lap's right edge at s 4895-4937.5);
+the 32 small refuge and channelising islands listed in `meta.added_20261203_flowline.islands_passed_over`.
 
 The stills are crops of the DRCOG DRAPP 2022 aerial (Denver Regional Council of Governments, Denver Regional Aerial
 Photography Project) with DRCOG's 2024 planimetry drawn on them (CC BY 3.0, DRCOG Regional Data Catalog).

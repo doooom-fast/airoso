@@ -11,6 +11,11 @@ footprint on a median is a footprint on the road here. Footprints are source/bes
 source/buildings/drcog.held.json's keys looked up in drcog.table.json are NOT geometry: held polygons have none in the
 cache and are not judged.
 
+HOLES (2026-12-03). A planned footprint is an outer ring; where source/buildings/drcog.cache.json carries the source's
+"holes" for that key (carry_holes.py: a tower's cutout in its podium, a courtyard, a light well) the polygon judged here
+has them cut out, so road inside a courtyard is not road under a roof. The report lists the polygons with holes and
+says whether the lap or a stub reaches into any hole. A hole changes no distance to a polygon's OUTSIDE.
+
 Per polygon and version: `lap_m`, the least distance from its outline to the lap ribbon's edge (negative = inside the
 ribbon by that much), `stub_m` the same for the nearest side-street stub. Reported: every polygon with either under
 TOUCH_M, and every polygon whose `lap_m` differs by more than MOVED_M between two versions (only where either is under
@@ -70,7 +75,8 @@ def signed(poly, road):
 def main(argv):
     track, out = Path(argv[1]), Path(argv[2])
     rows = json.loads((track / "source/bespoke/buildings.json").read_text())
-    polys, origin = {}, None
+    holes = {r["key"]: r["holes"] for r in json.loads((track / "source/buildings/drcog.cache.json").read_text()) if r.get("holes")}
+    polys, voids, origin = {}, {}, None
     versions = {}
     for arg in argv[3:]:
         label, files = arg.split("=", 1)
@@ -80,9 +86,12 @@ def main(argv):
         if origin is None:
             origin = o
             m_lon, m_lat = _meters_per_degree(o[1])
+            to_xy = lambda q: ((q[0] - o[0]) * m_lon, (q[1] - o[1]) * m_lat)
             for r in rows:
-                p = Polygon([((lon - o[0]) * m_lon, (lat - o[1]) * m_lat) for lon, lat in r["footprint_lonlat"]])
+                p = Polygon([to_xy(q) for q in r["footprint_lonlat"]], [[to_xy(q) for q in h] for h in holes.get(r["key"], [])])
                 polys[r["key"]] = p if p.is_valid else p.buffer(0)
+                if r["key"] in holes:
+                    voids[r["key"]] = unary_union([Polygon([to_xy(q) for q in h]).buffer(0) for h in holes[r["key"]]])
         elif o != origin:
             raise SystemExit(f"{label}: its origin {o} is not the first version's {origin}")
         lap = ribbon(c["points_xyz_m"], c["widths_m"])
@@ -93,11 +102,14 @@ def main(argv):
         res = {}
         for key, p in polys.items():
             res[key] = {"lap_m": signed(p, lap), "stub_m": signed(p, stubs) if stubs is not None else None}
-        versions[label] = {"points": len(c["points_xyz_m"]), "polygons": res}
+        road = lap if stubs is None else unary_union([lap, stubs])
+        in_hole = sorted(k for k, v in voids.items() if v.intersects(road))
+        versions[label] = {"points": len(c["points_xyz_m"]), "polygons": res, "road_in_a_hole": in_hole}
     labels = list(versions)
     report = {"_what": __doc__.split("\n\n")[0], "touch_m": TOUCH_M, "moved_m": MOVED_M, "near_m": NEAR_M,
               "origin_lon_lat": list(origin), "projection": "scripts.geometry.projection._meters_per_degree",
-              "polygons": len(polys), "versions": {}}
+              "polygons": len(polys), "polygons_with_holes": len(voids),
+              "holes": sum(len(h) for k, h in holes.items() if k in polys), "versions": {}}
     for lb in labels:
         res = versions[lb]["polygons"]
         on_lap = sorted(((k, v["lap_m"]) for k, v in res.items() if v["lap_m"] <= TOUCH_M), key=lambda t: t[1])
@@ -108,6 +120,7 @@ def main(argv):
             "lap_points": versions[lb]["points"],
             "on_the_lap_ribbon": [{"key": k, "lap_m": d} for k, d in on_lap],
             "on_a_side_street_stub_only": [{"key": k, "stub_m": d} for k, d in on_stub],
+            "road_reaches_into_a_hole_of": versions[lb]["road_in_a_hole"],
             "within_3_m_of_the_lap": sum(1 for d in near if 0 < d <= 3.0),
             "within_60_m_of_the_lap": sum(1 for d in near if d <= 60.0),
         }
@@ -122,6 +135,8 @@ def main(argv):
     out.write_text(json.dumps(report, indent=1) + "\n")
     for lb in labels:
         v = report["versions"][lb]
+        print(f"[{lb}] {report['polygons_with_holes']} of {report['polygons']} polygons have holes ({report['holes']}); the road "
+              f"reaches into a hole of {len(v['road_reaches_into_a_hole_of'])}")
         print(f"[{lb}] {v['lap_points']} lap points: {len(v['on_the_lap_ribbon'])} polygon(s) on the lap ribbon, "
               f"{len(v['on_a_side_street_stub_only'])} on a side-street stub only, {v['within_3_m_of_the_lap']} within 3 m, "
               f"{v['within_60_m_of_the_lap']} within 60 m")

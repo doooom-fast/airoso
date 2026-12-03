@@ -208,11 +208,27 @@ What that means for standing these buildings:
   The ring's own spread (p90 − p10) is 0.63 m at the median and over 2 m on 83 polygons: on sloping ground, read the spread
   before comparing a height.
 
-**Holes.** The cache carried here keeps OUTER RINGS ONLY (the cache schema). In the source extract, 156 of the 2,218
-polygons have holes (213 holes, 51,530 m² in all); 152 of those are in this cache without them. Most are a podium's cutout
-for the tower standing in it; the 11-25 pass counted 13 real courtyards (4,576 m²) that the cache roofs over. The audit
-measured with the holes in place; 62 of its 874 polygons have one. Before a polygon with a hole is stood, its hole has to
-come back (the author takes an outer ring only today).
+**Holes: carried on 2026-12-03.** The buildings-cache schema keeps a polygon's outer ring, so the 11-25 cache lost every
+inner ring: a podium's cutout where its tower stands, a courtyard, a light well. They are back as data, in
+`drcog.cache.json` itself: a row with holes has `"holes"`, a list of rings.
+
+- **Whose they are.** DRCOG Building Roofprints 2024 (CC BY 3.0). PLAYBOX Codex restored them from DRCOG's feature service
+  by OBJECTID (bridge request 70, receipt continuity 2434); its `source-hole-geometries.geojson` has sha256
+  `94cd49b736e0459906e36a0d6b0658a667f27583a1a56ae51ed7118ad6166d45`. `drcog.holes.provenance.json` records that, and
+  `carry_holes.py` is how they were written in.
+- **How many.** 197 holes in 152 cache rows, 47,553 m² of void in the track's projection. The whole source has 213 holes in
+  156 polygons (PLAYBOX: about 51,486 m² in UTM 13N); the other 4 polygons are held ones with no cache row. 94 of the 152
+  are outside the roof audit's 874 polygons, so screening by the audit alone would miss them.
+- **Checked here.** Each OBJECTID is a cache row of the same Building_ID; each restored exterior is the cache's outer ring
+  (least IoU 0.9991); each hole lies inside it. Against the second copy of the source on this Mac (Codex's 11-25 extract),
+  all 152 agree in ring count and in every hole's area within 0.05 m².
+- **Nothing else moved.** No row changes apart from the new key, and `plan_denver.py` still writes the same
+  `buildings.json` (the planner does not read holes).
+- **What reads them.** `check_against_road.py` cuts them out of the polygon it judges; the road reaches into no hole on
+  either lap. A measured block (`tools/measured_massing.py`, the pilot's PR) HOLDS a polygon with a hole: the author
+  stands an outer ring only, so it would roof the hole over. It stands only with a named reason, for example a cutout
+  that a tower's own row fills.
+- None of the pilot block's four roofprints has a hole.
 
 ### Reproduced on main
 

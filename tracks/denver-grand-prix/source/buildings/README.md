@@ -201,7 +201,9 @@ What that means for standing these buildings:
   1,669 commercial polygons has no measurement behind it.
 - **A roof is flat only where it was measured flat.** 268 audited polygons are not: pitched, multi-facet, mixed or unresolved.
   For a pitched roof DRCOG's height is the highest point, so a flat top there stands the walls too tall.
-- **397 of the 874 need a look before they stand**, and the other 1,332 planned polygons (2,206 less 874) have no audit at all.
+- **Against the 2,203 planned rows:** 863 are in the audit (its other 11 are held polygons with no row here). Of those,
+  386 carry a hold and need a look before they stand; 477 agree with no hold, 439 of them measured flat. The other 1,340
+  planned rows have no audit at all.
 - The audit's heights are over a local ground ring (class-2 median, 1–15 m outside), not DRCOG's common lowest ground.
   The ring's own spread (p90 − p10) is 0.63 m at the median and over 2 m on 83 polygons: on sloping ground, read the spread
   before comparing a height.

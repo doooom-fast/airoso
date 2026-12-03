@@ -481,11 +481,13 @@ built road ribbon on this base (main's road).
   131 that way: 86 % of its roof is one level at 8.89 m and the block stood at DRCOG's 13.41 m, 4.5 m too tall over most
   of 1,528 m², 1.7 m from the lap. `confirmed_groups.py check` now refuses a declared building with any roofprint whose
   MEDIAN lidar roof is outside the audit's own margin of the height it would stand at, which leaves buildings 131, 7458
-  and 8651 out. Nothing else changes: the rule and the audit are as they were. Among the rows that stand, the median is
-  within 1.0 m of DRCOG's height on 62 of 68 and the largest differences are the towers of building 7388 (the deck 2.8
-  to 3.1 m under a 64.6 to 66.8 m top, inside 12 %), `drcog60` of building 57 (the whole roof reads 15.0 m, DRCOG has
-  16.76 m, and no return is near 16.76 m) and `drcog36` (3.53 m against 4.88 m). Whether the higher line on those is a
-  parapet at the street wall cannot be read from the tables. Across all 444 confirmed roofprints, 24 in 19 buildings have
+  and 8651 out. Nothing else changes: the rule and the audit are as they were. Among the 68 rows that stand, the audit's
+  median height over its ground ring is within 1.0 m of DRCOG's height on 50 and within 0.5 m on 33; as an absolute
+  elevation (ring ground + median against DRCOG's ground + height, which is what the build stands) it is within 1.0 m on
+  62 and within 0.5 m on 60. The largest differences are two towers of building 7388 (the deck 2.9 and 3.1 m under tops
+  of 64.62 and 64.92 m, inside 12 %), `drcog60` of building 57 (the whole roof reads 15.0 m, its 95th percentile 15.18 m,
+  and DRCOG has 16.76 m), `drcog319288` (3.67 m against 5.18 m) and `drcog36` (3.53 m against 4.88 m). Whether the higher
+  line on those is a parapet at the street wall cannot be read from the tables. Across all 444 confirmed roofprints, 24 in 19 buildings have
   a median outside the margin.
 - **DRCOG's ground figure is one number per building, and it is the low one.** Every row stands its roof at DRCOG's ground
   for the building plus DRCOG's height (see the pilot's note on the datum above). Over the rows stood in the first build of

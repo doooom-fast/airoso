@@ -1,0 +1,12 @@
+{
+ "_doc": "R5 of roof_forms_rule.md: what the DRAPP 2022 orthophoto (DRCOG, 7.6 cm, leaf-off, CC BY 3.0) shows at each roofprint whose pitched form passed R1-R4, looked at by Claude on the Mac on 2026-12-03 with the roofprint drawn on it and the lidar roof points beside it. A look by eye, not a measurement. 'ok' = the photo does not contradict the fitted form; 'hold' = it does, or it cannot say.",
+ "drcog15683": {"look": "ok", "note": "a low white membrane roof on a commercial building; the lidar points are high along the long axis and low at both long edges, a shallow gable as fitted; the outline is the building's"},
+ "drcog13105": {"look": "ok", "note": "a white roof strip beside a larger tan roof; the lidar rises evenly across its short axis toward the larger building, one plane as fitted"},
+ "drcog11801": {"look": "ok", "note": "a green standing-seam metal lean-to against a taller white building, high at the building as fitted"},
+ "drcog318482": {"look": "hold", "note": "a 38 m by 4 m planted strip about 3 m over the ground beside a road: it reads as an open shelter or canopy with a green roof, not a walled building; measured massing would stand walls under it"},
+ "drcog13952": {"look": "hold", "note": "a 3 m wide strip of sloped metal roof in deep shadow beside a plaza: the photo cannot show whether it is a walled building or a canopy"},
+ "drcog13953": {"look": "hold", "note": "a metal roof adjoining a glazed roof; 52 points, and the photo does not clearly show the direction the fit gives"},
+ "drcog13958": {"look": "hold", "note": "wholly in a tower's shadow: nothing can be read"},
+ "drcog11830": {"look": "hold", "note": "5.8 degrees, at the divide; the photo shows a low roof with a white coping band and reads as flat with a rim, not as a pitched roof"},
+ "drcog14818": {"look": "hold", "note": "a grey standing-seam roof over a fenced patio with tables: it may be an open pavilion, which measured massing would wall in"}
+}

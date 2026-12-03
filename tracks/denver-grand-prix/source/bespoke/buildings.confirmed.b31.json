@@ -1,0 +1,174 @@
+[
+ {
+  "key": "drcog1147",
+  "building": 1112,
+  "footprint_lonlat": [
+   [
+    -105.0021316,
+    39.7411221
+   ],
+   [
+    -105.0022964,
+    39.7413408
+   ],
+   [
+    -105.0023705,
+    39.7413076
+   ],
+   [
+    -105.0023793,
+    39.7413036
+   ],
+   [
+    -105.0023803,
+    39.7413031
+   ],
+   [
+    -105.0023884,
+    39.7412995
+   ],
+   [
+    -105.0026742,
+    39.7411712
+   ],
+   [
+    -105.0025669,
+    39.7410287
+   ],
+   [
+    -105.0025631,
+    39.7410237
+   ],
+   [
+    -105.002513,
+    39.7409572
+   ],
+   [
+    -105.0029135,
+    39.7407774
+   ],
+   [
+    -105.0029482,
+    39.7407619
+   ],
+   [
+    -105.0029741,
+    39.7407502
+   ],
+   [
+    -105.0027549,
+    39.7404593
+   ],
+   [
+    -105.0027528,
+    39.7404603
+   ],
+   [
+    -105.0022941,
+    39.7406662
+   ],
+   [
+    -105.0021094,
+    39.7404209
+   ],
+   [
+    -105.0020789,
+    39.7403804
+   ],
+   [
+    -105.0020677,
+    39.7403854
+   ],
+   [
+    -105.0018931,
+    39.7404638
+   ],
+   [
+    -105.0017008,
+    39.7405501
+   ],
+   [
+    -105.0017513,
+    39.7406172
+   ],
+   [
+    -105.0019177,
+    39.740838
+   ],
+   [
+    -105.0020242,
+    39.7409795
+   ],
+   [
+    -105.0020518,
+    39.741016
+   ],
+   [
+    -105.0020786,
+    39.7410516
+   ]
+  ],
+  "wall_h_m": 5.49,
+  "ground_navd88_m": 1588.62,
+  "roof": "dark",
+  "roof_form": "flat",
+  "roof_form_source": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98), 2020 lidar: flat/low-slope; dominant plane 0.009 deg holding 100 % of the samples; edge rim: no continuous rim resolved (0 of 12 usable sectors raised); roof returns p10 / p50 / p95 5.214 / 5.281 / 5.368 m over its ground ring; lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md), 2020 lidar: flat, residual 0.267 m over 13219 roof points",
+  "source": "DRCOG Building Roofprints 2024 (CC BY 3.0): roofprint 1147 of building 1112 (Public), 18 ft stereo height over the building's ground at 5212 ft; 2020 USGS lidar, the plan's own check: agree (roof p95 5.39 m over 4661 returns, ground 1588.9 m); roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98): agree (p95 5.368 m over ground 1588.931 m); roof colour class off the plan's aerial",
+  "frame": {
+   "served_as": "track-frame",
+   "how": "DRCOG native EPSG:6428, no datum shift (drcog.native.provenance.json)"
+  },
+  "footprint_holes_lonlat": [
+   [
+    [
+     -105.0021586,
+     39.7408244
+    ],
+    [
+     -105.0023459,
+     39.7407399
+    ],
+    [
+     -105.0024558,
+     39.7408853
+    ],
+    [
+     -105.0022685,
+     39.7409697
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "drcog1148",
+  "building": 1112,
+  "footprint_lonlat": [
+   [
+    -105.0021586,
+    39.7408244
+   ],
+   [
+    -105.0022685,
+    39.7409697
+   ],
+   [
+    -105.0024558,
+    39.7408853
+   ],
+   [
+    -105.0023459,
+    39.7407399
+   ]
+  ],
+  "wall_h_m": 9.75,
+  "ground_navd88_m": 1588.62,
+  "roof": "dark",
+  "roof_form": "flat",
+  "roof_form_source": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98), 2020 lidar: flat/low-slope; dominant plane 0.033 deg holding 98 % of the samples; edge rim: no continuous rim resolved (0 of 12 usable sectors raised); roof returns p10 / p50 / p95 9.525 / 9.573 / 9.641 m over its ground ring; lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md), 2020 lidar: flat, residual 0.057 m over 749 roof points",
+  "source": "DRCOG Building Roofprints 2024 (CC BY 3.0): roofprint 1148 of building 1112 (Public), 32 ft stereo height over the building's ground at 5212 ft; 2020 USGS lidar, the plan's own check: agree (roof p95 9.85 m over 125 returns, ground 1589.01 m); roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98): agree (p95 9.641 m over ground 1589.012 m); roof colour class off the plan's aerial",
+  "frame": {
+   "served_as": "track-frame",
+   "how": "DRCOG native EPSG:6428, no datum shift (drcog.native.provenance.json)"
+  }
+ }
+]

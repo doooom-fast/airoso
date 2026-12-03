@@ -396,3 +396,118 @@ built ground, the neutral plain concrete. A held row is not stood unless the con
 - The roof colour class is one of three (white, tan, dark).
 - None of the four roofprints has a hole in the source.
 - Facades, parapets, cornices, pediments and the ground between kerb and wall are not built.
+
+## The whole-confirmed buildings round the lap (2026-12-03)
+
+A building is **whole-confirmed** when every roofprint `drcog.table.json` gives it reads `flat: confirmed by both` in
+`roof_forms.compare.json`: the lidar roof fit and PLAYBOX Codex's reissued roof audit both measured it flat, its height
+agrees, and nothing holds it. The committed tables give forty. One is the pilot's building 173. Of the other thirty-nine,
+**29 stand** as measured massing and **10 do not**, each for a reason written in `confirmed.declared.json`. Nothing is
+decided in code: `confirmed_groups.py` only checks that list against the pinned tables and writes what follows from it.
+
+```
+python tracks/denver-grand-prix/source/buildings/confirmed_groups.py tracks/denver-grand-prix check
+python tracks/denver-grand-prix/source/buildings/confirmed_groups.py tracks/denver-grand-prix audit <PLAYBOX's roof-levels.csv>
+python tracks/denver-grand-prix/source/buildings/confirmed_groups.py tracks/denver-grand-prix rows
+python tracks/denver-grand-prix/source/buildings/confirmed_groups.py tracks/denver-grand-prix config
+```
+
+The mechanism is the pilot's, unchanged: one `"measured": true` group per block in `track.config.json`
+`scenery.bespoke.blocks` (22 groups, `source/bespoke/buildings.confirmed.<id>.json`, 68 rows), each declaring its buildings
+and pinning the same tables by sha256, with `roof_audit.confirmed.json` as its audit table: PLAYBOX Codex's own 68 rows,
+copied from its reissued `roof-levels.csv` (sha256 `d8e4af89…`) with the pilot table's field types. It is that agent's
+measurement, not this folder's, and the file says so. `tests/tools/test_denver_confirmed_buildings.py` holds the committed
+files to all of this.
+
+| Group | Where | Building | Roofprints | Heights, m | Footprint, m² | Nearest wall to the lap ribbon, m |
+|---|---|---|---|---|---|---|
+| `b01` | East Colfax Avenue, Colfax Avenue to Grant Street | 57 | 1 | 16.76 | 1,328 | 3.0 |
+| `b01` | East Colfax Avenue, Colfax Avenue to Grant Street | 334589 | 1 | 11.28 | 1,031 | 2.5 |
+| `b08` | West Colfax Avenue, 14th Street to Court Place | 1420 | 1 | 11.89 | 644 | 101.0 |
+| `b09` | West Colfax Avenue, Court Place to Tremont Place | 334070 | 1 | 2.74 | 69 | 41.9 |
+| `b10` | West Colfax Avenue, Tremont Place to 12th Street / Glenarm Place | 36 | 1 | 4.88 | 296 | 6.5 |
+| `b12` | West Colfax Avenue, Galapago Street / Welton Street to Speer Boulevard | 334536 | 1 | 5.49 | 1,053 | 7.8 |
+| `b12` | West Colfax Avenue, Galapago Street / Welton Street to Speer Boulevard | 334554 | 1 | 8.23 | 446 | 15.4 |
+| `b13` | North Speer Boulevard, Speer Boulevard to Stout Street | 334188 | 1 | 13.72 | 844 | 24.4 |
+| `b15` | Stout Street, 14th Street to 15th Street | 7388 | 4 | 64.62 to 66.75 | 2,339 | 4.7 |
+| `b16` | 15th Street, 15th Street to Champa Street | 9066 | 1 | 8.53 | 576 | 2.6 |
+| `b17` | 15th Street, Champa Street to Curtis Street | 10182 | 1 | 9.75 | 306 | 2.9 |
+| `b20` | 15th Street, Lawrence Street to Larimer Street | 12608 | 8 | 12.50 to 28.96 | 2,051 | 3.2 |
+| `b22` | 15th Street, Market Street to Blake Street | 15947 | 5 | 5.18 to 14.33 | 1,968 | 4.8 |
+| `b24` | Blake Street, 14th Street to Auraria Parkway / Speer Boulevard | 12124 | 5 | 11.28 to 21.64 | 3,761 | 7.7 |
+| `b24` | Blake Street, 14th Street to Auraria Parkway / Speer Boulevard | 13307 | 1 | 7.62 | 548 | 12.8 |
+| `b25` | North Speer Boulevard, Auraria Parkway / Speer Boulevard to Auraria Parkway | 12389 | 3 | 12.19 to 24.69 | 3,916 | 65.7 |
+| `b30` | North Speer Boulevard, Saint Francis Way to Champa Street / Kalamath Street | 2077 | 4 | 5.49 to 14.33 | 6,366 | 28.4 |
+| `b31` | North Kalamath Street, Champa Street / Kalamath Street to Colfax Avenue | 1112 | 2 | 5.49 to 9.75 | 5,514 | 122.0 |
+| `b32` | North Kalamath Street, Colfax Avenue to 14th Avenue | 331573 | 1 | 7.62 | 544 | 5.4 |
+| `b32` | North Kalamath Street, Colfax Avenue to 14th Avenue | 332428 | 1 | 5.79 | 408 | 13.9 |
+| `b33` | West 14th Avenue, 14th Avenue to Santa Fe Drive | 330856 | 1 | 7.62 | 391 | 17.9 |
+| `b37` | North Speer Boulevard, Colfax Avenue to 14th Avenue | 330381 | 1 | 5.18 | 236 | 39.9 |
+| `b38` | West 14th Avenue, 14th Avenue to Speer Boulevard | 331806 | 1 | 3.96 | 88 | 12.6 |
+| `b44` | West 14th Avenue, Cherokee Street to Bannock Street | 328189 | 1 | 5.79 | 431 | 92.7 |
+| `b44` | West 14th Avenue, Cherokee Street to Bannock Street | 330862 | 2 | 12.80 to 16.15 | 2,014 | 6.6 |
+| `b44` | West 14th Avenue, Cherokee Street to Bannock Street | 330896 | 2 | 32.61 to 38.10 | 410 | 4.0 |
+| `b45` | West 14th Avenue Parkway, Bannock Street to Broadway | 329802 | 14 | 8.84 to 41.76 | 6,931 | 14.1 |
+| `near` | within 60 m of the lap, not on the scoping pass's fronting list | 14084 | 1 | 9.75 | 405 | 29.7 |
+| `near` | within 60 m of the lap, not on the scoping pass's fronting list | 334601 | 1 | 11.89 | 600 | 48.7 |
+
+Footprint is the sum of the building's roofprints. Distance is from the nearest roofprint edge to the edge of the lap's
+built road ribbon on this base (main's road).
+
+**Not stood, of the forty:**
+
+| Building | Roofprints | Tallest, m | Footprint, m² | Nearest wall to the lap ribbon, m | Why it does not stand |
+|---|---|---|---|---|---|
+| 9 | 1 | 5.79 | 643 | -0.1 | roofprint `drcog8` overlaps the built road: 0.13 m into this base's lap ribbon (PLAYBOX Codex measured 1.08 m² on the exported road), and still 0.15 m on PR #75's road |
+| 131 | 1 | 13.41 | 1,529 | 1.7 | the lidar puts 86 % of roofprint `drcog143` at 8.89 m; DRCOG's 13.41 m is reached only by the returns' 95th percentile (13.18 m). Flat at 13.41 m it would be 4.5 m too tall over most of its footprint |
+| 330 | 2 | 10.06 | 888 | 26.0 | roofprint `drcog374` has an unfilled 7.4 m² hole; the author cannot build a hole |
+| 7458 | 5 | 72.24 | 2,294 | 46.4 | the lidar puts 82 % of roofprint `drcog7434` at 13.61 m and 17 % at 16.04 m; DRCOG's height is 16.76 m: 3.1 m over most of that roof |
+| 8651 | 3 | 25.30 | 1,610 | 3.0 | the lidar puts 78 % of roofprint `drcog8668` at 21.34 m and 20 % at 23.63 m; DRCOG's height is 25.30 m: 3.9 m over most of that roof |
+| 12359 | 4 | 19.20 | 3,607 | 58.6 | the house-seat gate reads its tower `drcog12632` as sunken (base 1.01 m under the built ground, limit 1.0 m): DRCOG's ground figure for the building is 0.86 to 1.19 m under the built and lidar ground there |
+| 12535 | 1 | 5.18 | 128 | 72.9 | the house-seat gate reads it as sunken (base 1.33 m under the built ground, limit 1.0 m): DRCOG's ground figure is 1.18 to 1.40 m under the built and lidar ground |
+| 330857 | 5 | 26.21 | 8,675 | 4.5 | roofprint `drcog319783` (26.21 m) has two holes, 606 and 339 m², filled by LOWER roofs (9.45 m): courts, which a roofed-over outer ring would bury |
+| 330860 | 1 | 4.27 | 310 | 5.8 | roofprint `drcog319786` has the plan roof class 'shingle', which the massing does not bind (white, tan, dark only) |
+| 334592 | 1 | 8.53 | 846 | 5.5 | roofprint `drcog323409` has a measured raised rim of 0.36 m (8 of 12 sectors); flat at 8.53 m would put its roof deck about 0.33 m too high |
+
+- **Two rows stand on an accepted hole** (`accept_holds` in their groups): `drcog1147` (building 1112, hole 347.4 m²) and
+  `drcog319788` (building 330862, hole 278.5 m²). In both the hole is the cutout where a TALLER roofprint of the same
+  building stands (`drcog1148` at 9.75 m over 5.49 m; `drcog319789` at 16.15 m over 12.80 m) and that roofprint fills it
+  completely, so the outer ring stood at the lower height lies wholly inside the taller block and roofs nothing real over.
+  A hole that a LOWER roof fills is a court and is not accepted (building 330857); an unfilled hole is not accepted
+  (building 330). A test checks that every accepted hole names a taller roofprint of its own building.
+- **The audit's height agreement is its 95th percentile's, so the median is checked too.** The audit calls a height
+  "agree" when the roof returns' 95th percentile is within 2.5 m (or 12 %) of DRCOG's stereo height. A roof whose top few
+  percent reach that height agrees even where the flat deck is metres lower. The first build of this branch stood building
+  131 that way: 86 % of its roof is one level at 8.89 m and the block stood at DRCOG's 13.41 m, 4.5 m too tall over most
+  of 1,528 m², 1.7 m from the lap. `confirmed_groups.py check` now refuses a declared building with any roofprint whose
+  MEDIAN lidar roof is outside the audit's own margin of the height it would stand at, which leaves buildings 131, 7458
+  and 8651 out. Nothing else changes: the rule and the audit are as they were. Among the 68 rows that stand, the audit's
+  median height over its ground ring is within 1.0 m of DRCOG's height on 50 and within 0.5 m on 33; as an absolute
+  elevation (ring ground + median against DRCOG's ground + height, which is what the build stands) it is within 1.0 m on
+  62 and within 0.5 m on 60. The largest differences are two towers of building 7388 (the deck 2.9 and 3.1 m under tops
+  of 64.62 and 64.92 m, inside 12 %), `drcog60` of building 57 (the whole roof reads 15.0 m, its 95th percentile 15.18 m,
+  and DRCOG has 16.76 m), `drcog319288` (3.67 m against 5.18 m) and `drcog36` (3.53 m against 4.88 m). Whether the higher
+  line on those is a parapet at the street wall cannot be read from the tables. Across all 444 confirmed roofprints, 24 in 19 buildings have
+  a median outside the margin.
+- **DRCOG's ground figure is one number per building, and it is the low one.** Every row stands its roof at DRCOG's ground
+  for the building plus DRCOG's height (see the pilot's note on the datum above). Over the rows stood in the first build of
+  this branch, the built ground under the walls is 0.16 m above that figure at the median and up to 1.47 m above it, and
+  the 2020 lidar's own ground ring agrees with the built ground (median difference 0.04 m). The ROOFS are where the lidar
+  has them: the lidar's median roof surface as an absolute elevation is within 0.5 m of the built roof on 70 of those 85
+  rows and within 1.0 m on 75. So where the two disagree it is the building's visible height over the real ground that is
+  less than DRCOG's height figure, not the roof that is misplaced. The walls run down to the source's ground, and the
+  house-seat gate reads a base more than 1.0 m under the lowest ground beneath an island as sunken: that is what leaves
+  buildings 12359 and 12535 out. Building 329802's figure is more than 1.0 m under the built ground at 9 of its fourteen
+  roofprints as well (up to 1.47 m), but its site falls 1.4 m across the building (built ground 17.96 to 19.35 m
+  under its walls) and the figure is its low corner: the gate judges an island by the lowest ground under its whole ring,
+  finds the base 0.35 m under it, and passes. Of the buildings stood, the nearest to the line is 2077 (0.77 m against
+  1.0). Neither the gate nor the placement rule is changed here.
+- **Colliders.** A row within 60 m of the lap carries a collider; the gate requires one within 50 m. The terrain under
+  these buildings is the 10 m grid, whose triangles reach 14.2 m on an edge, so each group declares the pilot's
+  `collider_tri_m` 14.5. Rows past 60 m (all of buildings 1112, 1420, 12389 and 328189, and the far roofprints of 2077
+  and 329802: 17 of the 68 rows) stand as walls and roof with no collider.
+- **Roof colour classes** white, tan and dark are bound (`ROOFTOP_WHITE`, `ROOFTOP_TAN`, `ROOFTOP_DARK` in
+  `texture_overrides` and `ship.json`). The plan's fourth class, shingle, is not, which leaves building 330860 out.
+- **What is not here:** facades, parapets and rooftop plant, the ground between kerb and wall, any pitched or stepped
+  roof, and every building that is not whole-confirmed (the other 172 of the audit's 212, and everything the audit did not
+  reach). The walls are one neutral plain concrete.

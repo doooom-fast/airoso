@@ -1,0 +1,122 @@
+[
+ {
+  "key": "drcog319288",
+  "building": 330381,
+  "footprint_lonlat": [
+   [
+    -104.9991379,
+    39.7381541
+   ],
+   [
+    -104.9991379,
+    39.7381627
+   ],
+   [
+    -104.9991957,
+    39.7381627
+   ],
+   [
+    -104.9993066,
+    39.7381628
+   ],
+   [
+    -104.9993083,
+    39.7381628
+   ],
+   [
+    -104.9993083,
+    39.738162
+   ],
+   [
+    -104.9993083,
+    39.7381596
+   ],
+   [
+    -104.9993083,
+    39.7381436
+   ],
+   [
+    -104.9993083,
+    39.7381425
+   ],
+   [
+    -104.9993083,
+    39.738124
+   ],
+   [
+    -104.9993084,
+    39.738103
+   ],
+   [
+    -104.9993354,
+    39.738103
+   ],
+   [
+    -104.9993354,
+    39.7381008
+   ],
+   [
+    -104.9993354,
+    39.7380673
+   ],
+   [
+    -104.9993145,
+    39.7380673
+   ],
+   [
+    -104.9993146,
+    39.738045
+   ],
+   [
+    -104.999242,
+    39.738045
+   ],
+   [
+    -104.999242,
+    39.7380285
+   ],
+   [
+    -104.999242,
+    39.7380265
+   ],
+   [
+    -104.9991639,
+    39.7380264
+   ],
+   [
+    -104.9991639,
+    39.7380281
+   ],
+   [
+    -104.9991638,
+    39.7380435
+   ],
+   [
+    -104.9991116,
+    39.7380435
+   ],
+   [
+    -104.9991116,
+    39.7380614
+   ],
+   [
+    -104.9991115,
+    39.7381233
+   ],
+   [
+    -104.999138,
+    39.7381233
+   ]
+  ],
+  "wall_h_m": 5.18,
+  "ground_navd88_m": 1590.75,
+  "roof": "tan",
+  "roof_form": "flat",
+  "roof_form_source": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98), 2020 lidar: flat/low-slope; dominant plane 1.242 deg holding 58 % of the samples, a second at 13.17 deg holding 20 %; edge rim: uncertain (0 of 4 usable sectors raised); roof returns p10 / p50 / p95 3.226 / 3.665 / 4.296 m over its ground ring; lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md), 2020 lidar: flat, residual 0.338 m over 369 roof points",
+  "source": "DRCOG Building Roofprints 2024 (CC BY 3.0): roofprint 319288 of building 330381 (Commercial), 17 ft stereo height over the building's ground at 5219 ft; 2020 USGS lidar, the plan's own check: agree (roof p95 4.3 m over 337 returns, ground 1591.12 m); roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98): agree (p95 4.296 m over ground 1591.118 m); roof colour class off the plan's aerial",
+  "frame": {
+   "served_as": "track-frame",
+   "how": "DRCOG native EPSG:6428, no datum shift (drcog.native.provenance.json)"
+  }
+ }
+]

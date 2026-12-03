@@ -1,0 +1,218 @@
+{
+ "_doc": "Denver GP city (2026-12-03): the whole-confirmed buildings stood as measured massing, by block. A building is WHOLE-CONFIRMED when every roofprint the roofprint table gives it is 'flat: confirmed by both' in roof_forms.compare.json (the lidar roof fit and PLAYBOX Codex's reissued roof audit both read it flat, heights agree, no hold). Forty are; this file says which stand, in which measured group, and which do not and why. Building 173 stands already in the pilot group (source/bespoke/buildings.pilot.json) and is not repeated. confirmed_groups.py checks this list against the pinned tables and writes each group's rows and the audit table; track.config.json's scenery.bespoke.blocks holds one measured group per entry here. The block ids and street names are the scoping pass's own (2026-12-02), labels only.",
+ "pilot": {
+  "building": 173,
+  "group_file": "source/bespoke/buildings.pilot.json"
+ },
+ "groups": [
+  {
+   "id": "b01",
+   "where": "East Colfax Avenue, Colfax Avenue to Grant Street (block B01 of the 2026-12-02 scoping pass)",
+   "buildings": [
+    57,
+    334589
+   ]
+  },
+  {
+   "id": "b08",
+   "where": "West Colfax Avenue, 14th Street to Court Place (block B08 of the 2026-12-02 scoping pass)",
+   "buildings": [
+    1420
+   ]
+  },
+  {
+   "id": "b09",
+   "where": "West Colfax Avenue, Court Place to Tremont Place (block B09 of the 2026-12-02 scoping pass)",
+   "buildings": [
+    334070
+   ]
+  },
+  {
+   "id": "b10",
+   "where": "West Colfax Avenue, Tremont Place to 12th Street / Glenarm Place (block B10 of the 2026-12-02 scoping pass)",
+   "buildings": [
+    36
+   ]
+  },
+  {
+   "id": "b12",
+   "where": "West Colfax Avenue, Galapago Street / Welton Street to Speer Boulevard (block B12 of the 2026-12-02 scoping pass)",
+   "buildings": [
+    334536,
+    334554
+   ]
+  },
+  {
+   "id": "b13",
+   "where": "North Speer Boulevard, Speer Boulevard to Stout Street (block B13 of the 2026-12-02 scoping pass)",
+   "buildings": [
+    334188
+   ]
+  },
+  {
+   "id": "b15",
+   "where": "Stout Street, 14th Street to 15th Street (block B15 of the 2026-12-02 scoping pass)",
+   "buildings": [
+    7388
+   ]
+  },
+  {
+   "id": "b16",
+   "where": "15th Street, 15th Street to Champa Street (block B16 of the 2026-12-02 scoping pass)",
+   "buildings": [
+    9066
+   ]
+  },
+  {
+   "id": "b17",
+   "where": "15th Street, Champa Street to Curtis Street (block B17 of the 2026-12-02 scoping pass)",
+   "buildings": [
+    10182
+   ]
+  },
+  {
+   "id": "b20",
+   "where": "15th Street, Lawrence Street to Larimer Street (block B20 of the 2026-12-02 scoping pass)",
+   "buildings": [
+    12608
+   ]
+  },
+  {
+   "id": "b22",
+   "where": "15th Street, Market Street to Blake Street (block B22 of the 2026-12-02 scoping pass)",
+   "buildings": [
+    15947
+   ]
+  },
+  {
+   "id": "b24",
+   "where": "Blake Street, 14th Street to Auraria Parkway / Speer Boulevard (block B24 of the 2026-12-02 scoping pass)",
+   "buildings": [
+    12124,
+    13307
+   ]
+  },
+  {
+   "id": "b25",
+   "where": "North Speer Boulevard, Auraria Parkway / Speer Boulevard to Auraria Parkway (block B25 of the 2026-12-02 scoping pass)",
+   "buildings": [
+    12389
+   ]
+  },
+  {
+   "id": "b30",
+   "where": "North Speer Boulevard, Saint Francis Way to Champa Street / Kalamath Street (block B30 of the 2026-12-02 scoping pass)",
+   "buildings": [
+    2077
+   ]
+  },
+  {
+   "id": "b31",
+   "where": "North Kalamath Street, Champa Street / Kalamath Street to Colfax Avenue (block B31 of the 2026-12-02 scoping pass)",
+   "buildings": [
+    1112
+   ],
+   "accept_holds": {
+    "drcog1147": "its one hole (347.4 m2) is the cutout where roofprint drcog1148 of the same building stands (the hole's area is filled 1.000 by it), and drcog1148 is the taller (9.75 m over this row's 5.49 m): the outer ring stood at 5.49 m lies wholly inside that taller block, so nothing real is roofed over"
+   }
+  },
+  {
+   "id": "b32",
+   "where": "North Kalamath Street, Colfax Avenue to 14th Avenue (block B32 of the 2026-12-02 scoping pass)",
+   "buildings": [
+    331573,
+    332428
+   ]
+  },
+  {
+   "id": "b33",
+   "where": "West 14th Avenue, 14th Avenue to Santa Fe Drive (block B33 of the 2026-12-02 scoping pass)",
+   "buildings": [
+    330856
+   ]
+  },
+  {
+   "id": "b37",
+   "where": "North Speer Boulevard, Colfax Avenue to 14th Avenue (block B37 of the 2026-12-02 scoping pass)",
+   "buildings": [
+    330381
+   ]
+  },
+  {
+   "id": "b38",
+   "where": "West 14th Avenue, 14th Avenue to Speer Boulevard (block B38 of the 2026-12-02 scoping pass)",
+   "buildings": [
+    331806
+   ]
+  },
+  {
+   "id": "b44",
+   "where": "West 14th Avenue, Cherokee Street to Bannock Street (block B44 of the 2026-12-02 scoping pass)",
+   "buildings": [
+    328189,
+    330862,
+    330896
+   ],
+   "accept_holds": {
+    "drcog319788": "its one hole (278.5 m2) is the cutout where roofprint drcog319789 of the same building stands (filled 1.000 by it), and drcog319789 is the taller (16.15 m over this row's 12.8 m): the outer ring stood at 12.8 m lies wholly inside that taller block, so nothing real is roofed over"
+   }
+  },
+  {
+   "id": "b45",
+   "where": "West 14th Avenue Parkway, Bannock Street to Broadway (block B45 of the 2026-12-02 scoping pass)",
+   "buildings": [
+    329802
+   ]
+  },
+  {
+   "id": "near",
+   "where": "within 60 m of the lap but not on the scoping pass's fronting list (PLAYBOX Codex's audit reached them through its 60 m benchmark)",
+   "buildings": [
+    14084,
+    334601
+   ]
+  }
+ ],
+ "left_out": [
+  {
+   "building": 9,
+   "why": "its roofprint drcog8 overlaps the built road of this base (0.13 m into the lap ribbon on main; 1.0848 m2 of the exported road by PLAYBOX Codex's measure) and still does on PR #75's reconciled kerbs (0.15 m, at turn 12's exit in the post-flight Colfax stretch, which no source shows as finished): a building is not stood on a road"
+  },
+  {
+   "building": 131,
+   "why": "the lidar puts most of its roof 4.5 m under the height it would stand at: 86 % of roofprint drcog143's returns are one flat level at 8.89 m (audit median 8.84 m) and DRCOG's height is 13.41 m, which only the 95th percentile reaches (13.18 m). Stood whole at 13.41 m it would be 4.5 m too tall over most of 1,528 m2, 1.7 m from the lap. The audit's 'agree' compares the returns' 95th percentile with DRCOG's height; read at the median the difference is outside the audit's own margin, and no outline says where the higher part is, so it is not stood flat at DRCOG's height"
+  },
+  {
+   "building": 330,
+   "why": "its roofprint drcog374 has a hole of 7.4 m2 that no other roofprint fills (a light well or small court): the author stands an outer ring only and would roof it over"
+  },
+  {
+   "building": 7458,
+   "why": "the lidar puts most of one roof 3.1 m under the height it would stand at: 82 % of roofprint drcog7434's returns are one flat level at 13.61 m (audit median 13.65 m), another 17 % at 16.04 m, and DRCOG's height is 16.76 m (95th percentile 16.09 m). The audit's 'agree' compares the returns' 95th percentile with DRCOG's height; read at the median the difference is outside the audit's own margin, and no outline says where the higher part is, so it is not stood flat at DRCOG's height"
+  },
+  {
+   "building": 8651,
+   "why": "the lidar puts most of one roof 3.9 m under the height it would stand at: 78 % of roofprint drcog8668's returns are one flat level at 21.34 m (audit median 21.36 m), another 20 % at 23.63 m, and DRCOG's height is 25.30 m (95th percentile 24.50 m). The audit's 'agree' compares the returns' 95th percentile with DRCOG's height; read at the median the difference is outside the audit's own margin, and no outline says where the higher part is, so it is not stood flat at DRCOG's height"
+  },
+  {
+   "building": 12359,
+   "why": "the house-seat gate reads its tower as sunken on this base: DRCOG gives the whole building one ground figure (5,215 ft, 9.53 m in the scene) and the built ground under the walls of roofprint drcog12632 (the tower that stands in the cutout of drcog12631) is 10.39 to 10.72 m, which the 2020 lidar's own ground ring confirms (10.27 m); the walls run down to the source's ground, so that island's base is 1.01 m under the ground it stands on (limit 1.0 m). Its roofs do stand at the lidar's elevations (drcog12632 28.73 m built against 29.05 m); the disagreement is between the source's ground figure and the real ground, and the gate is not changed here"
+  },
+  {
+   "building": 12535,
+   "why": "the house-seat gate reads it as sunken on this base: DRCOG's ground figure for the building (5,211 ft, 8.31 m in the scene) is 1.18 to 1.40 m under the built ground beneath its one roofprint drcog12806 (9.49 to 9.71 m; the 2020 lidar's ground ring there reads 9.88 m), so its base is 1.33 m under the ground it stands on (limit 1.0 m). Its roof does stand at the lidar's elevation (13.49 m built against 13.13 to 13.33 m); the disagreement is between the source's ground figure and the real ground, and the gate is not changed here"
+  },
+  {
+   "building": 330857,
+   "why": "its roofprint drcog319783 (26.21 m) has two holes, 606.3 and 339.2 m2, each filled by a LOWER roof of the same building (drcog319780 and drcog319779, both 9.45 m): they are courts with a low roof inside a taller block, and an outer ring stood at 26.21 m would bury both"
+  },
+  {
+   "building": 330860,
+   "why": "the plan's roof colour class for its one roofprint (drcog319786) is 'shingle', the 11-25 planner's house class, which the measured form does not take (white, tan or dark, read off the aerial); it stays out until its colour is read, not guessed"
+  },
+  {
+   "building": 334592,
+   "why": "PLAYBOX Codex's audit resolves a raised rim on its one roofprint (drcog323409: 0.359 m, 8 of 12 edge sectors raised; roof returns p50 8.203 m, p95 8.399 m against DRCOG's 8.53 m). The measured form builds no rim: stood flat at 8.53 m its walls would be right and its roof deck about 0.33 m too high. It waits for a form with a measured parapet"
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 {
  "line": {
   "points": 2185,
-  "length_m": 6562.2,
+  "length_m": 6562.3,
   "osm_lap_m": 6639.2,
   "start_at_offset_m": 1.953,
   "foot_distance_m_max": 7.1,
@@ -313,7 +313,7 @@
    "shared_height_points": 161,
    "review_edges": {
     "file": "source/widths/review_edges.json",
-    "md5": "30531d71a94ef3bd7823b0a9e65216f3",
+    "md5": "dd91f143440131c9c1c073d7f5a9351e",
     "stations_set": {
      "left": 2294,
      "right": 2334
@@ -323,7 +323,6 @@
      2,
      3,
      4,
-     5,
      6,
      7,
      11,
@@ -496,25 +495,25 @@
     }
    ],
    "divider_caps": {
-    "count": 112,
+    "count": 111,
     "first": [
-     [
-      1365,
-      "left",
-      8.06,
-      7.89
-     ],
      [
       1366,
       "left",
-      8.14,
+      7.92,
       7.59
      ],
      [
       1367,
       "left",
-      8.21,
+      8.02,
       7.33
+     ],
+     [
+      1368,
+      "left",
+      8.09,
+      7.09
      ]
     ],
     "last": [
@@ -538,7 +537,7 @@
      ]
     ],
     "points": [
-     1365,
+     1366,
      1534
     ]
    },
@@ -562,8 +561,8 @@
   "z_max": 1620.48
  },
  "md5": {
-  "centerline.geojson": "329cd0b740baf238c244c8d569b9e1df",
-  "centerline.local.json": "81afce4039aab54c7a12945ac2fdc259",
+  "centerline.geojson": "694c837999d79587251a475a813fd5b8",
+  "centerline.local.json": "0894c06687c9700d5dbd8ef1213fe218",
   "heightfield.npy": "8f7c0950323b608b7fac6ffc2b501db3",
   "heightfield.meta.json": "f097a2ca46562234bc68825493e061dc"
  }

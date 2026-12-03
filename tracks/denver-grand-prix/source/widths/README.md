@@ -463,6 +463,8 @@ than 0.3 m, 19 more than 1 m, the most 4.1 m at v1439 (the gore). v0-v679 and v2
 start, both closures and turn 12. This commit can be reverted alone; the commit before it is the same road with his
 lines standing.
 
+**Areas 4 and 5 (2026-12-03, its own commit).** These are automatic traces Kevin approved, not lines he drew; outside the rebuilt part of Colfax they now follow the flowline like any other station: 88 station sides (area 4: Speer's median kerb at s 3818-3940 and Santa Fe's east kerb at s 4442-4470; area 5: 15th St's left kerb at s 2448-2510), each row keeping the trace's offset as `kevin_offset`. The traces stood a median 0.33-0.41 m beyond the flowline.
+
 **Owed to the city-floor work** (real raised things beside or in the road that this table does not build): the raised
 bicycle track and sidewalks of the W 14th Ave bridge (the track's inner edge is the lap's right edge at s 4895-4937.5);
 the 32 small refuge and channelising islands listed in `meta.added_20261203_flowline.islands_passed_over`.

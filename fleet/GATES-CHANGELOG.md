@@ -14,6 +14,37 @@ feel right (`fleet/reference/MEASURED.md`). Until that lands, the ⚠ items belo
 
 ---
 
+## 2026-12-03 — A pitched roof triangle must lie in ONE fitted plane, inside as well as at its corners (a false pass closed)
+
+PLAYBOX Codex's review of the pitched-roof checks below (bridge request 126) built a control that had to fail and passed:
+the fitted gable of Denver's roofprint drcog318402 re-triangulated on its own footprint with every vertex on the measured
+planes, the right eave and ridge, IoU 1.000, and triangles running across the ridge. `buildings_source` reported a plane
+error of 0.000; its own 15-subdivision grid read 1.751 m of sag at local E -537.195, N -264.151. The gate read vertices
+and a projected outline, and neither sees a surface that is wrong between its corners. Nothing is loosened; this is added.
+
+| Check | Reads | Threshold | Basis |
+|---|---|---|---|
+| PITCHED: one plane | each built roof triangle over a pitched row: its three corners against each fitted plane of the row | all three within `PLANE_TOL_M` 0.05 m (unchanged, ⚠ invented) of the SAME plane; corners on different planes fail | the control: its corners were each on the roof, on two planes |
+| PITCHED: all over it | the triangle's surface against the fitted roof (the lower envelope of the planes): on a barycentric grid of `GRID_N` 15 subdivisions, 136 points a triangle (PLAYBOX's density, taken as given), and exactly at the corners of the pieces the fitted ridge cuts it into | 0.05 m; a triangle in one plane that runs past the ridge fails too | the grid gives the share of the surface that is off; the exact reading makes the worst error independent of where a grid point falls |
+| the refusal | names the row, how many triangles, where (local east and north), the error there and the share of sampled points past 0.05 m | — | "drcog318402: 1 built roof triangle(s) do not lie in one fitted plane of its gable (...): at local E -537.195, N -264.151 the built surface is -1.751 m off the fitted roof inside a triangle, and 25.7% of the 408 points sampled ..." |
+
+The vertex, IoU, ridge, eave and flat stand-in checks stay. Only triangles that pass both new checks count toward the IoU,
+so a roof that sags across its ridge also falls under the footprint floor.
+
+PLAYBOX also shipped the real thing: the drcog318402 gable from a genuine Blender scene passes the plane checks and
+`house_seat` in both layouts (four roof triangles, largest interior error 0.000056 m), and its controls "whole roof raised
+0.50 m" and "flat at the eave" fail. That is the first run of the pitched path in a build; it was PLAYBOX's, not this
+branch's.
+
+Since the entry below: three roofprints pass Denver's rule, not four (drcog11801 is held on its aerial look: a small
+second facet at one corner that the one fitted plane does not model).
+
+Proven: `tests/tools/test_measured_roofs.py` (32 tests). The control rebuilt from its description on the real row fails at
+1.751 m at PLAYBOX's point; a synthetic gable the same way fails at its full 2.000 m rise, through `judge_built` and
+through the gate on an OBJ; the genuine four-triangle gable and a shed pass with 0 of 544 points off; a triangle in one
+plane carried over the ridge fails; a hip's six genuine triangles pass and one fanned across a hip line fails at 1.333 m
+(the hip is tested on the checker itself: measured massing does not stand a hip).
+
 ## 2026-12-03 — The measured-building gate reads a measured pitched roof; a flat stand-in fails (opt-in; no row uses it yet)
 
 A measured group could stand flat roofs only: a roof measured anything but flat was held, and nothing told a pitched roof

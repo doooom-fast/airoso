@@ -19,8 +19,12 @@ metres east / north; medians with their quartiles):
 | **the plan's native roofprints to lidar** | 0.00 (-0.35 to 0.50) | -0.30 (-0.75 to 0.15) | 69 flat roofs, the same check, G10 |
 
 East agrees with the audits to a few centimetres on every leg. North runs 0.1 m (aerial) to 0.3 m (lidar) more than the
-audits' 0.713 m on the buildings, and the same 0.3 m is left on the native roofprints; that is inside the spread from
-building to building (about 0.7 m) and is not treated as a correction. The aerial leg does not remove relief
+audits' 0.713 m on the buildings, and the same 0.3 m is left on the native roofprints. PLAYBOX Codex's review
+(2026-12-03) measured that remainder three more ways: the native rings against the original returns give -0.169 m north
+over 64 buildings when a symmetric size term is fitted separately; twelve ground kerb controls give -0.323 m; and this
+folder's own method replayed gives -0.329 m per roofprint or -0.250 m per building. Its conclusion, taken here: a relative
+south displacement whose size depends on the edge convention and on the feature measured, and no universal translation.
+**Nothing is translated.** The aerial leg does not remove relief
 displacement: only roofs of 10 m or lower were read, and the lean is left in as scatter, so one building is good to about
 a metre.
 
@@ -121,16 +125,16 @@ and R4 allows 3 degrees.
 ## Under the rule (roof_forms_rule.md)
 
 - Flat, confirmed by both: 444.
-- Pitched, R1 to R4: 13. After the aerial look (R5, roof_forms.aerial_looks.json): **4 may be built**:
-  - drcog11801 (building 11561): shed, 18.9 degrees, residual 0.059 m over 68 points.
+- Pitched, R1 to R4: 13. After the aerial look (R5, roof_forms.aerial_looks.json): **3 may be built**:
   - drcog13105 (building 12826): shed, 12.3 degrees, residual 0.017 m over 285 points.
   - drcog15683 (building 15226): gable_long, 7.6 degrees, residual 0.118 m over 1272 points.
   - drcog318402 (building 329463): gable_short, 18.3 degrees, residual 0.064 m over 340 points.
-  The other 9 are held on the look: drcog13952; drcog13953; drcog13958; drcog14816; drcog14818; drcog14819; drcog14820; drcog317273; drcog318482 (in shadow, an open canopy or
-  shelter, or too few points to tell its direction; each reason is in the looks file).
-- Held: 426, each with its reason in roof_forms.compare.json (327 with a reason of the fit's own, 99 by the audit alone).
+  The other 10 are held on the look: drcog11801; drcog13952; drcog13953; drcog13958; drcog14816; drcog14818; drcog14819; drcog14820; drcog317273; drcog318482 (in shadow, an open canopy or
+  shelter, too few points to tell its direction, or, for drcog11801, a small second facet at one corner that the one
+  fitted plane does not model; each reason is in the looks file).
+- Held: 427, each with its reason in roof_forms.compare.json (328 with a reason of the fit's own, 99 by the audit alone).
 - Whole buildings: 40 of the 210 buildings here have EVERY roofprint confirmed by both measurements; none of those carries a pitched roof.
-  A building is not stood in part, so none of the 4 pitched roofs above stands yet: each is in a building with a
+  A building is not stood in part, so none of the 3 pitched roofs above stands yet: each is in a building with a
   held roofprint.
 
 ## The pilot block

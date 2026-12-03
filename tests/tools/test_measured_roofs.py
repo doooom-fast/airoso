@@ -360,7 +360,7 @@ def test_the_roof_tables_are_one_pinned_authority():
         assert any("was not made from authority.roof_fits" in w for w in why)
 
 
-def _pitched_project(tmp, *, flat_at=None, level_walls=False, no_collider=False):
+def _pitched_project(tmp, *, flat_at=None, level_walls=False, no_collider=False, sag=False):
     """a project whose one building is a measured gable, and the gate OBJ of it built: each planar part's roof on its plane,
     its walls rising to it, its collider level at the eave (as the author's "shed" rows stand)"""
     auth = _roof_tables(tmp, tm._write_tables(tmp, GABLED), {"g1": G_FIT}, [G_RULE])
@@ -395,13 +395,24 @@ def _pitched_project(tmp, *, flat_at=None, level_walls=False, no_collider=False)
         wall_tops = [ground_z + p["low_m"]] * m if level_walls else tops
         obj(f"BUILDING_TILTUP_SETIN_g1_{i}", [(x, 27.85, z) for x, z in ring] + [(x, t, z) for (x, z), t in zip(ring, wall_tops)],
             [t for k in range(m) for t in ((k, (k + 1) % m, m + (k + 1) % m), (k, m + (k + 1) % m, m + k))])
-        obj(f"ROOFTOP_TAN_g1_{i}", [(x, t, z) for (x, z), t in zip(ring, tops)], [(0, k, k + 1) for k in range(1, m - 1)])
+        if not sag:
+            obj(f"ROOFTOP_TAN_g1_{i}", [(x, t, z) for (x, z), t in zip(ring, tops)], [(0, k, k + 1) for k in range(1, m - 1)])
         if not no_collider:
             cx, cz = sum(x for x, _ in ring) / m, sum(z for _, z in ring) / m
             inset = [(x + (cx - x) / math.hypot(cx - x, cz - z) * 0.03, z + (cz - z) / math.hypot(cx - x, cz - z) * 0.03) for x, z in ring]
             eave = ground_z + p["low_m"]
             obj(f"1WALL_TILTUP_g1_{i}", [(x, 27.85, z) for x, z in inset] + [(x, eave, z) for x, z in inset],
                 [t for k in range(m) for t in ((k, (k + 1) % m, m + (k + 1) % m), (k, m + (k + 1) % m, m + k))])
+    if sag:
+        # PLAYBOX Codex's control: ONE roof on the original footprint, every vertex on the measured planes, fanned from a
+        # single ridge end so the middle triangle runs corner to corner across the ridge
+        h = mr.height_fn(row, to_xy)
+        r4 = [to_xy(q) for q in row["footprint_lonlat"]]
+        r4 = r4[:-1] if r4[0] == r4[-1] else r4
+        a = [q for q in parts[0]["ring"] if abs(h(*q) - row["roof_fit"]["ridge_m"]) < 1e-6][0]
+        k = min(range(len(r4)), key=lambda i: abs(math.dist(r4[i], a) + math.dist(r4[(i + 1) % len(r4)], a) - math.dist(r4[i], r4[(i + 1) % len(r4)])))
+        pts = [a] + [r4[(k + 1 + i) % len(r4)] for i in range(len(r4))]
+        obj("ROOFTOP_TAN_g1_sag", [(x, ground_z + h(x, z), z) for x, z in pts], [(0, i, i + 1) for i in range(1, len(pts) - 1)])
     (tmp / "data" / "track.obj").write_text("\n".join(out) + "\n", encoding="utf-8")
     return tmp
 
@@ -419,6 +430,16 @@ def test_the_gate_passes_a_gabled_building_stood_as_fitted():
     assert (r["roof_z_want"], r["ridge_z_want"], r["roof_z_built"], r["ridge_z_built"]) == (33.4, 35.4, 33.4, 35.4)   # 28.4 + 5 and + 7
     assert r["walls_cover"] >= 0.98 and r["collider_cover"] >= 0.98 and rep["extra_roofs"] == 0
     json.dumps(rep)                                          # the report is plain data (no function left in a row)
+
+
+def test_the_gate_fails_a_gable_whose_roof_sags_across_its_ridge():
+    """PLAYBOX Codex's false pass (2026-12-03): vertices on the planes, eave and ridge right, the outline covered, and the
+    surface 2 m under the ridge inside one triangle. buildings_source passed it with a plane error of 0.000"""
+    rep = _gate(sag=True)
+    r = rep["rows"][0]
+    assert rep["verdict"] == "FAIL" and "g1: 1 built roof triangle(s) do not lie in one fitted plane of its gable" in r["why"], r["why"]
+    assert abs(r["surface_err_m"] - 2.0) < 1e-3 and r["crossing_triangles"] == 1 and r["surface_grid_n"] == 15
+    assert "the built surface is -2.000 m off the fitted roof inside a triangle" in r["why"]
 
 
 def test_the_gate_fails_a_flat_stand_in_for_the_gable():
@@ -457,3 +478,143 @@ def test_a_group_without_the_two_tables_never_reaches_any_of_this():
         assert mm.compare_rows(rows, rows) == []
     finally:
         mr.from_tables, mr.author_rows, mr.planes, mr.judge_built = saved
+
+
+# --- a triangle belongs to ONE fitted plane (2026-12-03, PLAYBOX Codex's false pass: a gable re-triangulated across its ridge) ---
+
+def _sagging(row):
+    """PLAYBOX Codex's control, rebuilt from its description: the same footprint, every vertex on the measured planes (the
+    four corners at the eave, a ridge end at the ridge), eave and ridge extrema right, but fanned from ONE ridge end, so
+    the middle triangle runs corner to corner across the ridge and sags under it. Returns (tris, ground_z, the other
+    ridge end, the ridge's rise)."""
+    ground_z = row["ground_navd88_m"] - ORIGIN["elev_m"]
+    ring = [TO_XY(p) for p in row["footprint_lonlat"]]
+    ring = ring[:-1] if ring[0] == ring[-1] else ring
+    h = mr.height_fn(row, TO_XY)
+    _why, parts = mr.planes(row, TO_XY, TO_LL)
+    ridge = [q for q in parts[0]["ring"] if abs(h(*q) - row["roof_fit"]["ridge_m"]) < 1e-6]          # the two ridge ends
+    assert len(ring) == 4 and len(ridge) == 2
+    a, b = ridge
+    k = min(range(4), key=lambda i: abs(math.dist(ring[i], a) + math.dist(ring[(i + 1) % 4], a) - math.dist(ring[i], ring[(i + 1) % 4])))
+    order = [ring[(k + 1 + i) % 4] for i in range(4)]                                                # round from the corner after a's edge
+    z = lambda q: ground_z + h(*q)
+    tris = [([a, order[i], order[i + 1]], (z(a), z(order[i]), z(order[i + 1])), 0) for i in range(3)]
+    return tris, ground_z, b, row["roof_fit"]["ridge_m"] - row["roof_fit"]["eave_m"]
+
+
+def _judge_tris(row, tris, ground_z):
+    ring = [TO_XY(p) for p in row["footprint_lonlat"]]
+    return mr.judge_built(mm.check_row(row)[1], ring, tris, ground_z, TO_XY, lambda r, polys: mm.iou(r, polys, 0.05), 0.98)
+
+
+def test_a_gable_triangulated_across_its_ridge_fails_though_every_vertex_is_on_its_planes():
+    row = _gable()
+    tris, ground_z, other_end, rise = _sagging(row)
+    h = mr.height_fn(row, TO_XY)
+    ring = [TO_XY(p) for p in row["footprint_lonlat"]]
+    # what the first gate read, and passed: every vertex on the fitted roof, the whole outline covered, eave and ridge right
+    assert all(abs(y - (ground_z + h(*q))) < 1e-9 for plan, ys, _i in tris for q, y in zip(plan, ys))
+    assert mm.iou(ring, [t[0] for t in tris], 0.05) >= 0.999
+    assert abs(min(y for t in tris for y in t[1]) - (ground_z + 5.0)) < 1e-9 and abs(max(y for t in tris for y in t[1]) - (ground_z + 7.0)) < 1e-9
+    j = _judge_tris(row, tris, ground_z)
+    assert j["why"] and "g1: 1 built roof triangle(s) do not lie in one fitted plane of its gable" in j["why"], j["why"]
+    assert abs(j["surface_err_m"] - rise) < 1e-6 and rise == 2.0                                     # it sags the whole rise
+    assert math.dist(j["surface_err_at"], other_end) < 0.01                                          # ... at the ridge end it skipped
+    assert f"at local E {other_end[0]:.3f}, N {other_end[1]:.3f} the built surface is -2.000 m off the fitted roof" in j["why"]
+    assert j["crossing_triangles"] == 1 and j["surface_samples"] == 3 * 136 and j["surface_grid_n"] == 15
+    assert 0.25 < j["surface_samples_off"] / j["surface_samples"] < 0.35 and j["iou"] < 0.98         # a third of the roof is not the roof
+
+
+def test_the_genuine_four_triangle_gable_lies_in_its_planes_all_over():
+    row = _gable()
+    tris, ground_z = _built(row)
+    j = _judge_tris(row, tris, ground_z)
+    assert len(tris) == 4 and j["why"] is None and j["crossing_triangles"] == 0 and j["iou"] >= 0.98
+    assert j["surface_err_m"] <= 1e-6 and j["surface_samples"] == 4 * 136 and j["surface_samples_off"] == 0
+    one = _shed()
+    tris, ground_z = _built(one)
+    j = _judge_tris(one, tris, ground_z)
+    assert j["why"] is None and j["crossing_triangles"] == 0 and j["surface_err_m"] <= 1e-6
+
+
+def test_a_triangle_in_one_plane_that_runs_past_the_ridge_fails_too():
+    row = _gable()
+    tris, ground_z = _built(row)
+    plan, ys, isl = tris[0]
+    h = mr.height_fn(row, TO_XY)
+    _why, parts = mr.planes(row, TO_XY, TO_LL)
+    p0 = parts[0]
+    far = parts[1]["ring"][2]                                                                        # a corner on the OTHER side
+    on_p0 = ground_z + p0["h_m"] + p0["gx"] * (far[0] - p0["ref_xy"][0]) + p0["gy"] * (far[1] - p0["ref_xy"][1])
+    over = ([plan[0], plan[1], far], (ys[0], ys[1], on_p0), isl)                                      # plane 0, carried over the ridge
+    s = mr.judge_surface(mr.surface_planes(mm.check_row(row)[1], TO_XY), [over], ground_z)
+    assert len(s["crossing"]) == 1 and not s["on"] and not s["off"]                                  # in ONE plane, and still not the roof
+    assert s["worst"][0] > 1.0 and math.dist(s["worst"][1:], far) < 1e-6                             # it stands OVER the far slope, worst at that corner
+    j = _judge_tris(row, [over] + tris[1:], ground_z)
+    assert j["crossing_triangles"] == 1 and "or one runs past its ridge line" in j["why"] and j["surface_err_m"] > 1.0
+
+
+def test_denvers_318402_gable_playboxs_sagging_control_fails_at_its_1_75_m():
+    """the control as PLAYBOX Codex ran it, on the real row: the fitted gable of roofprint drcog318402 on its native ring"""
+    den = ROOT / "tracks" / "denver-grand-prix"
+    fit = json.loads((den / "source/buildings/roof_forms.fronting.json").read_text(encoding="utf-8"))["buildings"]["drcog318402"]
+    plan = {r["key"]: r for r in json.loads((den / "source/bespoke/buildings.json").read_text(encoding="utf-8"))}["drcog318402"]
+    origin = json.loads((den / "data/centerline.local.json").read_text(encoding="utf-8"))["origin"]
+    f = fit["fits"][fit["form"]]
+    row = {"key": "drcog318402", "footprint_lonlat": plan["footprint_lonlat"], "wall_h_m": f["eave_m"], "ground_navd88_m": fit["ground_m"],
+           "roof": "white", "source": "DRCOG roofprint", "roof_form": "gable", "roof_form_source": "the lidar fit", "frame": dict(TRACK),
+           "roof_fit": {"ridge_axis": "short" if fit["form"] == "gable_short" else "long", "ridge_m": f["ridge_m"], "eave_m": f["eave_m"],
+                        "pitch": f["pitch"], "rms_m": f["rms_m"], "kept": f["kept"], "n_roof": fit["n_roof"]}}
+    xy = mm.to_xy(origin)
+    m_lon, m_lat = mm.meters_per_degree(origin["lat"])
+    ll = lambda q: (origin["lon"] + q[0] / m_lon, origin["lat"] + q[1] / m_lat)
+    checked = mm.check_row(row)[1]
+    assert checked is not None and mr.is_pitched(checked)
+    ground_z = fit["ground_m"] - origin["elev_m"]
+    ring = [xy(p) for p in row["footprint_lonlat"]]
+    h = mr.height_fn(checked, xy)
+    _why, parts = mr.planes(checked, xy, ll)
+    judge = lambda tris: mr.judge_built(checked, ring, tris, ground_z, xy, lambda r, polys: mm.iou(r, polys, 0.05), 0.98)
+    genuine = [([p["ring"][0], p["ring"][k], p["ring"][k + 1]], tuple(ground_z + h(*q) for q in (p["ring"][0], p["ring"][k], p["ring"][k + 1])), i)
+               for i, p in enumerate(parts) for k in range(1, len(p["ring"]) - 1)]
+    j = judge(genuine)
+    assert len(genuine) == 4 and j["why"] is None and j["surface_err_m"] <= 1e-6 and j["crossing_triangles"] == 0
+    # the sagging one: fanned from the WEST ridge end, so the middle triangle spans the east wall corner to corner
+    r4 = ring[:-1] if ring[0] == ring[-1] else ring
+    ends = sorted([q for q in parts[0]["ring"] if abs(h(*q) - f["ridge_m"]) < 1e-6])                 # west, east
+    west, east = ends
+    k = min(range(4), key=lambda i: abs(math.dist(r4[i], west) + math.dist(r4[(i + 1) % 4], west) - math.dist(r4[i], r4[(i + 1) % 4])))
+    order = [r4[(k + 1 + i) % 4] for i in range(4)]
+    z = lambda q: ground_z + h(*q)
+    sag = [([west, order[i], order[i + 1]], (z(west), z(order[i]), z(order[i + 1])), 0) for i in range(3)]
+    assert all(abs(y - z(q)) < 1e-9 for plan_, ys, _i in sag for q, y in zip(plan_, ys)) and mm.iou(ring, [t[0] for t in sag], 0.05) >= 0.999
+    j = judge(sag)
+    assert j["why"] and "drcog318402: 1 built roof triangle(s) do not lie in one fitted plane of its gable" in j["why"], j["why"]
+    assert abs(j["surface_err_m"] - 1.751) < 0.005, j["surface_err_m"]                               # PLAYBOX: 1.751 m
+    assert math.dist(j["surface_err_at"], (-537.195, -264.151)) < 0.01, j["surface_err_at"]          # PLAYBOX: E -537.195, N -264.151
+    assert 0.2 < j["surface_samples_off"] / j["surface_samples"] < 0.35                              # PLAYBOX: 29.8 % over 0.05 m; this fan: 25.7 %
+
+
+def _hip():
+    """a 40 x 20 m hip, eave 5 m, pitch 0.2, as its four planes: the surface is their lower envelope"""
+    e, s, cx, cy = 5.0, 0.2, 100.0, 50.0
+    planes_ = [(cx, cy + 10.0, e, 0.0, -s), (cx, cy - 10.0, e, 0.0, s), (cx + 20.0, cy, e, -s, 0.0), (cx - 20.0, cy, e, s, 0.0)]   # N, S, E, W
+    pt = lambda x, y: (cx + x, cy + y)
+    surf = lambda q: min(h0 + gx * (q[0] - rx) + gy * (q[1] - ry) for rx, ry, h0, gx, gy in planes_)
+    sw, se, ne, nw, r1, r2 = pt(-20, -10), pt(20, -10), pt(20, 10), pt(-20, 10), pt(-10, 0), pt(10, 0)
+    tri = lambda *qs: (list(qs), tuple(30.0 + surf(q) for q in qs), 0)                               # ground at 30 m
+    return planes_, tri, (sw, se, ne, nw, r1, r2)
+
+
+def test_a_hip_the_same_its_six_triangles_pass_and_one_across_a_hip_line_fails():
+    planes_, tri, (sw, se, ne, nw, r1, r2) = _hip()
+    genuine = [tri(sw, se, r2), tri(sw, r2, r1), tri(ne, nw, r1), tri(ne, r1, r2), tri(se, ne, r2), tri(nw, sw, r1)]
+    s = mr.judge_surface(planes_, genuine, 30.0)
+    assert len(s["on"]) == 6 and not s["crossing"] and not s["off"] and abs(s["worst"][0]) <= 1e-9 and s["samples_off"] == 0
+    # every vertex still on the hip, the west face fanned to the FAR ridge end: it crosses both hip lines and the ridge
+    sag = [tri(sw, se, r2), tri(se, ne, r2), tri(ne, nw, r2), tri(nw, sw, r2)]
+    s = mr.judge_surface(planes_, sag, 30.0)
+    assert len(s["on"]) == 3 and len(s["crossing"]) == 1 and not s["off"]
+    err, x, y = s["worst"]
+    assert abs(err - (-4.0 / 3.0)) < 1e-6 and math.dist((x, y), r1) < 1e-6                           # 1.333 m under the near ridge end
+    assert s["crossing"][0][0][0] == [nw, sw, r2] and 0.1 < s["samples_off"] / s["samples"] < 0.3

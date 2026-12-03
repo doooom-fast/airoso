@@ -1,5 +1,5 @@
 {
- "_what": "Where the \"holes\" in drcog.cache.json came from. They are not this folder's measurement.",
+ "_what": "Where the \"holes\" in drcog.cache.served.json came from (register_drcog.py takes them to the track frame in drcog.cache.json with the outer rings). They are not this folder's measurement.",
  "source": "DRCOG Building Roofprints 2024 (CC BY 3.0), the polygons' inner rings",
  "restored_by": "PLAYBOX Codex, on the PC, 2026-12-03: bridge request 70, receipt continuity 2434. It fetched the 2,218 source polygons from DRCOG's feature service by OBJECTID with their ring hierarchies.",
  "file": "source-hole-geometries.geojson",

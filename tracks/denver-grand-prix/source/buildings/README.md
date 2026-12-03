@@ -5,6 +5,10 @@ By claude-dgp-data (Claude Opus 5.5, Mac), 2026-11-25. Kevin asked for "as many 
 - Branch: `claude/dgp-downtown-buildings`, local only, on Drive 2 `9795c929`.
 - Scope: this is a **plan** pass. It produced `source/bespoke/buildings.json`, the file that `tools/author_bespoke_blend.py` "blocks" stands. Nothing has been stood in Blender, exported, gated or installed; that is Codex's lane.
 
+> **2026-12-03: the footprints here are now DRCOG's native rings, in the track frame.** The 11-25 pass took them from the
+> map service as WGS 84, which stands 1.12 m off the road, the aerial and the lidar. See "The frame" below. The counts and
+> tables of this first part are the 11-25 pass's own, made with the rings as served, unless a line says otherwise.
+
 ## Result
 
 **903 buildings (2,203 roof-level polygons) are planned.** Every height is measured: `heights by source {'height': 2203}`, none invented. The tallest is 218.5 m (714 ft, Republic Plaza).
@@ -17,7 +21,9 @@ By claude-dgp-data (Claude Opus 5.5, Mac), 2026-11-25. Kevin asked for "as many 
 | apartments (other Residential) | 62 | 9.6 m | 46.6 m | flat roof with parapet, stucco |
 | industrial (DRCOG Parking Structure) | 33 | 17.7 m | 49.1 m | flat, tilt-up |
 
-**Roof colour class.** Read off the 2023-09-25 NAIP: dark 906, tan 769, white 350, shingle 178.
+**Roof colour class.** Read off the 2023-09-25 NAIP: dark 906, tan 769, white 350, shingle 178 with the rings as served.
+With the native rings (2026-12-03): dark 859, tan 787, white 379, shingle 178; 157 polygons changed class, read 1.12 m from
+where they were read before. The class is a coarse reading either way.
 
 ### By distance from the lap (Drive 2 `gate_centerline`)
 
@@ -83,11 +89,16 @@ They stand, flagged `post_2020` in `drcog.table.json` and in each row's `_h`.
 python -I tracks/denver-grand-prix/source/buildings/drcog_buildings.py --roofprints <BUILDING_ROOFPRINTS.geojson> \
   --lidar <denver-grand-prix/lidar> --road <denver-atlas-fit.npz> --lap tracks/denver-grand-prix/data/gate_centerline.json \
   --out tracks/denver-grand-prix/source/buildings
+# 2026-12-03: the line above writes the table and the AS-SERVED cache (drcog.cache.served.json). The plan's cache is native:
+python tracks/denver-grand-prix/source/buildings/native_roofprints.py tracks/denver-grand-prix <PLAYBOX's native delivery>
+python tracks/denver-grand-prix/source/buildings/check_registration.py tracks/denver-grand-prix
 python tracks/denver-grand-prix/source/buildings/plan_denver.py tracks/denver-grand-prix source/buildings/plan.json
+python tracks/denver-grand-prix/source/buildings/check_against_road.py tracks/denver-grand-prix <out.json> main=<...> pr71=<...>
 python -I tracks/denver-grand-prix/source/buildings/preview_buildings.py tracks/denver-grand-prix source/buildings/plan.json <out>
 ```
 
-Use the lidar venv (laspy, lazrs, pyproj, scipy). The road triangles are the ones the furniture-boundary audit uses.
+Use the lidar venv (laspy, lazrs, pyproj, scipy) for the first line. The road triangles are the ones the furniture-boundary
+audit uses. The other lines need the repo's own environment (shapely for the road check; `--verify-proj` alone needs pyproj).
 
 ## For Codex: standing them
 
@@ -117,45 +128,103 @@ streets' stubs the same way, their widths `[invented]` by class), on main (`d966
 (`834797bf`: the reviewed kerbs of areas 1, 4, 5 and the Kalamath branch's real kerb). Footprints go to the track frame as
 the build puts them there (the centre line file's origin, `scripts.geometry.projection`'s series).
 
-| | main (0.2.0) | PR #71 |
-|---|---|---|
-| Lap points | 2,184 | 2,185 |
-| Polygons touching or overlapping the lap ribbon | 5 | 4 |
-| On a side-street stub only | 0 | 0 |
-| Within 3 m of the ribbon | 34 | 34 |
-| Within 60 m | 513 | 513 |
+| | main (0.2.0) | PR #71 | main, rings as served (superseded) | PR #71, as served (superseded) |
+|---|---|---|---|---|
+| Lap points | 2,184 | 2,185 | 2,184 | 2,185 |
+| Polygons touching or overlapping the lap ribbon | **4** | **4** | 5 | 4 |
+| On a side-street stub only | 0 | 0 | 0 | 0 |
+| Within 3 m of the ribbon | **38** | **39** | 34 | 34 |
+| Within 60 m | **516** | **516** | 513 | 513 |
 
-- **The ones that touch**, by how far they reach into the ribbon: `drcog13631` (building 13256, 64.3 m tall) 0.33 m;
-  `drcog10811` (building 10643, 3.7 m) 0.19 m; `drcog15684` (building 15226, 7.6 m) 0.07 m; `drcog11192` (building 11017,
-  9.1 m) 0.01 m; and on main only `drcog13964` (building 13548, 8.2 m) 0.01 m, which PR #71's kerb clears by 2.9 m. At
-  these sizes it is the ribbon's width against a roofprint drawn at the eave, not a building in the street, but the author
-  refuses a footprint on the paved: each needs a look before it stands.
-- **46 polygons moved by more than 0.5 m** between the two, all further from the road on PR #71: building 13548 by
+The first two columns are the native rings (run 2026-12-03); the last two are the earlier runs, kept to show what changed.
+
+- **The ones that touch**, by how far they reach into the ribbon, the same four on both laps: `drcog13631` (building
+  13256, 64.3 m tall) 0.28 m; `drcog8` (building 9, 5.8 m) 0.13 m on main and 0.15 m on PR #71; `drcog11192` (building
+  11017, 9.1 m) 0.04 m; `drcog16564` (building 16077, 12.2 m) 0.02 m. At these sizes it is the ribbon's width against a
+  roofprint drawn at the eave, not a building in the street, but the author refuses a footprint on the paved: each needs
+  a look before it stands.
+- **What the frame changed.** With the rings as served the list was `drcog13631` 0.33 m, `drcog10811` 0.19 m, `drcog15684`
+  0.07 m, `drcog11192` 0.01 m and, on main only, `drcog13964` 0.01 m. Three of those five no longer touch (`drcog10811`,
+  `drcog15684`, `drcog13964`), two touch that did not (`drcog8`, `drcog16564`), and the tower `drcog13631` still does.
+  PLAYBOX Codex's own measurement of the first five against the exported road MESH with native rings agrees on the three
+  that cleared (0.26 m, 0.94 m and 0.67 m clear) and on the tower (4.4 m² still over the mesh), and has `drcog11192`
+  0.07 m clear where this ribbon has it 0.04 m in: the ribbon is the centre line widened by a width, not the mesh.
+- **46 polygons moved by more than 0.5 m** between the two laps, all further from the road on PR #71: building 13548 by
   1.2–3.1 m (17 polygons, beside the Kalamath branch, whose west kerb came in), building 14352 by 0.9–1.9 m (15),
   building 16059 by 1.6–3.0 m (4, at 142–149 m) and smaller groups. The pilot block is among them: `drcog190`
-  3.81 -> 5.06 m and `drcog103` 9.23 -> 10.16 m (area 1's north kerb). The full list is in `road_check.json`.
-- The held list (`drcog.held.json`) was not re-derived: the five Convention Center polygons over the road have no geometry in
-  the cache, so this check cannot see them. They stay held.
+  3.13 -> 4.36 m and `drcog103` 8.47 -> 9.43 m (area 1's north kerb). With the rings as served those read 3.81 -> 5.06 m
+  and 9.23 -> 10.16 m: the block is 0.7 m nearer Colfax than the first runs said. The full list is in `road_check.json`.
+- The held list (`drcog.held.json`) was not re-derived: the five Convention Center polygons over the road have no row in
+  the cache, so this check cannot see them. They stay held. (The native set has their rings; they are not carried.)
 - **A projection difference in the 11-25 pass's own numbers.** `drcog_buildings.py` and `preview_buildings.py` turn lon/lat
   into metres with a two-term series; the build uses `scripts.geometry.projection`'s. The two differ by 0.87 m in east at the
   lap's west end (1,637 m from the origin) and 0.15 m at its east end. So the table's `lap_distance_m` and `on_road_m2`, and
-  the held test built on them, are off by up to that much far from the origin. The footprints themselves are lon/lat and
-  are not affected; this check uses the build's series.
+  the held test built on them, are off by up to that much far from the origin, on top of the frame. This check uses the
+  build's series.
 
-### Not verified: where the roofprints sit in the road's frame (2026-12-03)
+### The frame: native rings, and the audits' vector as a cross-check (2026-12-03)
 
-The roofprints reached this plan as WGS84 lon/lat from DRCOG's map service (the 11-25 extract) and go to the track frame
-through the build's projection. PLAYBOX Codex has found (bridge note 84) that DRCOG 2024 data taken from that service as
-lon/lat and converted locally lands **−0.869 m east and +0.713 m north (1.12 m)** of its native EPSG:6428 position. Whether
-this plan's roofprints carry that offset against the road and the lidar is being tested in two other lanes: a fit of the
-footprints to the lidar's roof outlines, and an audit of every conversion path. It is not settled, and nothing here is
-shifted.
+**The track frame is NAD83(2011) longitude and latitude written down as WGS 84.** The built road, the 2022 aerial, the
+2020 lidar and the reviewed kerb lines are in it. DRCOG's map service, asked for WGS 84 (`outSR=4326`), takes its native
+EPSG:6428 through NAD83 to ITRF00 (epoch 1997.0), so everything served that way stands **0.866 m west and 0.713 m north**
+of that frame (1.12 m). The 11-25 pass's roofprints came that way. So did the holes PLAYBOX restored and its first roof
+audit.
 
-Until it is, every sub-metre distance of the road check above depends on it: the five polygons that touch the ribbon (by
-0.01–0.33 m) and the 34 within 3 m. A move of that size would change which of them touch. So "it is the ribbon's width
-against a roofprint drawn at the eave" is one reading of the five contacts; the roofprints' registration is another.
-A distance between two things of the same DRCOG source (a roofprint to DRCOG's own edge of pavement, a hole inside its
-roofprint) does not depend on it.
+**What the plan uses now: DRCOG's native rings.** PLAYBOX Codex fetched all 2,218 roofprints with their 213 holes in the
+service's native spatial reference (bridge request 94, delivery continuity 2497): each ring as state-plane feet and as a
+track-frame copy made with the inverse Lambert projection and no datum shift. `native_roofprints.py` writes
+`drcog.cache.json` from them, and every row says so: `"frame": {"served_as": "track-frame", "how": "DRCOG native
+EPSG:6428, no datum shift (drcog.native.provenance.json)"}`. The delivery is not in the repo (4.0 MB, another agent's
+work); `drcog.native.provenance.json` names its six files by sha256 and the step refuses any other file. DRCOG Building
+Roofprints 2024, CC BY 3.0.
+
+| File | What it is |
+|---|---|
+| `drcog.cache.json` | the plan's source: 2,206 rows, native rings in the track frame, 197 holes in 152 rows, a `frame` on every row |
+| `drcog.cache.served.json` | the 11-25 pass's rings **as served**, kept as fetched (the file that was `drcog.cache.json` until now, byte for byte) |
+| `drcog.native.provenance.json` | whose the native rings are, the six sha256 values, the conversion, the checks made here |
+| `drcog.registration.json` | the vector between the two placements and its evidence. **Not used to write anything** |
+| `native_roofprints.py` | the source step: delivery -> `drcog.cache.json` (`--check` reproduces it, `--verify-proj` re-projects every vertex) |
+| `check_registration.py` | the cross-check: the as-served rings moved by the vector against the native rings |
+
+**The cross-check.** The vector is independent of the native fetch, so it tests it. Every vertex of every as-served ring,
+moved +0.866 m east and −0.713 m north, against the native vertex of the same index, outer rings and holes:
+
+| Vertices | Distance: median | p95 | Largest | East, vector minus native | North | Over 3 cm |
+|---|---|---|---|---|---|---|
+| 46,467 in 2,206 rows | 1.1 cm | 1.4 cm | **1.4 cm** | 0.0 cm (0 to 0.9) | 1.1 cm (0 to 1.1) | **0** |
+
+Both files hold 7 decimals of a degree (about a centimetre), so a difference is zero or one step. Also checked here: no
+row missing from the native set, no ring with a different vertex count, every Building_ID and height equal to
+`drcog.table.json`'s; the native set's 12 polygons with no row are exactly the 12 held ones; and the delivery's track-frame
+copy of all 51,618 vertices is within 0.000001 m of this Mac's own inverse projection of the state-plane ring
+(EPSG:6428 to EPSG:6318: the projection alone). `tests/tools/test_denver_buildings_frame.py` (13 tests) runs the
+cross-check on the committed files and shows it catches one ring left as served (1.12 m) or nudged by hand (17 cm).
+
+**The evidence for the vector** (all in `drcog.registration.json`):
+
+| Who | How | Served minus true, east / north |
+|---|---|---|
+| The Mac lane's registration audit | DRCOG's 2024 edge of pavement against the lidar's kerb faces, 837 stations of all bearings; the server's nominal shift at the origin | −0.82 ± 0.03 / +0.81 ± 0.03 m measured; **−0.866 / +0.713 m** nominal |
+| PLAYBOX Codex's native audit | 639 paired vertices of four other DRCOG layers, served against native | −0.869 / +0.713 m on the grid = −0.865 / +0.718 m in true east and north |
+| PLAYBOX Codex's native roofprints | all 2,218 roofprints, served against native | −0.869 / +0.713 m on the grid, every polygon within 0.001 ft |
+| The roof-forms lane, from the buildings themselves | as-served roofprints fitted to the lidar's roof outlines (68 buildings) and to the aerial's roof edges (26) | −0.90 / +1.03 m and −0.80 / +0.80 m |
+
+East agrees to centimetres across all four. North runs 0.1–0.3 m larger in the two fits to buildings, inside their
+building-to-building spread; the audits' vector stands, and the plan does not depend on it.
+
+**What changed in the plan.** Every one of the 44,183 planned vertices moved 0.857–0.866 m east and 0.711–0.722 m south.
+`source/bespoke/buildings.json` was regenerated by `plan_denver.py` from the native cache: the same 2,203 keys in the same
+order, each `footprint_lonlat` equal to its cache ring. Besides the footprints, 157 rows changed roof colour class (above),
+and the planner's `[invented]` class fields moved on a handful (5 ridge heights by 0.1 m, 2 wall heights and form notes, 3
+class notes), which must not be stood anyway.
+
+**What still carries the old frame.**
+- `drcog.table.json`: its lidar readings, `lap_distance_m`, `on_road_m2` and the held test were made by the 11-25 pass with
+  the rings as served, 1.12 m off the lidar and the road. Not re-run. DRCOG's own height and ground are attributes and do
+  not depend on it.
+- The "By distance from the lap" table at the top, for the same reason.
+- PLAYBOX's FIRST roof audit (below). It has been reissued on the native rings; the reissue is what counts.
 
 ### Heights, re-read from the table (not re-measured)
 
@@ -177,76 +246,81 @@ Sherman) and five towers:
 DRCOG's ground for a building (`ground_ft`, whole feet, "the common lowest point") against the lidar's ground ring median
 over the 1,082 agreeing polygons: −2.19 / −0.44 / +0.04 m at p10 / p50 / p90, as a lowest point against a median should be.
 
-Not re-verified on this Mac: no lidar was re-read here on 2026-12-02 (the numbers above are the 11-25 pass's own; the
-audit below is the independent re-measurement), the roofprint extract was not re-hashed against DRCOG here, and the
-licence line (CC BY 3.0) is the 11-25 pass's record.
+Not re-verified on this Mac: no lidar was re-read here (the numbers above are the 11-25 pass's own, **read inside the
+rings as served, 1.12 m off the lidar**; the reissued audit below is the independent re-measurement inside the native
+rings), and the licence line (CC BY 3.0) is the 11-25 pass's record.
 
-### An independent roof audit (PLAYBOX Codex, 2026-12-02)
+### An independent roof audit (PLAYBOX Codex; reissued on the native rings, 2026-12-03)
 
-After this plan was carried, PLAYBOX Codex re-measured it on the PC against the FULL `CO_DRCOG_2_2020` lidar (234 EPT
-nodes, 66.2 MB, 4.72 M points; this Mac holds only the ±60 m corridor) and DRCOG's original 2024 polygons fetched by
-OBJECTID with their holes. Bridge request 45; receipt `playbox.windows_roof_audit_20261202` on codex-continuity. Its tables
-are not in this repository (another agent's work, and 301 kB): `roof-levels.csv`, sha256
-`9d830940e8378afdaf52fd8d10bf56f30754c4433bcd571aa2b7a6cd71f956f5`; `receipt.json`, sha256
-`ce84b248816ce7c9a72a6b89b5fda0aca0070a8130ea218acb2f88e7854a98cf`. It pinned this plan at `d2da1eab` and checked each
-polygon's building id, height and outer ring against `drcog.cache.json`.
+PLAYBOX Codex measured this plan on the PC against the FULL `CO_DRCOG_2_2020` lidar (4.72 M points; this Mac holds only
+the ±60 m corridor): per polygon, heights over a local ground ring, a plane fit for the roof form, and an edge-rim test.
 
-Scope: 874 roof-level polygons in 212 buildings: every roof of the 157 lap-fronting buildings, plus everything not held
-within 60 m of the lap.
+- **The first run** (bridge request 45; `roof-levels.csv` sha256 `9d830940e8378afdaf52fd8d10bf56f30754c4433bcd571aa2b7a6cd71f956f5`)
+  sampled the lidar inside the rings as served, 1.12 m off. **Superseded.**
+- **The reissue** (bridge note 98, continuity 2504) is the same audit inside the native rings, with the same thresholds
+  and the same 874 polygons: `roof-levels.csv` sha256 `d8e4af89a616b4c1cf21a6e4bc6a79cc4c068fe1dc3689d1b3f6a525aa50eb83`,
+  `roof-review-list.csv` sha256 `aa3df858e699454ac0f854b62e7069b15de22f8080496e6810cb5e46ad86dbe2`, and
+  `native-changes.csv` (every old and new row) sha256 `b9bbd3c71609207ee2ce362cc76f22136de0b5ca379b51eebe9516d8131c4f0f`.
+  **93 height verdicts, 75 roof forms and 180 rim readings changed.** The rim test, made at the edge, moved most.
 
-| | Polygons |
-|---|---|
-| Height agrees (p95 within the larger of 2.5 m and 12 %) | 636 |
-| Lidar high | 124 |
-| Lidar low | 47 |
-| No corresponding roof in 2020 | 28 |
-| Not covered (too few points or too little support) | 39 |
-| **Carrying a height, form or source hold** (its `roof-review-list.csv`) | **397** |
+Its tables are not in this repository (another agent's work). Scope: 874 roof-level polygons in 212 buildings: every roof
+of the lap-fronting buildings, plus everything not held within 60 m of the lap.
 
-| Roof form, by plane fit | Polygons | | Edge rim | Polygons |
-|---|---|---|---|---|
-| flat / low-slope (under 5°) | 606 | | no continuous rim resolved | 466 |
-| mixed / unresolved | 126 | | uncertain | 317 |
-| unresolved | 67 | | partial / uncertain | 84 |
-| pitched | 43 | | **supported raised rim** | **7** |
-| multi-facet pitched | 32 | | | |
+| | Reissued | First run |
+|---|---|---|
+| Height agrees (p95 within the larger of 2.5 m and 12 %) | 693 | 636 |
+| Lidar high | 53 | 124 |
+| Lidar low | 63 | 47 |
+| No corresponding roof in 2020 | 29 | 28 |
+| Not covered (too few points or too little support) | 36 | 39 |
+| **Carrying a height, form or source hold** (its `roof-review-list.csv`) | **319** | 397 |
 
-What that means for standing these buildings:
-- **No default parapet anywhere.** Seven polygons have a measured raised rim (0.25–0.46 m). The planner's 0.7 m parapet on
+| Roof form, by plane fit | Reissued | First run | | Edge rim | Reissued | First run |
+|---|---|---|---|---|---|---|
+| flat / low-slope (under 5°) | 650 | 606 | | no continuous rim resolved | 443 | 466 |
+| mixed / unresolved | 95 | 126 | | uncertain | 287 | 317 |
+| unresolved | 67 | 67 | | partial / uncertain | 122 | 84 |
+| pitched | 40 | 43 | | **supported raised rim** | **22** | 7 |
+| multi-facet pitched | 22 | 32 | | | | |
+
+What that means for standing these buildings (the reissue's numbers):
+- **No default parapet anywhere.** 22 polygons have a measured raised rim (0.20–0.87 m). The planner's 0.7 m parapet on
   1,669 commercial polygons has no measurement behind it.
-- **A roof is flat only where it was measured flat.** 268 audited polygons are not: pitched, multi-facet, mixed or unresolved.
+- **A roof is flat only where it was measured flat.** 224 audited polygons are not: pitched, multi-facet, mixed or unresolved.
   For a pitched roof DRCOG's height is the highest point, so a flat top there stands the walls too tall.
 - **Against the 2,203 planned rows:** 863 are in the audit (its other 11 are held polygons with no row here). Of those,
-  386 carry a hold and need a look before they stand; 477 agree with no hold, 439 of them measured flat. The other 1,340
-  planned rows have no audit at all.
+  308 carry a hold and need a look before they stand; 555 agree with no hold, 515 of them measured flat. 36 of those 515
+  have a hole in the source, which a measured block holds for its own reason. The other 1,340 planned rows have no audit
+  at all. (First run: 386 held, 477 agree with no hold, 439 of them flat.)
 - The audit's heights are over a local ground ring (class-2 median, 1–15 m outside), not DRCOG's common lowest ground.
   The ring's own spread (p90 − p10) is 0.63 m at the median and over 2 m on 83 polygons: on sloping ground, read the spread
   before comparing a height.
 
-**Holes: carried on 2026-12-03.** The buildings-cache schema keeps a polygon's outer ring, so the 11-25 cache lost every
-inner ring: a podium's cutout where its tower stands, a courtyard, a light well. They are back as data, in
-`drcog.cache.json` itself: a row with holes has `"holes"`, a list of rings.
+**Holes: they come with the native rings.** The buildings-cache schema keeps a polygon's outer ring, so the 11-25 cache
+lost every inner ring: a podium's cutout where its tower stands, a courtyard, a light well. They are data in
+`drcog.cache.json`: a row with holes has `"holes"`, a list of rings, in the track frame like its outer ring.
 
-- **Whose they are.** DRCOG Building Roofprints 2024 (CC BY 3.0). PLAYBOX Codex restored them from DRCOG's feature service
-  by OBJECTID (bridge request 70, receipt continuity 2434); its `source-hole-geometries.geojson` has sha256
-  `94cd49b736e0459906e36a0d6b0658a667f27583a1a56ae51ed7118ad6166d45`. `drcog.holes.provenance.json` records that, and
-  `carry_holes.py` is how they were written in.
+- **Whose they are.** DRCOG Building Roofprints 2024 (CC BY 3.0), from PLAYBOX Codex's native fetch
+  (`drcog.native.provenance.json`). They were first carried on 2026-12-03 from PLAYBOX's earlier restoration by OBJECTID
+  (bridge request 70; `source-hole-geometries.geojson`, sha256 `94cd49b736e0459906e36a0d6b0658a667f27583a1a56ae51ed7118ad6166d45`),
+  which was as served: those are the holes in `drcog.cache.served.json`, written by `carry_holes.py` and recorded in
+  `drcog.holes.provenance.json`. The two fetches agree: the cross-check above covers every hole vertex.
 - **How many.** 197 holes in 152 cache rows, 47,553 m² of void in the track's projection. The whole source has 213 holes in
-  156 polygons (PLAYBOX: about 51,486 m² in UTM 13N); the other 4 polygons are held ones with no cache row. 94 of the 152
-  are outside the roof audit's 874 polygons, so screening by the audit alone would miss them.
-- **Checked here.** Each OBJECTID is a cache row of the same Building_ID; each restored exterior is the cache's outer ring
-  (least IoU 0.9991); each hole lies inside it. Against the second copy of the source on this Mac (Codex's 11-25 extract),
-  all 152 agree in ring count and in every hole's area within 0.05 m².
-- **Nothing else moved.** No row changes apart from the new key, and `plan_denver.py` still writes the same
-  `buildings.json` (the planner does not read holes).
+  156 polygons; the other 4 polygons are held ones with no cache row. 94 of the 152 are outside the roof audit's 874
+  polygons, so screening by the audit alone would miss them.
 - **What reads them.** `check_against_road.py` cuts them out of the polygon it judges; the road reaches into no hole on
-  either lap. A measured block (`tools/measured_massing.py`, the pilot's PR) HOLDS a polygon with a hole: the author
-  stands an outer ring only, so it would roof the hole over. It stands only with a named reason, for example a cutout
-  that a tower's own row fills.
+  either lap. The planner does not read them. A measured block (`tools/measured_massing.py`, the pilot's PR) HOLDS a
+  polygon with a hole: the author stands an outer ring only, so it would roof the hole over. It stands only with a named
+  reason, for example a cutout that a tower's own row fills.
 - None of the pilot block's four roofprints has a hole.
 
-### Reproduced on main
+### Reproduced
 
-`plan_denver.py` run on main (`d9666378`) from `drcog.cache.json` and the 2023-09-25 NAIP crop writes a file identical to the
-carried `source/bespoke/buildings.json` (2,203 rows; 3 left out as under 4 m²). `tests/tools/test_plan_buildings.py`,
-`test_house_gate.py` and `test_circuit_buildings.py` pass (40 tests).
+- `plan_denver.py` run on main (`d9666378`) from the as-served cache and the 2023-09-25 NAIP crop wrote a file identical to
+  the carried 11-25 `source/bespoke/buildings.json` (2,203 rows; 3 left out as under 4 m²). That was the check that the
+  carry lost nothing.
+- 2026-12-03: `native_roofprints.py <track> <delivery> --check` reproduces `drcog.cache.json` from PLAYBOX's delivery byte
+  for byte; `plan_denver.py` from that cache and the same NAIP crop writes the `buildings.json` here; and
+  `check_against_road.py` writes the `road_check.json` here.
+- `tests/tools/test_denver_buildings_frame.py` (13), `test_plan_buildings.py`, `test_house_gate.py` and
+  `test_circuit_buildings.py` pass (53 tests).

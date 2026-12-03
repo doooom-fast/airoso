@@ -1,0 +1,12 @@
+{
+ "_what": "Where the \"holes\" in drcog.cache.json came from. They are not this folder's measurement.",
+ "source": "DRCOG Building Roofprints 2024 (CC BY 3.0), the polygons' inner rings",
+ "restored_by": "PLAYBOX Codex, on the PC, 2026-12-03: bridge request 70, receipt continuity 2434. It fetched the 2,218 source polygons from DRCOG's feature service by OBJECTID with their ring hierarchies.",
+ "file": "source-hole-geometries.geojson",
+ "sha256": "94cd49b736e0459906e36a0d6b0658a667f27583a1a56ae51ed7118ad6166d45",
+ "rows_with_holes": 152,
+ "holes": 197,
+ "void_area_m2": 47552.8,
+ "checked_here": "each OBJECTID is a cache row of the same Building_ID; each exterior is the cache's outer ring (least IoU 0.9991, floor 0.995); each hole lies inside it",
+ "not_carried": "4 source polygons with holes are not cache rows (held polygons have no row): the restoration's hole-ledger.csv lists all 156 with 213 holes"
+}

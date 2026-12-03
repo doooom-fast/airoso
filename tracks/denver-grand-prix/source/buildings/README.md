@@ -505,7 +505,7 @@ built road ribbon on this base (main's road).
 - **Colliders.** A row within 60 m of the lap carries a collider; the gate requires one within 50 m. The terrain under
   these buildings is the 10 m grid, whose triangles reach 14.2 m on an edge, so each group declares the pilot's
   `collider_tri_m` 14.5. Rows past 60 m (all of buildings 1112, 1420, 12389 and 328189, and the far roofprints of 2077
-  and 329802: 16 of the 68 rows) stand as walls and roof with no collider.
+  and 329802: 17 of the 68 rows) stand as walls and roof with no collider.
 - **Roof colour classes** white, tan and dark are bound (`ROOFTOP_WHITE`, `ROOFTOP_TAN`, `ROOFTOP_DARK` in
   `texture_overrides` and `ship.json`). The plan's fourth class, shingle, is not, which leaves building 330860 out.
 - **What is not here:** facades, parapets and rooftop plant, the ground between kerb and wall, any pitched or stepped

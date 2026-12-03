@@ -1,0 +1,49 @@
+{
+ "_what": "The vector between DRCOG's map service's WGS 84 placement and the track frame, with its evidence. The plan does NOT use it: drcog.cache.json holds natively fetched rings (native_roofprints.py), which need no shift. The vector is kept as the independent cross-check: check_registration.py moves every as-served ring by it and compares it with the native ring.",
+ "served_as": "drcog-map-service-wgs84",
+ "served_frame": "WGS 84 longitude and latitude as DRCOG's map service returns them (outSR=4326). The server takes its native EPSG:6428 (NAD83(2011) Colorado Central, US ft) through NAD83 to ITRF00, seven parameters, epoch 1997.0.",
+ "track_frame": "NAD83(2011) longitude and latitude written down as WGS 84. The built road, the 2022 aerial, the 2020 lidar and the reviewed kerb lines are in it.",
+ "operation": "translate: every vertex moves east_m east and north_m north in the track's local east/north plane (metres per degree from scripts.geometry.projection at the track origin's latitude, the build's own series), then longitude and latitude are rounded to 7 decimals, as the source has them. At 7 decimals every vertex moves +0.8657 m east, -0.7106 m north.",
+ "east_m": 0.866,
+ "north_m": -0.713,
+ "origin_lon_lat": [
+  -104.9849,
+  39.7401
+ ],
+ "applies_to": {
+  "file": "source/buildings/drcog.cache.served.json",
+  "sha256": "ea259df6eb5334fdce8a6d0a753a2645cf71867185601e5de791904d797fd054",
+  "fields": [
+   "geom",
+   "holes"
+  ],
+  "rows": 2206,
+  "_what": "the as-served rings the 11-25 pass fetched, kept as fetched (with the as-served holes PLAYBOX restored, carry_holes.py)"
+ },
+ "evidence": [
+  {
+   "who": "the Mac lane's registration audit, 2026-12-03 (REGISTRATION-AUDIT.md with analysis/reg_test.py; not in the repo)",
+   "sha256": "98bcfb285501792cf362af8e2b92ad6c70d01cb0bdc73674fbe899e0ae0e7dcc",
+   "finding": "DRCOG's boundary as served stands -0.82 +- 0.03 m east, +0.81 +- 0.03 m north of the lidar's kerb faces over 837 stations of all bearings (1.15 m). The server's nominal NAD83 to ITRF00 shift at the origin is -0.866 m east, +0.713 m north. Placed natively, the same boundary is within the test's 0.2 m floor of the lidar. The lidar and the 2022 aerial are in one frame (0.2 m, north only)."
+  },
+  {
+   "who": "PLAYBOX Codex's native audit, 2026-12-02 (native-audit.json, denver_pr71_native_EOP_20261202; not in the repo)",
+   "sha256": "8a320dc702a0efb2953664d137c83cc93bef92cfbf48aede41ee77068c3c6055",
+   "finding": "639 paired vertices of four DRCOG 2024 layers (edge of pavement 215, sidewalks 222, driveways 177, ramps 25), served minus native in EPSG:6428: median -2.852 US ft east, +2.340 US ft north (-0.869 m, +0.713 m on the grid), every pair within 0.028 ft east and 0.037 ft north of each other. The grid's convergence here (about 0.33 degrees) turns that into -0.865 m east, +0.718 m north in true east and north: the two audits agree within 5 mm."
+  },
+  {
+   "who": "PLAYBOX Codex's native roofprint delivery, 2026-12-03 (roofprints-native-manifest.json; bridge request 94)",
+   "sha256": "709440e9cb1e2ba77e697a770518a138b9c0b4e242ea776a7d1110648a826548",
+   "finding": "On the roofprint layer itself, all 2,218 polygons: served minus native on the EPSG:6428 grid, median -2.851 US ft east, +2.341 US ft north (-0.869 m, +0.713 m), every polygon within 0.001 ft of that."
+  },
+  {
+   "who": "the roof-forms lane (branch claude/dgp-city-roof-forms-20261203), 2026-12-03; figures as reported to this lane, not re-run here",
+   "finding": "From the buildings themselves, trusting no transformation: the as-served roofprints fit the lidar's roof outlines best moved +0.90 m east, -1.03 m north (68 buildings), and the 2022 aerial's roof edges moved +0.80 m east, -0.80 m north (26). East matches the audits to centimetres; north runs 0.1-0.3 m larger, inside the building-to-building spread. The audits' vector stands."
+  },
+  {
+   "who": "this folder's cross-check (check_registration.py), 2026-12-03",
+   "finding": "See drcog.native.provenance.json, cross_check_vector_against_native: every vertex of every as-served ring, moved by this vector, lies within 1.5 cm of the same vertex of the native ring."
+  }
+ ],
+ "used_for": "the cross-check only (check_registration.py, tests/tools/test_denver_buildings_frame.py). No file in this folder is written from it."
+}

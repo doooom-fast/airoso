@@ -1,0 +1,140 @@
+{
+ "_what": "Where the rings in drcog.cache.json come from. They are DRCOG's own, fetched natively by PLAYBOX Codex; they are not this folder's measurement. native_roofprints.py reads the delivery and refuses a file that is not one of the six named here.",
+ "source": "DRCOG Building Roofprints 2024 (CC BY 3.0), https://data.drcog.org/MapDetail/building-roofprints-2024",
+ "native_source": "DRCOG RDC planimetrics_2024_building_roofprints_total/MapServer/0, f=json, native spatial reference; raw ESRI ring winding and areas validated prior to grouping. All holes belong to explicit Polygon parts. Exact source field names retained. Bldg_Height is feet.",
+ "native_crs": "EPSG:6428: NAD83(2011) / Colorado Central, US survey feet",
+ "fetched_by": "PLAYBOX Codex, on the PC, 2026-12-03 (its files are stamped 20261202): bridge request 94, delivery continuity 2497. All 2,218 roofprints of 908 buildings, 2,431 rings, 213 of them holes.",
+ "files": [
+  {
+   "file": "roofprints-native-01.json",
+   "sha256": "27875a87d3b873cb71c5a2db469ef2ab83355db3b615e2bf9cd626b640c9157d",
+   "bytes": 907199,
+   "features": 450,
+   "object_ids": [
+    1,
+    7994
+   ]
+  },
+  {
+   "file": "roofprints-native-02.json",
+   "sha256": "898a3f45b3066912957a44d3d7165409be08f2efa964f6139e09cfbaf1079bc1",
+   "bytes": 658804,
+   "features": 450,
+   "object_ids": [
+    7995,
+    12182
+   ]
+  },
+  {
+   "file": "roofprints-native-03.json",
+   "sha256": "a516eab40544e99c4f50a74f5074100dfad2cd75291b6a68924856540da08436",
+   "bytes": 676099,
+   "features": 450,
+   "object_ids": [
+    12184,
+    17303
+   ]
+  },
+  {
+   "file": "roofprints-native-04.json",
+   "sha256": "05b284ab5eb2ddef591b05eac8f456a7cc9269ea1e7273c355bb8e38992399a7",
+   "bytes": 757958,
+   "features": 450,
+   "object_ids": [
+    17349,
+    318856
+   ]
+  },
+  {
+   "file": "roofprints-native-05.json",
+   "sha256": "519cdb5eb4c13f01e575bd7178e4b49c5c8ea68dbbb6ea3650c371315f658353",
+   "bytes": 1041503,
+   "features": 418,
+   "object_ids": [
+    318857,
+    1459569
+   ]
+  },
+  {
+   "file": "roofprints-native-manifest.json",
+   "sha256": "709440e9cb1e2ba77e697a770518a138b9c0b4e242ea776a7d1110648a826548",
+   "manifest": true
+  }
+ ],
+ "track_frame": {
+  "origin_lon_lat": [
+   -104.9849,
+   39.7401
+  ],
+  "metres_per_degree": [
+   85716.69245031991,
+   111029.64766295595
+  ],
+  "is": "NAD83(2011) longitude and latitude written down as WGS 84: the built road, the 2022 aerial, the 2020 lidar and the reviewed kerb lines are in it",
+  "native_to_track": "Inverse of PLAYBOX null-shift 4326\u21926428 LCC pipeline, followed by lapgeo.en. Track axes E,N metres. Geometry source native EPSG:6428 NAD83(2011), Colorado Central, US survey feet. Height difference is vertical, feet converted to metres with 0.3048.",
+  "operation": "Inverse of NAD83(2011) to WGS 84 (1) + SPCS83 Colorado Central zone (US survey foot) (with axis order normalized for visualization)",
+  "pipeline": "proj=pipeline step proj=unitconvert xy_in=deg xy_out=rad step proj=lcc lat_0=37.8333333333333 lon_0=-105.5 lat_1=39.75 lat_2=38.45 x_0=914401.828803658 y_0=304800.609601219 ellps=GRS80 step proj=unitconvert xy_in=m xy_out=us-ft",
+  "_pipeline": "the projection alone (no datum shift step), run backwards from the state-plane feet; PROJ 9.8.1, pyproj 3.8.0"
+ },
+ "served_minus_native_on_this_layer": {
+  "n": 2218,
+  "median_us_ft": [
+   -2.8511687670834363,
+   2.340648337965831
+  ],
+  "min_us_ft": [
+   -2.8516537938266993,
+   2.3401838985737413
+  ],
+  "max_us_ft": [
+   -2.8505986435338855,
+   2.3410509610548615
+  ],
+  "_what": "PLAYBOX's own measurement on all 2,218 roofprints: where the service's WGS 84 placement stands from the native one, on the state-plane grid (east, north)"
+ },
+ "attributes": "key, class tag, height and source line of each row are the 11-25 pass's (drcog.cache.served.json); only the rings are from the native set. The native set's Building_ID and height are checked against drcog.table.json for every row.",
+ "audit_status": "2368 used the service WGS84 placements. Recheck planned on original native coordinates. Keep per-roof source-relative verdicts provisional until that release.",
+ "_audit_status": "PLAYBOX's words in the delivery's manifest about its first roof audit (bridge request 45): it sampled the lidar inside the as-served placements. PLAYBOX has since REISSUED the audit on these native rings (bridge note 98, continuity 2504; roof-levels.csv sha256 d8e4af89a616b4c1cf21a6e4bc6a79cc4c068fe1dc3689d1b3f6a525aa50eb83), which supersedes the first. The 11-25 pass's own lidar readings in drcog.table.json were made inside the as-served rings and are not re-run.",
+ "taken_here": {
+  "rows": 2206,
+  "holes": 197,
+  "rows_with_holes": 152,
+  "not_rows": [
+   7312,
+   7317,
+   7328,
+   7329,
+   7331,
+   322985,
+   322986,
+   322987,
+   322988,
+   323162,
+   1459099,
+   1459535
+  ],
+  "_not_rows": "object ids in the native set with no row: the held polygons (drcog.held.json)"
+ },
+ "cross_check_vector_against_native": {
+  "rows": 2206,
+  "vertices": 46467,
+  "distance_m": {
+   "median": 0.0111,
+   "p95": 0.014,
+   "p99": 0.014,
+   "max": 0.014
+  },
+  "east_m": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.0086
+  },
+  "north_m": {
+   "median": 0.0111,
+   "min": 0.0,
+   "max": 0.0111
+  },
+  "over_tolerance": 0,
+  "tolerance_m": 0.03
+ }
+}

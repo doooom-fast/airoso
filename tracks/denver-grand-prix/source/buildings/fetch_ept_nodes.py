@@ -1,4 +1,5 @@
-"""Fetch and verify the lidar nodes of lidar_nodes.json (USGS 3DEP, public domain). Standard library only.
+"""Fetch and verify the lidar nodes of lidar_nodes.json (USGS 3DEP, public domain). Standard library and the repo's own
+scripts/tls.py (the HTTPS rule: certificate verification by the operating system where it can, never off).
 
     python -I fetch_ept_nodes.py lidar_nodes.json <dir>
 
@@ -14,6 +15,9 @@ import sys
 import time
 import urllib.request
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
+from scripts.tls import https_context  # noqa: E402
 
 PAUSE_S = 0.2
 TRIES = 3
@@ -38,7 +42,8 @@ def main(argv) -> int:
         data = None
         for t in range(TRIES):
             try:
-                with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "python-urllib"}), timeout=60) as r:
+                with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "python-urllib"}), timeout=60,
+                                            context=https_context()) as r:
                     data = r.read()
                 break
             except Exception as e:  # noqa: BLE001  (a retry, then the node is listed as failed)

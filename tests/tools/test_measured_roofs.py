@@ -260,6 +260,7 @@ def test_nothing_built_is_said():
 import json  # noqa: E402
 import tempfile  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))   # tests/run_tests.py loads a file by path: its folder is not on the path
 import building_gate as gate  # noqa: E402
 import test_measured_massing as tm  # noqa: E402  (its synthetic authority tables and frame)
 

@@ -301,6 +301,10 @@ built ground, the neutral plain concrete. A held row is not stood unless the con
   `1WALL_TILTUP`) bind `concrete_plain_diffuse.jpg` with `concrete_plain_normal.jpg`; the roof (row `ROOFTOP_TAN`) binds
   `roof_tan_diffuse.jpg`. All three are in `texture_overrides` and in `ship.json` `sync_in.assets`. A build without one of
   them stops (the sync, the author's refusal, or the `textures` gate); it does not fall back on another texture.
+- **Registration is not verified, and the gate cannot see it.** Where the roofprints sit in the road's frame is open (the
+  section "Not verified: where the roofprints sit in the road's frame" above). The gate compares the build with the rows,
+  and both carry the same lon/lat, so a block about a metre off the road still reads IoU 1.0. The three built roofprints
+  may be that far from where they belong against the kerb. Nothing is shifted.
 - The roof colour class is one of three (white, tan, dark).
 - None of the four roofprints has a hole in the source.
 - Facades, parapets, cornices, pediments and the ground between kerb and wall are not built.

@@ -121,6 +121,9 @@ nothing more (`tools/measured_massing.py`):
 - **Every texture is named by the track.** Walls and collider: the neutral concrete. A roof: its colour class's own diffuse
   (`ROOFTOP_TAN` -> `roof_tan_diffuse.jpg`). Each is in `texture_overrides` and in `ship.json` `sync_in.assets`, so a build
   without the file stops; it does not fall back on the engine's asset set.
+- **The gate cannot see registration.** It compares the build with the rows, and both carry the tables' lon/lat. Tables that
+  sit off the road's frame build a block that is off by the same vector and still reads IoU 1.0. Check a source's
+  registration to the road frame (its native CRS against the lon/lat it was served in) before pinning it.
 - **It is gated against its source** by `tools/building_gate.py` (chain step `buildings_source`): the authority and the
   rows; footprint IoU and roof height per row; each building's own walls and its own collider round its outline, and built
   ground no coarser than the group's `collider_tri_m` under that collider; no wall on a road or kerb; no roof no row

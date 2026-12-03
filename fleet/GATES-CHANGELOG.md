@@ -34,6 +34,12 @@ named file (walls and collider: the neutral concrete; a roof: its colour class's
 ran on an engine checkout without two stock textures; named by the track and synced in by its `ship.json`, a missing file
 stops the chain at the sync or at the `textures` gate instead of falling back.
 
+**Blind to, by design: registration.** The gate compares the built scene with the rows, and the rows carry their footprints
+as lon/lat from the pinned tables. If the tables sit off the road's frame (for Denver's roofprints a suspected −0.869 m east,
++0.713 m north is under test: PLAYBOX Codex, bridge note 84), every row and every built wall is off by the same vector and
+the gate still reads IoU 1.0. Only a shift large enough to put a wall on a built road or kerb shows, in the road check.
+Where a table sits in the road's frame is settled before it is pinned; the build cannot be compared against itself to find it.
+
 Proven: `tests/tools/test_measured_massing.py` (63 tests), with one test per control (`test_control_1_` .. `test_control_4_`)
 and one per new refusal. On Denver's rows each control now fails with its own message: "row drcog999 ... is not a roofprint
 of the declared buildings", "row drcog188: building 174, the tables say 173", "roofprint drcog103 of building 96 is not in

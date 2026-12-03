@@ -1,0 +1,122 @@
+"""Denver GP buildings against the road as it is drawn now: every planned roof-level polygon's least distance to the
+carriageway edge, on one or more versions of the lap.
+
+    python tracks/denver-grand-prix/source/buildings/check_against_road.py <track-dir> <out.json> \
+        <label>=<centerline.local.json>[,<connectors.local.json>] [<label>=...]
+
+The road here is the built ribbon: the centre line of data/centerline.local.json (points_xyz_m = east, up, north in
+the track frame) widened by half of widths_m each side, and each side street's stub of data/connectors.local.json the
+same way (those widths are [invented] by class, mouth_stubs.py says so). A raised median lies inside the ribbon, so a
+footprint on a median is a footprint on the road here. Footprints are source/bespoke/buildings.json (planned) and
+source/buildings/drcog.held.json's keys looked up in drcog.table.json are NOT geometry: held polygons have none in the
+cache and are not judged.
+
+Per polygon and version: `lap_m`, the least distance from its outline to the lap ribbon's edge (negative = inside the
+ribbon by that much), `stub_m` the same for the nearest side-street stub. Reported: every polygon with either under
+TOUCH_M, and every polygon whose `lap_m` differs by more than MOVED_M between two versions (only where either is under
+NEAR_M: far blocks do not care which kerb moved).
+"""
+from __future__ import annotations
+
+import json
+import math
+import sys
+from pathlib import Path
+
+from shapely.geometry import LineString, Polygon
+from shapely.ops import unary_union
+
+LON0, LAT0 = -104.9849, 39.7401                       # the track's ENU origin (centerline.local.json)
+MLAT = 111132.92 - 559.82 * math.cos(2 * math.radians(LAT0))
+MLON = 111412.84 * math.cos(math.radians(LAT0))
+TOUCH_M = 0.0     # at or under this: the outline touches or overlaps the road
+NEAR_M = 150.0    # [invented] the MOVED list looks only this near
+MOVED_M = 0.5     # the brief's: a change of more than this between two versions is listed
+
+
+def ribbon(points, widths):
+    """the ribbon's polygon: one quad per segment, unioned (a closed lap's last point repeats its first)"""
+    quads = []
+    for (a, wa), (b, wb) in zip(zip(points, widths), zip(points[1:], widths[1:])):
+        dx, dz = b[0] - a[0], b[2] - a[2]
+        n = math.hypot(dx, dz)
+        if n < 1e-6:
+            continue
+        nx, nz = -dz / n, dx / n
+        q = Polygon([(a[0] + nx * wa / 2, a[2] + nz * wa / 2), (b[0] + nx * wb / 2, b[2] + nz * wb / 2),
+                     (b[0] - nx * wb / 2, b[2] - nz * wb / 2), (a[0] - nx * wa / 2, a[2] - nz * wa / 2)])
+        if q.is_valid and q.area > 0:
+            quads.append(q)
+    # the joints between quads: a disc of the half width at each vertex closes the outside of a bend
+    discs = [LineString([(p[0], p[2]), (p[0] + 1e-6, p[2])]).buffer(w / 2, quad_segs=8) for p, w in zip(points, widths)]
+    return unary_union(quads + discs)
+
+
+def signed(poly, road):
+    """least distance from the polygon to the road area; negative when they overlap (by the deepest reach of the
+    polygon's outline into the road)"""
+    if not poly.intersects(road):
+        return round(poly.distance(road), 2)
+    inside = poly.intersection(road)
+    edge = road.boundary
+    deep = max((edge.distance(g.representative_point()) for g in getattr(inside, "geoms", [inside])), default=0.0)
+    return -round(max(deep, 0.01), 2)
+
+
+def main(argv):
+    track, out = Path(argv[1]), Path(argv[2])
+    rows = json.loads((track / "source/bespoke/buildings.json").read_text())
+    polys = {}
+    for r in rows:
+        p = Polygon([((lon - LON0) * MLON, (lat - LAT0) * MLAT) for lon, lat in r["footprint_lonlat"]])
+        polys[r["key"]] = p if p.is_valid else p.buffer(0)
+    versions = {}
+    for arg in argv[3:]:
+        label, files = arg.split("=", 1)
+        cl, _, con = files.partition(",")
+        c = json.loads(Path(cl).read_text())
+        lap = ribbon(c["points_xyz_m"], c["widths_m"])
+        stubs = None
+        if con:
+            stubs = unary_union([ribbon(k["points_xyz_m"], k["widths_m"])
+                                 for k in json.loads(Path(con).read_text())["connectors"]])
+        res = {}
+        for key, p in polys.items():
+            res[key] = {"lap_m": signed(p, lap), "stub_m": signed(p, stubs) if stubs is not None else None}
+        versions[label] = {"points": len(c["points_xyz_m"]), "polygons": res}
+    labels = list(versions)
+    report = {"_what": __doc__.split("\n\n")[0], "touch_m": TOUCH_M, "moved_m": MOVED_M, "near_m": NEAR_M,
+              "polygons": len(polys), "versions": {}}
+    for lb in labels:
+        res = versions[lb]["polygons"]
+        on_lap = sorted(((k, v["lap_m"]) for k, v in res.items() if v["lap_m"] <= TOUCH_M), key=lambda t: t[1])
+        on_stub = sorted(((k, v["stub_m"]) for k, v in res.items()
+                          if v["stub_m"] is not None and v["stub_m"] <= TOUCH_M and v["lap_m"] > TOUCH_M), key=lambda t: t[1])
+        near = [v["lap_m"] for v in res.values()]
+        report["versions"][lb] = {
+            "lap_points": versions[lb]["points"],
+            "on_the_lap_ribbon": [{"key": k, "lap_m": d} for k, d in on_lap],
+            "on_a_side_street_stub_only": [{"key": k, "stub_m": d} for k, d in on_stub],
+            "within_3_m_of_the_lap": sum(1 for d in near if 0 < d <= 3.0),
+            "within_60_m_of_the_lap": sum(1 for d in near if d <= 60.0),
+        }
+    if len(labels) >= 2:
+        a, b = labels[0], labels[1]
+        moved = []
+        for k in polys:
+            da, db = versions[a]["polygons"][k]["lap_m"], versions[b]["polygons"][k]["lap_m"]
+            if min(da, db) <= NEAR_M and abs(da - db) > MOVED_M:
+                moved.append({"key": k, a: da, b: db, "change_m": round(db - da, 2)})
+        report["moved_between"] = {"from": a, "to": b, "rows": sorted(moved, key=lambda r: -abs(r["change_m"]))}
+    out.write_text(json.dumps(report, indent=1) + "\n")
+    for lb in labels:
+        v = report["versions"][lb]
+        print(f"[{lb}] {v['lap_points']} lap points: {len(v['on_the_lap_ribbon'])} polygon(s) on the lap ribbon, "
+              f"{len(v['on_a_side_street_stub_only'])} on a side-street stub only, {v['within_3_m_of_the_lap']} within 3 m, "
+              f"{v['within_60_m_of_the_lap']} within 60 m")
+    if len(labels) >= 2:
+        print(f"moved by more than {MOVED_M} m between {labels[0]} and {labels[1]}: {len(report['moved_between']['rows'])}")
+
+
+if __name__ == "__main__":
+    main(sys.argv)

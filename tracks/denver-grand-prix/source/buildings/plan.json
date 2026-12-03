@@ -1,0 +1,15 @@
+{
+  "_what": "Denver GP downtown buildings pass 1 (claude-dgp-data, 2026-11-25): DRCOG 2024 roofprints, one row per roof level, heights measured (stereo) and checked against the 2020 lidar by drcog_buildings.py. Run through plan_denver.py (tools/plan_buildings.py with the same-building dedupe off: DRCOG's tiers of one building never overlap; a podium's hole is its tower).",
+  "image": "source/buildings/naip_20230925_merged.jpg",
+  "_image": "NAIP co_m_3910417_nw + co_m_3910524_ne, 2023-09-25, 0.3 m, EPSG:4326 crop (Planetary Computer), merged where the first is empty; used only for the flat roofs' colour class. Not in the repo (12 MB): put the merged crop at this path, relative to the track, before running the planner (the 11-25 pass read it from its own data folder).",
+  "bbox_lonlat": [-105.004058, 39.737231, -104.981631, 39.750171],
+  "naip_date": "2023-09-25",
+  "utc_offset": "-06:00",
+  "footprints": [{"file": "source/buildings/drcog.cache.json", "kind": "cache"}],
+  "out": "source/bespoke/buildings.json",
+  "min_area_m2": 4,
+  "yes_by_area": [[60, "shed"], [350, "commercial"], [1500, "commercial"], [1e9, "industrial"]],
+  "house_skin": "siding",
+  "tag_class": {"parking": "industrial", "_parking": "DRCOG 'Parking Structure': a flat, tilt-up deck (Lake Murray's parking deck precedent)"},
+  "shadow": {"enabled": false, "_why": "every row carries a measured DRCOG height"}
+}

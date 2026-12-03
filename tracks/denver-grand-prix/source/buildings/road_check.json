@@ -1,0 +1,331 @@
+{
+ "_what": "Denver GP buildings against the road as it is drawn now: every planned roof-level polygon's least distance to the\ncarriageway edge, on one or more versions of the lap.",
+ "touch_m": 0.0,
+ "moved_m": 0.5,
+ "near_m": 150.0,
+ "polygons": 2203,
+ "versions": {
+  "main": {
+   "lap_points": 2184,
+   "on_the_lap_ribbon": [
+    {
+     "key": "drcog13631",
+     "lap_m": -0.19
+    },
+    {
+     "key": "drcog11192",
+     "lap_m": -0.16
+    },
+    {
+     "key": "drcog10811",
+     "lap_m": -0.01
+    }
+   ],
+   "on_a_side_street_stub_only": [],
+   "within_3_m_of_the_lap": 37,
+   "within_60_m_of_the_lap": 516
+  },
+  "pr71": {
+   "lap_points": 2185,
+   "on_the_lap_ribbon": [
+    {
+     "key": "drcog13631",
+     "lap_m": -0.19
+    },
+    {
+     "key": "drcog11192",
+     "lap_m": -0.16
+    },
+    {
+     "key": "drcog10811",
+     "lap_m": -0.01
+    }
+   ],
+   "on_a_side_street_stub_only": [],
+   "within_3_m_of_the_lap": 35,
+   "within_60_m_of_the_lap": 516
+  }
+ },
+ "moved_between": {
+  "from": "main",
+  "to": "pr71",
+  "rows": [
+   {
+    "key": "drcog13970",
+    "main": 78.33,
+    "pr71": 81.43,
+    "change_m": 3.1
+   },
+   {
+    "key": "drcog13965",
+    "main": 43.4,
+    "pr71": 46.48,
+    "change_m": 3.08
+   },
+   {
+    "key": "drcog13963",
+    "main": 40.85,
+    "pr71": 43.92,
+    "change_m": 3.07
+   },
+   {
+    "key": "drcog16523",
+    "main": 141.7,
+    "pr71": 144.71,
+    "change_m": 3.01
+   },
+   {
+    "key": "drcog13961",
+    "main": 7.2,
+    "pr71": 10.12,
+    "change_m": 2.92
+   },
+   {
+    "key": "drcog13968",
+    "main": 9.89,
+    "pr71": 12.8,
+    "change_m": 2.91
+   },
+   {
+    "key": "drcog13964",
+    "main": 0.41,
+    "pr71": 3.31,
+    "change_m": 2.9
+   },
+   {
+    "key": "drcog13954",
+    "main": 3.26,
+    "pr71": 6.15,
+    "change_m": 2.89
+   },
+   {
+    "key": "drcog13969",
+    "main": 69.68,
+    "pr71": 72.55,
+    "change_m": 2.87
+   },
+   {
+    "key": "drcog16526",
+    "main": 146.25,
+    "pr71": 149.05,
+    "change_m": 2.8
+   },
+   {
+    "key": "drcog13966",
+    "main": 14.64,
+    "pr71": 16.97,
+    "change_m": 2.33
+   },
+   {
+    "key": "drcog16522",
+    "main": 144.73,
+    "pr71": 147.06,
+    "change_m": 2.33
+   },
+   {
+    "key": "drcog13962",
+    "main": 7.82,
+    "pr71": 10.12,
+    "change_m": 2.3
+   },
+   {
+    "key": "drcog13953",
+    "main": 3.65,
+    "pr71": 5.86,
+    "change_m": 2.21
+   },
+   {
+    "key": "drcog13956",
+    "main": 28.05,
+    "pr71": 30.13,
+    "change_m": 2.08
+   },
+   {
+    "key": "drcog14819",
+    "main": 53.8,
+    "pr71": 55.71,
+    "change_m": 1.91
+   },
+   {
+    "key": "drcog1387312",
+    "main": 40.5,
+    "pr71": 42.3,
+    "change_m": 1.8
+   },
+   {
+    "key": "drcog14816",
+    "main": 45.58,
+    "pr71": 47.23,
+    "change_m": 1.65
+   },
+   {
+    "key": "drcog16530",
+    "main": 146.87,
+    "pr71": 148.52,
+    "change_m": 1.65
+   },
+   {
+    "key": "drcog14822",
+    "main": 49.81,
+    "pr71": 51.45,
+    "change_m": 1.64
+   },
+   {
+    "key": "drcog14825",
+    "main": 54.03,
+    "pr71": 55.67,
+    "change_m": 1.64
+   },
+   {
+    "key": "drcog14829",
+    "main": 87.91,
+    "pr71": 89.54,
+    "change_m": 1.63
+   },
+   {
+    "key": "drcog13967",
+    "main": 8.48,
+    "pr71": 10.1,
+    "change_m": 1.62
+   },
+   {
+    "key": "drcog13955",
+    "main": 1.66,
+    "pr71": 3.25,
+    "change_m": 1.59
+   },
+   {
+    "key": "drcog14817",
+    "main": 41.55,
+    "pr71": 43.13,
+    "change_m": 1.58
+   },
+   {
+    "key": "drcog14824",
+    "main": 45.62,
+    "pr71": 47.2,
+    "change_m": 1.58
+   },
+   {
+    "key": "drcog14826",
+    "main": 49.85,
+    "pr71": 51.43,
+    "change_m": 1.58
+   },
+   {
+    "key": "drcog14830",
+    "main": 96.54,
+    "pr71": 98.08,
+    "change_m": 1.54
+   },
+   {
+    "key": "drcog13952",
+    "main": 8.62,
+    "pr71": 10.09,
+    "change_m": 1.47
+   },
+   {
+    "key": "drcog1333",
+    "main": 99.59,
+    "pr71": 101.03,
+    "change_m": 1.44
+   },
+   {
+    "key": "drcog1332",
+    "main": 82.56,
+    "pr71": 83.98,
+    "change_m": 1.42
+   },
+   {
+    "key": "drcog427",
+    "main": 58.11,
+    "pr71": 59.51,
+    "change_m": 1.4
+   },
+   {
+    "key": "drcog190",
+    "main": 3.81,
+    "pr71": 5.06,
+    "change_m": 1.25
+   },
+   {
+    "key": "drcog13957",
+    "main": 9.74,
+    "pr71": 10.96,
+    "change_m": 1.22
+   },
+   {
+    "key": "drcog1265",
+    "main": 109.87,
+    "pr71": 111.02,
+    "change_m": 1.15
+   },
+   {
+    "key": "drcog13958",
+    "main": 5.63,
+    "pr71": 6.68,
+    "change_m": 1.05
+   },
+   {
+    "key": "drcog14823",
+    "main": 42.08,
+    "pr71": 43.13,
+    "change_m": 1.05
+   },
+   {
+    "key": "drcog14827",
+    "main": 46.15,
+    "pr71": 47.2,
+    "change_m": 1.05
+   },
+   {
+    "key": "drcog14818",
+    "main": 37.75,
+    "pr71": 38.79,
+    "change_m": 1.04
+   },
+   {
+    "key": "drcog14821",
+    "main": 66.89,
+    "pr71": 67.93,
+    "change_m": 1.04
+   },
+   {
+    "key": "drcog14828",
+    "main": 48.67,
+    "pr71": 49.71,
+    "change_m": 1.04
+   },
+   {
+    "key": "drcog860",
+    "main": 89.52,
+    "pr71": 90.54,
+    "change_m": 1.02
+   },
+   {
+    "key": "drcog14820",
+    "main": 46.51,
+    "pr71": 47.45,
+    "change_m": 0.94
+   },
+   {
+    "key": "drcog103",
+    "main": 9.24,
+    "pr71": 10.16,
+    "change_m": 0.92
+   },
+   {
+    "key": "drcog1809",
+    "main": 132.58,
+    "pr71": 133.37,
+    "change_m": 0.79
+   },
+   {
+    "key": "drcog1264",
+    "main": 110.15,
+    "pr71": 110.88,
+    "change_m": 0.73
+   }
+  ]
+ }
+}

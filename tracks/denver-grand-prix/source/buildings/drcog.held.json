@@ -1,0 +1,86 @@
+[
+ {
+  "key": "drcog7312",
+  "building_id": 7353,
+  "type": "Public",
+  "why": "67 m2 over Drive 1's built road (a roof over the road, or a footprint the road misses): hold",
+  "lap_distance_m": 3.0
+ },
+ {
+  "key": "drcog7317",
+  "building_id": 7353,
+  "type": "Public",
+  "why": "82 m2 over Drive 1's built road (a roof over the road, or a footprint the road misses): hold",
+  "lap_distance_m": 1.4
+ },
+ {
+  "key": "drcog7328",
+  "building_id": 7353,
+  "type": "Parking Structure",
+  "why": "136 m2 over Drive 1's built road (a roof over the road, or a footprint the road misses): hold",
+  "lap_distance_m": 7.4
+ },
+ {
+  "key": "drcog7329",
+  "building_id": 7353,
+  "type": "Public",
+  "why": "100 m2 over Drive 1's built road (a roof over the road, or a footprint the road misses): hold",
+  "lap_distance_m": 3.0
+ },
+ {
+  "key": "drcog7331",
+  "building_id": 7353,
+  "type": "Public",
+  "why": "2361 m2 over Drive 1's built road (a roof over the road, or a footprint the road misses): hold",
+  "lap_distance_m": 2.5
+ },
+ {
+  "key": "drcog322985",
+  "building_id": 334163,
+  "type": "Public",
+  "why": "the Colorado State Capitol, authored separately (Codex 3a42f7c3, in the Drive 2 Preview)",
+  "lap_distance_m": 74.0
+ },
+ {
+  "key": "drcog322986",
+  "building_id": 334163,
+  "type": "Public",
+  "why": "the Colorado State Capitol, authored separately (Codex 3a42f7c3, in the Drive 2 Preview)",
+  "lap_distance_m": 37.7
+ },
+ {
+  "key": "drcog322987",
+  "building_id": 334163,
+  "type": "Public",
+  "why": "the Colorado State Capitol, authored separately (Codex 3a42f7c3, in the Drive 2 Preview)",
+  "lap_distance_m": 76.0
+ },
+ {
+  "key": "drcog322988",
+  "building_id": 334163,
+  "type": "Public",
+  "why": "the Colorado State Capitol, authored separately (Codex 3a42f7c3, in the Drive 2 Preview)",
+  "lap_distance_m": 80.4
+ },
+ {
+  "key": "drcog323162",
+  "building_id": 334350,
+  "type": "Public",
+  "why": "the McNichols Building, authored separately (Civic r2, in the Drive 2 Preview)",
+  "lap_distance_m": 38.1
+ },
+ {
+  "key": "drcog1459099",
+  "building_id": 1591825,
+  "type": "Foundation/Ruin",
+  "why": "Foundation/Ruin: no building stands",
+  "lap_distance_m": 16.0
+ },
+ {
+  "key": "drcog1459535",
+  "building_id": 1592234,
+  "type": "Foundation/Ruin",
+  "why": "Foundation/Ruin: no building stands",
+  "lap_distance_m": 1026.3
+ }
+]

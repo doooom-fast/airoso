@@ -35,6 +35,11 @@ footprints still need the same correction** (the building plan's own change, not
 placed the roofprints natively; when those are the plan's, the fit is rerun on the plan's footprints as they then are,
 with no shift, and this table is replaced.
 
+How far the corrected copy is from those native roofprints (checked on the Mac, all 2,203 planned rings, vertex by
+vertex): the native ring is the plan's ring moved 0.865 m east and 0.718 m south (5th to 95th percentile 0.864 to 0.867
+and 0.716 to 0.720), and after that one shift no vertex differs by more than 8 mm. So the copy this fit ran on stands
+within a centimetre of the native roofprints everywhere, and the rerun is expected to change no form; it is still owed.
+
 How much it matters, same tool and tile, all 2,203 planned roofs:
 
 | | Uncorrected | Corrected |

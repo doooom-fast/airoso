@@ -383,6 +383,10 @@ built ground, the neutral plain concrete. A held row is not stood unless the con
   `1WALL_TILTUP`) bind `concrete_plain_diffuse.jpg` with `concrete_plain_normal.jpg`; the roof (row `ROOFTOP_TAN`) binds
   `roof_tan_diffuse.jpg`. All three are in `texture_overrides` and in `ship.json` `sync_in.assets`. A build without one of
   them stops (the sync, the author's refusal, or the `textures` gate); it does not fall back on another texture.
+- **The collider and the walls are checked where a car is.** At every sample of each outline the gate cuts the built
+  collider and the built wall at 0.50 m and 1.20 m over the built ground under that sample. This block: 131 of 131, 345 of
+  345 and 390 of 390 samples at both heights, collider and walls. (A collider whose lower vertices had been raised 2.8 m
+  off the ground passed the gate before this: PLAYBOX Codex's fifth control.)
 - **The gate cannot see registration; the frame check is what it can do.** It compares the build with the rows, and both
   carry the same lon/lat, so the first builds passed it with every wall 1.12 m off the road. The rings are native now
   ("The frame" above), the rows say so, and the cross-check that they are where they should be is the plan's

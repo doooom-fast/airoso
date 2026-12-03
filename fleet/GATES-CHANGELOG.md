@@ -64,6 +64,8 @@ stops the chain at the sync or at the `textures` gate instead of falling back.
 
 | FRAME (added the same day, after the finding below) | every row's `frame`: what frame its footprint was served in, taken from the pinned cache table's rows (`tools/measured_massing.py` `check_frame`) | a row with no frame, an unknown one, `"track-frame"` with no `how`, or a source known to be displaced (`drcog-map-service-wgs84`) with no correction recorded (`shift_m`, [east, north] metres, not both 0, each within `SHIFT_MAX_M` 5 m ⚠ invented) fails; a rows file whose frame is not the cache's fails | the finding below. The author refuses the same rows |
 
+| CAR HEIGHT (added 2026-12-03 after a fifth control, below) | the ACTUAL triangles of each built row's collider (1WALL_TILTUP*) and of its visible walls (BUILDING_* / FARBLOCK_*), just above their own ground: at every sample of the outline (every 0.5 m of its length), the plane at the built ground under that sample + each of `CAR_HEIGHTS_M` 0.50 m and 1.20 m (PLAYBOX Codex's two heights, taken as given) must cut a triangle of the mesh within `EDGE_TOL_M` of the sample | `WALL_COVER_MIN` 0.98 of the samples, at each height, for each mesh; the collider wherever one is required or present, the walls wherever there is built ground under the sample | PLAYBOX's fifth control (bridge request 107): on the exported Street OBJ of `aaed9a8b`, the 1,265 collider vertices below Y = 32 raised to Y = 32 with the tops in place, so the skirt starts 2.84 m or more over its ground. The gate PASSED it: COLLIDER read the top's outline at roof level and COLLIDER GROUND read that there was ground under each sample, separately. Now: "its collider is there at ground + 0.5 m on 0 of 131 samples, at ground + 1.2 m on 0 of 131 samples of its outline (< 98%): a car would pass under or through it", for each of the three. On the genuine build: 131 of 131, 345 of 345 and 390 of 390 at both heights, collider and walls. `tools/house_seat_check.py` reads a building's lowest ring against the ground (0 floating of these three) and does not see a band missing at car height on one face; this check does |
+
 **Blind to, by design: registration.** The gate compares the built scene with the rows, and the rows carry their footprints
 as lon/lat from the pinned tables. If the tables sit off the road's frame, every row and every built wall is off by the same
 vector and the gate still reads IoU 1.0 (`test_the_gate_cannot_see_a_block_moved_with_its_rows`). Only a shift large enough
@@ -75,7 +77,7 @@ rings replaced the served ones (`tracks/denver-grand-prix/source/buildings/READM
 the gate CAN do about it: refuse a row that does not say what frame it is in. Whether a recorded frame is true is the
 source's own cross-check (Denver: `check_registration.py`, 46,467 vertices within 1.4 cm), not this gate's.
 
-Proven: `tests/tools/test_measured_massing.py` (68 tests), with one test per control (`test_control_1_` .. `test_control_4_`)
+Proven: `tests/tools/test_measured_massing.py` (72 tests), with one test per control (`test_control_1_` .. `test_control_5_`)
 and one per new refusal. On Denver's rows each control now fails with its own message: "row drcog999 ... is not a roofprint
 of the declared buildings", "row drcog188: building 174, the tables say 173", "roofprint drcog103 of building 96 is not in
 the rows: every roofprint of a declared building is a row, built or held", "row 'drcog188' is there twice", "its collider

@@ -465,6 +465,8 @@ lines standing.
 
 **Areas 4 and 5 (2026-12-03, its own commit).** These are automatic traces Kevin approved, not lines he drew; outside the rebuilt part of Colfax they now follow the flowline like any other station: 88 station sides (area 4: Speer's median kerb at s 3818-3940 and Santa Fe's east kerb at s 4442-4470; area 5: 15th St's left kerb at s 2448-2510), each row keeping the trace's offset as `kevin_offset`. The traces stood a median 0.33-0.41 m beyond the flowline.
 
+**Colfax west of the last median: a constructed transition (2026-12-03, its own commit).** From the median's tip (s 1020, 5.34 m) to the south kerb the lap's left edge crosses an open junction where there is no kerb. Bridged straight over 17.5 m it was the worst place on the swept ribbon (a kink of 0.17 m, 1.78 m per station). It is now an eased lead over 80 m, s 1020-1100: the offset follows a quintic smoothstep (no slope or curvature at either end, 0.89 m per station at most) to the south kerb's flowline (20.79 m), always on 2024 pavement and never beyond the kerb; no island or median lies within reach of it. On the swept ribbon: 0.97 m per station at most, kink 0.075 m. Between s 1040 and 1100 the edge is inside the real south kerb by up to 13 m: that pavement is not in the lap. [invented: the run and the shape]
+
 **Owed to the city-floor work** (real raised things beside or in the road that this table does not build): the raised
 bicycle track and sidewalks of the W 14th Ave bridge (the track's inner edge is the lap's right edge at s 4895-4937.5);
 the 32 small refuge and channelising islands listed in `meta.added_20261203_flowline.islands_passed_over`.

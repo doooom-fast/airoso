@@ -80,6 +80,32 @@ cell and reads a wall past it as floating — the High Plains / Sand Creek lesso
 footprint has no built ground under it. A planned footprint the checks refuse (on a road, on a cut edge, too close to the
 road) is dropped and counted; more than 35 % dropped fails the run. A hand-measured entry refuses instead.
 
+## 3b. Measured massing — `"measured": true` (opt-in; Denver Grand Prix)
+
+Sections 2 and 3 give every footprint a roof form and wall skins **by its class**, and say they are `[invented]`. Where the
+brief is the real place and no source shows a facade yet, a blocks group stands its rows as their source measured them and
+nothing more (`tools/measured_massing.py`):
+
+```json
+{"file": "source/bespoke/buildings.pilot.json", "measured": true, "building_clear_m": 0.0, "collider_tri_m": 14.5}
+```
+
+- **A row** is `key`, `footprint_lonlat`, `wall_h_m`, `ground_navd88_m`, `roof` (`white` / `tan` / `dark`, the class read off
+  the aerial), `source` (required: what measured this footprint and height), optional `building` and `_notes`. Anything else —
+  `form`, `skin`, `parapet_m`, `ridge_h_m`, `class` — is **refused**, as is a wrong type (`"12"`, `true`). Nothing is coerced
+  and nothing is dropped: a refusal fails the run.
+- **It stands** flat, its roof at `ground_navd88_m + wall_h_m` (an elevation, so the tiers of one building keep their
+  measured steps whatever the built ground does), its walls down to the built ground on every side: the `set_in` placement
+  on the built ground, `roof_z_m` past it.
+- **Its walls** ride the `TILTUP` row, which the track's `texture_overrides` must bind to the neutral plain concrete
+  (`concrete_plain_diffuse.jpg` / `_normal.jpg`, owned, CC0): "not surveyed", not a facade. Unbound, or shared with a block
+  of another group, the author refuses.
+- **It is gated against its source** by `tools/building_gate.py` (chain step `buildings_source`): footprint IoU, roof height,
+  no wall on a road or kerb, no roof no row accounts for.
+
+The planner is not in this path: its class, form and skin are exactly what a measured row may not carry. Denver's rows are
+written straight from the DRCOG tables by `tracks/denver-grand-prix/source/buildings/measured_rows.py`.
+
 ## 4. Gate and show
 
 `house_seat` in `ship.json` `steps.gate` (`tools/house_seat_check.py`: floating / sunken / buried, hard), `drive_test`'s

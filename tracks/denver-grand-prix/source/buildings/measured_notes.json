@@ -1,0 +1,5 @@
+{
+ "_what": "What a person saw on a source about a measured row, carried onto the row as its _note by measured_rows.py. A note changes nothing that is built; it says what the measured number does not.",
+ "drcog103": "2022 DRAPP aerial (7.6 cm): this roof is hipped clay tile inside a white cornice, not flat. DRCOG's 74 ft is its highest point (\"for pitched roofs the highest point\"), and the 2020 lidar's median roof return is 1.5 m under it (p50 21.07, p95 22.67 m). Stood flat at that height its street wall is too tall by the roof's rise, which is not measured yet: fit its form from the lidar (tools/lidar_roof_forms.py) before calling it right. Its colour class \"tan\" is the nearest of the planner's three; the tile is red-orange.",
+ "drcog190": "2022 DRAPP aerial: flat membrane roofs behind parapets with a pediment over each wing's street front; the 2020 lidar reads the membrane at p50 16.56 m and the parapet tops at p95 17.12 m, DRCOG's 55 ft (16.76 m) between them."
+}

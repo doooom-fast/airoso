@@ -27,7 +27,8 @@
       "layout_dummies",
       "race_author",
       "race_verify",
-      "signs"
+      "signs",
+      "bespoke"
     ],
     "prep": [
       "prep",
@@ -52,14 +53,17 @@
       "kn5_ground",
       "verify_mouths",
       "textures",
-      "edge_report"
+      "edge_report",
+      "house_seat",
+      "buildings_source"
     ]
   },
   "sync_in": {
     "required": [
       "track.config.json",
       "source/mcnichols_ground.lidar.json",
-      "source/colfax_median/colfax_median.json"
+      "source/colfax_median/colfax_median.json",
+      "source/bespoke/buildings.pilot.json"
     ],
     "optional": [
       "signs.json"

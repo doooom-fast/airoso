@@ -170,3 +170,25 @@ extract was not re-fetched or re-hashed against DRCOG, and the licence line (CC 
 `plan_denver.py` run on main (`d9666378`) from `drcog.cache.json` and the 2023-09-25 NAIP crop writes a file identical to the
 carried `source/bespoke/buildings.json` (2,203 rows; 3 left out as under 4 m²). `tests/tools/test_plan_buildings.py`,
 `test_house_gate.py` and `test_circuit_buildings.py` pass (40 tests).
+
+## The pilot block as measured massing (2026-12-02)
+
+Colfax's north side from Grant St to Sherman St, beside the grid: buildings 173 (roofprints 188, 189, 190) and 96
+(roofprint 103). `measured_rows.py` writes `source/bespoke/buildings.pilot.json` straight from the tables above, with
+`measured_notes.json`'s readings as each row's `_note`:
+
+`python tracks/denver-grand-prix/source/buildings/measured_rows.py tracks/denver-grand-prix tracks/denver-grand-prix/source/bespoke/buildings.pilot.json 173 96`
+
+A row carries the footprint, DRCOG's height, DRCOG's ground for the building, the roof's colour class and a `source`
+line, and nothing the planner invents. `track.config.json` `scenery.bespoke.blocks` stands the file with
+`"measured": true` (`tools/measured_massing.py`): one flat roof per roofprint at ground + height, walls to the built ground,
+the neutral plain concrete. `tools/building_gate.py` compares what was built with these rows.
+
+What a flat top at DRCOG's height is and is not:
+- **Building 173** has flat roofs behind parapets (2022 aerial). The lidar reads the membrane at 16.56 m and the parapet
+  tops at 17.12 m; the roof stands at DRCOG's 16.76 m, between them.
+- **Building 96** has a hipped clay-tile roof (2022 aerial). DRCOG's 22.56 m is its highest point and the lidar's median roof
+  return is 1.5 m under it, so the flat top makes its street wall too tall by the roof's rise. That rise is not measured
+  yet: `tools/lidar_roof_forms.py` on the G10 would fit it.
+- The roof colour class is one of three (white, tan, dark). Building 96's red tile reads "tan".
+- Facades, parapets, cornices and the ground between kerb and wall are not built.

@@ -14,6 +14,36 @@ feel right (`fleet/reference/MEASURED.md`). Until that lands, the ⚠ items belo
 
 ---
 
+## 2026-12-02 — A new gate: a measured building against its source (opt-in; Denver Grand Prix only)
+
+Kevin, 2026-12-02: "quality over speed, realism over creating things". No gate compared a built building with the source it
+was planned from: `houses` counts shells and `house_seat` reads a building against the ground under it. `tools/building_gate.py`
+(chain step `buildings_source`, run only by a `ship.json` that names it) reads the gate OBJ of the built road kn5 and judges
+every row of a `scenery.bespoke.blocks` group that says `"measured": true` (`tools/measured_massing.py`). No measured group =
+it says so and passes; no other track's config names the key (`tests/tools/test_measured_massing.py` pins that).
+
+| Check | Reads | Threshold | Basis |
+|---|---|---|---|
+| FOOTPRINT | the built roof over a row's outline (the ROOFTOP triangles centred inside it, one height level at a time, the best-fitting level kept: a tower inside its podium's outline or an equal-height neighbour is not this row's roof), intersection over union by scanlines every 0.05 m | `IOU_MIN` 0.98 ⚠ invented | a flat roof is its own ring triangulated, so a standing building reads 1.00 less the scanline's error. Denver's four pilot rows read 1.0000 on the first build |
+| ROOF | the built roof's height against ground_navd88_m + wall_h_m less the origin's elevation | `ROOF_TOL_M` 0.30 m ⚠ invented; level within `FLAT_M` 0.02 m ⚠ invented | 0.30 is `tools/house_seat_check.py` `SET_IN_TOL_M`, which reads the same roofs |
+| ROAD | every wall and collider vertex in a row's box and its outline walked every 0.5 m, against built 1ROAD* and 1KERB* triangles | 0 on either | a wall on the carriageway is never right |
+| EXTRA | built roofs no measured row accounts for | 0, gated only where every blocks group is measured and no hand-measured building is declared; otherwise counted | a mixed track's other roofs are not this gate's |
+
+Hard: exit 1 stops the chain. A row the strict parser refuses (a wrong type, a look, no source) fails the gate as it fails the
+author. Nothing existing is loosened: `house_seat` now also runs on Denver, at its own unchanged limits.
+
+One wiring note on `house_seat`: a measured row is placed like a set-in deck (its roof at a measured elevation) but is NOT
+declared in `data/house_seat.set_in.json`. Declared, the seat gate matched a 4.6 m tier to its 16.8 m neighbour's deck (the
+tiers of one building share outline points, and the gate takes "an island whose corners are a deck's ring" for that deck) and
+read "buried 2" on Denver's first build. Undeclared, the same four buildings are read by the gate's ordinary rules: floating
+0, sunken 0, buried 0, contact −0.49 .. −0.07 m. Their roofs are judged against their source by this gate instead, at the
+same 0.30 m. Every other track's set-in rows are declared exactly as before.
+
+Proven: `tests/tools/test_measured_massing.py` (28 tests: a building stood as measured passes; a roof 0.35 m off, a building
+1.5 m aside, a missing building, a wall on the road and an unaccounted roof each fail; a tower inside its podium's outline and
+two equal-height neighbours sharing a wall are each read as themselves; a track with no measured group is "NOT ASKED"). First numbers, Denver's pilot block (four roofprints) on the Mac build: IoU 1.0000 each, roof error 0.000 m
+each, 0 of 2,286 wall and outline points on a road or kerb, no unaccounted roof.
+
 ## 2026-11-30 — Race-only sign declarations require coverage in each Race layout
 
 With `shared: false` at a per-layout corner, two Race layouts could pass with just one plate because the other Race layout counted the shared Free Roam skip. The verifier now requires each approaching Race layout to have its own plate or its own valid skip. It also rejects a shared plate where the declaration forbids one. The regression adds a second forward Race layout, removes and restores its plate, then checks that a forbidden shared plate fails. The installed Denver Race plate exists and the Free Roam skip remains valid. No geometry or threshold changed.

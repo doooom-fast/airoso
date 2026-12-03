@@ -569,7 +569,28 @@
   "fence_auto": false,
   "fences": false,
   "draft_lamps": false,
-  "_doc": "0.1.0: no lamps, no signs, no buildings, no trees (lamps, signals and signs are 0.1.1 from the survey; buildings and landmarks P4)"
+  "bespoke": {
+   "_doc": "P4 pilot (2026-12-02; Kevin: \"quality over speed, realism over creating things\"): the first buildings, one block, as MEASURED MASSING (tools/measured_massing.py). Colfax's north side from Grant St to Sherman St, beside the grid: DRCOG 2024 roofprints 188, 189, 190 (building 173) and 103 (building 96), each a flat roof at DRCOG's ground + stereo height, walls to the built ground, the neutral plain concrete (texture_overrides BUILDING_TILTUP), no parapet, no class roof, no facade. Rows: source/buildings/measured_rows.py -> source/bespoke/buildings.pilot.json. Gated against their source by tools/building_gate.py (ship.json gate buildings_source) and seated by house_seat. Everything else on the lap is still unbuilt.",
+   "names": {
+    "ground": ["TERRAIN"],
+    "far": ["TERRAIN"],
+    "paved": ["ROAD", "CURB", "1ROAD", "1KERB"],
+    "walls": ["1WALL", "BARRIER"],
+    "_doc": "the lm-v4 assembler's names at the author stage (read off Denver's own loop.blend: TERRAIN, ROAD, CURB; no GRASS_FAR mesh here)"
+   },
+   "prep_seats": true,
+   "blocks": [
+    {
+     "file": "source/bespoke/buildings.pilot.json",
+     "measured": true,
+     "building_clear_m": 0.0,
+     "collider_tri_m": 14.5,
+     "_building_clear_doc": "a real downtown wall stands at its measured place; the nearest of these four is 3.8 m from the ribbon's edge on 0.2.0 (source/buildings/road_check.json), and a footprint ON the paved is still refused",
+     "_collider_tri_doc": "the terrain under this block is the 10 m grid (longest triangle edge 14.18 m, read off the built gate OBJ under all four footprints), over the author's 8 m default: without this the walls would stand with no collider and a car could drive through them. 14.5 is High Plains' own value for the same 10 m grid (ledger 0094 round 2)"
+    }
+   ]
+  },
+  "_doc": "0.1.0: no lamps, no signs, no trees (lamps, signals and signs are 0.1.1 from the survey). Buildings: the P4 pilot block only (bespoke above); landmarks P4"
  },
  "lighting": {
   "presets": [
@@ -593,6 +614,11 @@
    "diffuse": "assets/textures/concrete_plain_diffuse.jpg",
    "normal": "assets/textures/concrete_plain_normal.jpg",
    "_doc": "ledger 0098 (\"On every track now\"): the owned plain concrete (tools/make_owned_surfaces.py, CC0, MEANT FOR 1KERB_SIDEWALK) in place of the Hamburg board-formed concrete (building_diffuse.jpg, mined) on every edge strip, corner return and the fork 91/92 island (1KERB_sidewalk_*: the only meshes of the road kn5 that bound building_diffuse.jpg on 0.2.7's m7d). Its mean colour was measured off building_diffuse.jpg"
+  },
+  "BUILDING_TILTUP": {
+   "diffuse": "assets/textures/concrete_plain_diffuse.jpg",
+   "normal": "assets/textures/concrete_plain_normal.jpg",
+   "_doc": "P4 pilot (2026-12-02): the NEUTRAL wall of measured massing (tools/measured_massing.py NEUTRAL_*). The owned plain concrete (tools/make_owned_surfaces.py, CC0, generated, no joints, no openings) in place of the engine's tilt-up panels on this row: it says a wall is not surveyed yet, it is not a facade. The author refuses a measured wall on a row not bound to it"
   }
  },
  "kerb": {

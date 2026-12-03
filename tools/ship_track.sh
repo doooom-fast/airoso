@@ -1054,6 +1054,17 @@ gate_houses() {
   rm -f "$PROJ/data/house_gate.json"
   (cd "$AIROSO" && python tools/house_gate.py "$PROJ" --kn5 "$PROJ/build/$SLUG.kn5" --json "$PROJ/data/house_gate.json")
 }
+gate_buildings_source() {
+  # 2026-12-02 (opt-in: only a ship.json that names it runs it; Denver Grand Prix first; Kevin: "quality over speed, realism
+  # over creating things"): on the gate OBJ of the BUILT road kn5, every row of a scenery.bespoke.blocks group that says
+  # "measured": true against its own source (tools/measured_massing.py): the built roof over its outline (IoU), its height
+  # against the measured roof elevation, no wall on a road or kerb, no roof no row accounts for. Thresholds:
+  # tools/building_gate.py (fleet/GATES-CHANGELOG.md 2026-12-02). Hard: exit 1 stops the chain. No measured group = it says
+  # so and passes
+  step "gate: the measured buildings against their source (tools/building_gate.py: footprint, roof height, nothing on the road — hard)"
+  rm -f "$PROJ/data/building_gate.json"
+  (cd "$AIROSO" && python tools/building_gate.py "$PROJ" --json "$PROJ/data/building_gate.json")
+}
 gate_drive_test_street() {
   local lid rc
   step "gate: drive_test, street layout (hard)"

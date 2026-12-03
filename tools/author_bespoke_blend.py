@@ -55,6 +55,13 @@ y = N, z = up). The collection is emptied first, so the tool is idempotent, and 
               stand within COLLIDER_REACH_M of the lap; "post_step_m" the posts' spacing; "canopy_roof": "gable" the row's
               gable on a ceiling plate over the posts (ROOFTOP_<roof>). Where BUILDING_METAL is the atlas, a canopy rides
               CANOPY_SPARE_ROW (bound to its metal skin) instead, so it keeps its ribbed metal
+              (2026-12-02, opt-in; Denver Grand Prix first) a file group's "measured": true = measured massing
+              (tools/measured_massing.py): each row {"key", "footprint_lonlat", "wall_h_m", "ground_navd88_m", "roof":
+              white | tan | dark, "source", optional "building"} stands as its source measured it and nothing more: flat, its
+              roof at ground_navd88_m + wall_h_m (the set_in placement on the built ground, roof_z_m past it), its walls on
+              the TILTUP row, which the track's texture_overrides must bind to the neutral plain concrete. A row naming a
+              form, skin, parapet or ridge, a wrong type, or no source is refused (never coerced, never dropped); a block
+              of another group on the same row is refused. Absent = as before
   pads        [{"key", "quad_lonlat": [4 corners in order]}]: a visual sheet draped PAD_LIFT_M over the ground on a PAD_CELL_M
               grid, cells over a road left out -> PADAPRON_<k>
   cards       [{"file", "prefix": "TREECARD", "clear_m"}]: {"cols", "rows", "points": [[lon, lat, cell, h, w], ...]}; crossed
@@ -108,6 +115,7 @@ sys.path.insert(0, str(AIROSO))
 from scripts.geometry.projection import _meters_per_degree  # noqa: E402  (the draft's own lon/lat -> metres)
 sys.path.insert(0, str(AIROSO / "tools"))
 import circuit_facades as facades  # noqa: E402  (ledger 0094: the facade atlas's cells and the pure wall / roof builders)
+import measured_massing as massing  # noqa: E402  (2026-12-02, opt-in: a blocks group's "measured": true)
 
 COLLECTION = "AUTH_bespoke"
 OWN_PREFIXES = ("BUILDING_FABRIC", "1WALL_FABRIC", "PROPCONE", "SCRUBCARD", "BUILDING_TILTUP", "BUILDING_METAL", "ROOFTOP",
@@ -805,6 +813,7 @@ def blocks(col, spec, proj, to_xy, ground, near_ground, paved, walls, bad):
     ovr0 = {str(k).upper(): v for k, v in (cfg0.get("texture_overrides") or {}).items()}
     canopy_spare = Path(str((ovr0.get("BUILDING_METAL") or {}).get("diffuse", ""))).name == facades.ATLAS_DIFFUSE
     spare_used, siding_walls = [False], [0]
+    measured_keys = set()                                  # 2026-12-02 (opt-in): the rows of every "measured": true group
     for group in spec:
         auto = bool(group.get("auto"))
         for name in group.get("replace", []):
@@ -813,9 +822,23 @@ def blocks(col, spec, proj, to_xy, ground, near_ground, paved, walls, bad):
                 bpy.data.objects.remove(o, do_unlink=True)
             if gone:
                 print(f"[bespoke] replaced the scene's {name} ({len(gone)} object(s)) with the pipeline's blocks")
+        measured = massing.is_measured(group)
+        if measured:
+            # opt-in (2026-12-02; Denver): a group that says "measured" stands each row as its source measured it and nothing
+            # more (tools/measured_massing.py). Its refusals fail the run whatever "auto" says: a measured row is never dropped
+            why_g = massing.check_group(group)
+            if why_g:
+                bad.extend(f"{group.get('file') or 'a measured blocks group'}: {w}" for w in why_g)
+                continue
         items = json.loads((proj / group["file"]).read_text(encoding="utf-8")) if group.get("file") else [group]
         kept0, drop0 = len(rows), len(dropped)
         for b in items:
+            if measured:
+                why_m, b = massing.author_row(b, ELEV0)
+                if why_m:
+                    bad.append(why_m if why_m.startswith("block ") else f"{group['file']}: {why_m}")
+                    continue
+                measured_keys.add(b["key"])
             key, why = b["key"], None
             ring = inward_ring([to_xy(p) for p in b["footprint_lonlat"]])
             rim, inner = ring_points(ring, float(group.get("rim_step_m", BLOCK_RIM_STEP_M)))
@@ -1181,6 +1204,8 @@ def blocks(col, spec, proj, to_xy, ground, near_ground, paved, walls, bad):
                 rows[-1]["set_in"] = {"ground_navd88": float(set_in["ground_navd88"]), "floor": round(floor, 3),
                                       "deck_top": round(max(tops), 3), "deck_low": round(min(tops), 3),
                                       "ring_xy": [[round(x, 3), round(y, 3)] for x, y in ring]}
+            if measured:
+                rows[-1]["measured"] = {"source": b["source"], "roof_z": round(eave, 3)}
             if not auto:
                 print(f"[bespoke] block {key}: {skin}, walls {wall_h:.1f} m, {roof_note}, ground {lo:.2f}..{hi:.2f}, bottom {bottom:.2f}, eave {eave:.2f}")
         n_kept, n_drop = len(rows) - kept0, len(dropped) - drop0
@@ -1205,6 +1230,17 @@ def blocks(col, spec, proj, to_xy, ground, near_ground, paved, walls, bad):
         print(f"[bespoke] rooftop units: {units_stood[0]} stood, {len(units_dropped)} dropped (their box leaves the roof)")
         for d in units_dropped[:6]:
             print(f"[bespoke]   dropped {d}")
+    if measured_keys:
+        # a measured wall wears the neutral material or nothing: the engine's own TILTUP row is tilt-up concrete panels
+        row_of = lambda r: ("FARBLOCK_" if r["off_terrain"] else "BUILDING_") + massing.ROW
+        used = {row_of(r) for r in rows if r["key"] in measured_keys}
+        bad += massing.neutral_refusals(used, ovr0)
+        mixed = sorted(r["key"] for r in rows if r["key"] not in measured_keys and r.get("skin") == massing.ROW and row_of(r) in used)
+        if mixed:
+            bad.append(f"{len(mixed)} block(s) of another group ride the row measured massing binds to the neutral material "
+                       f"({', '.join(mixed[:6])}{', ...' if len(mixed) > 6 else ''}): they would show it too")
+        print(f"[bespoke] measured massing: {len([r for r in rows if r['key'] in measured_keys])} row(s) stood as measured "
+              f"(flat, roof at its measured elevation, neutral walls on {', '.join(sorted(used)) or 'no row'})")
     if rows_atlas:
         bad += atlas_rows_check(rows_atlas, rows_legacy, ovr0)
     if spare_used[0]:
@@ -1843,7 +1879,11 @@ def main():
     (proj / "data" / "bespoke.report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
     # the set-in decks (ledger 0083 pass 4b) declared for tools/house_seat_check.py, which judges each against its own
     # measured deck instead of its uphill ground; no set-in deck = no file (and a stale one removed)
-    si = [{"key": r["key"], **r["set_in"]} for r in report.get("blocks", []) if r.get("set_in")]
+    # A measured-massing row (2026-12-02, opt-in) uses the same placement but is NOT declared here: the tiers of one building
+    # share outline points, so the seat gate's "an island is a deck's when its corners are that deck's ring" read a 4.6 m
+    # tier against its 16.8 m neighbour's deck (Denver's pilot, first build: "buried 2"). Such a row is seated by the gate's
+    # ordinary rules (floating, sunken, buried) and its roof is judged against its source by tools/building_gate.py
+    si = [{"key": r["key"], **r["set_in"]} for r in report.get("blocks", []) if r.get("set_in") and not r.get("measured")]
     sp = proj / "data" / "house_seat.set_in.json"
     if si:
         sp.write_text(json.dumps({"_doc": "ledger 0083 pass 4b: decks set into their slope by tools/author_bespoke_blend.py "

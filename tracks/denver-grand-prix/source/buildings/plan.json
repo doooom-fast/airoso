@@ -6,6 +6,7 @@
   "naip_date": "2023-09-25",
   "utc_offset": "-06:00",
   "footprints": [{"file": "source/buildings/drcog.cache.json", "kind": "cache"}],
+  "_footprints": "2026-12-03: drcog.cache.json holds DRCOG's NATIVE rings in the track frame (native_roofprints.py; drcog.native.provenance.json). The 11-25 pass's rings, taken from the map service as WGS 84, stand 1.12 m off the road and are kept as fetched in drcog.cache.served.json; they are not planned from.",
   "out": "source/bespoke/buildings.json",
   "min_area_m2": 4,
   "yes_by_area": [[60, "shed"], [350, "commercial"], [1500, "commercial"], [1e9, "industrial"]],

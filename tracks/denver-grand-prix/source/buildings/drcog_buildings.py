@@ -19,6 +19,12 @@ its tower stands):
   era      no roof in the May 2020 lidar (bare-ground returns inside the walls) where 2024 has one: built 2020-24. It STANDS
            (the newest city) and is flagged post_2020, so the 2020-vs-today call (PLAN D8) stays Kevin's.
 Thresholds below are [invented] unless said.
+
+FRAME (found 2026-12-03, not fixed here). <BUILDING_ROOFPRINTS.geojson> is the map service's WGS 84 placement, which stands
+0.866 m west and 0.713 m north of the track frame the lidar and the road are in (README, "The frame"). This pass read the
+lidar and the road against the rings as served, so the lidar readings, lap_distance_m, on_road_m2 and the held test in
+drcog.table.json were made 1.12 m off; they are not re-run. The cache this script writes is the as-served one
+(drcog.cache.served.json); the plan's cache, drcog.cache.json, is written by native_roofprints.py from native rings.
 """
 from __future__ import annotations
 
@@ -277,7 +283,8 @@ def main(argv=None):
                + ("; POST-2020: not standing in the May 2020 lidar" if rec["post_2020"] else ""))
         rows.append({"key": key, "building": tag, "levels": None, "height": f"{h_m}",
                      "geom": [[round(float(x), 7), round(float(y), 7)] for x, y in q["ll"][0][:-1]], "_source": src})
-    (out / "drcog.cache.json").write_text(json.dumps(rows, indent=0))
+    # AS SERVED (2026-12-03): register_drcog.py writes drcog.cache.json, in the track frame, from this file
+    (out / "drcog.cache.served.json").write_text(json.dumps(rows, indent=0))
     (out / "drcog.table.json").write_text(json.dumps(table, indent=1))
     (out / "drcog.held.json").write_text(json.dumps(held, indent=1))
     print(f"[drcog] {len(polys)} roofprint polygons: {len(rows)} to plan, {len(held)} held; lidar {dict(tally)}; "

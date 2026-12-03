@@ -2,10 +2,12 @@
 
     python tracks/denver-grand-prix/source/buildings/carry_holes.py tracks/denver-grand-prix <source-hole-geometries.geojson>
 
-The 11-25 pass wrote drcog.cache.json in the buildings-cache schema, which keeps a polygon's OUTER ring only. DRCOG's 2024
+The 11-25 pass wrote the cache in the buildings-cache schema, which keeps a polygon's OUTER ring only. DRCOG's 2024
 roofprints have inner rings: a podium's cutout where its tower stands, a courtyard, a light well. PLAYBOX Codex restored
 them from DRCOG's feature service by OBJECTID (bridge request 70; its source-hole-geometries.geojson: one Polygon per
-affected cache row, exterior first, then its holes, WGS84). This script writes them into the cache as data:
+affected cache row, exterior first, then its holes, WGS84 AS SERVED). This script writes them into the AS-SERVED cache
+(drcog.cache.served.json, the frame they were fetched in) as data; register_drcog.py then takes them to the track frame
+with the outer rings, into drcog.cache.json:
 
     row["holes"]   the inner rings, [[lon, lat], ...] each, open (no repeated closing point), 7 decimals as "geom" is
 
@@ -38,7 +40,7 @@ LON0, LAT0 = -104.9849, 39.7401
 
 def main(argv):
     track, src = Path(argv[1]), Path(argv[2])
-    cache_p = track / "source/buildings/drcog.cache.json"
+    cache_p = track / "source/buildings/drcog.cache.served.json"     # as served, like the restoration: one frame
     cache = json.loads(cache_p.read_text())
     by = {r["key"]: r for r in cache}
     building = {t["key"]: t["building_id"] for t in json.loads((track / "source/buildings/drcog.table.json").read_text())}
@@ -90,7 +92,8 @@ def main(argv):
             r["holes"] = todo[r["key"]]
     cache_p.write_text(json.dumps(cache, indent=0))        # the 11-25 pass's own serialisation: only the new keys show in a diff
     prov = {
-        "_what": "Where the \"holes\" in drcog.cache.json came from. They are not this folder's measurement.",
+        "_what": "Where the \"holes\" in drcog.cache.served.json came from (register_drcog.py takes them to the track frame "
+                 "in drcog.cache.json with the outer rings). They are not this folder's measurement.",
         "source": "DRCOG Building Roofprints 2024 (CC BY 3.0), the polygons' inner rings",
         "restored_by": "PLAYBOX Codex, on the PC, 2026-12-03: bridge request 70, receipt continuity 2434. It fetched the 2,218 source "
                        "polygons from DRCOG's feature service by OBJECTID with their ring hierarchies.",

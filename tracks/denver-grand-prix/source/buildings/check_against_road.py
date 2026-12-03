@@ -12,9 +12,13 @@ source/buildings/drcog.held.json's keys looked up in drcog.table.json are NOT ge
 cache and are not judged.
 
 HOLES (2026-12-03). A planned footprint is an outer ring; where source/buildings/drcog.cache.json carries the source's
-"holes" for that key (carry_holes.py: a tower's cutout in its podium, a courtyard, a light well) the polygon judged here
-has them cut out, so road inside a courtyard is not road under a roof. The report lists the polygons with holes and
-says whether the lap or a stub reaches into any hole. A hole changes no distance to a polygon's OUTSIDE.
+"holes" for that key (a tower's cutout in its podium, a courtyard, a light well) the polygon judged here has them cut
+out, so road inside a courtyard is not road under a roof. The report lists the polygons with holes and says whether the
+lap or a stub reaches into any hole. A hole changes no distance to a polygon's OUTSIDE.
+
+FRAME (2026-12-03). The footprints and holes read here are DRCOG's native rings in the track frame
+(native_roofprints.py), the frame the road is in. The first two runs of this check read the rings as the map service
+serves them, 1.12 m off the road: their sub-metre distances were wrong by up to that much (the README has both tables).
 
 Per polygon and version: `lap_m`, the least distance from its outline to the lap ribbon's edge (negative = inside the
 ribbon by that much), `stub_m` the same for the nearest side-street stub. Reported: every polygon with either under

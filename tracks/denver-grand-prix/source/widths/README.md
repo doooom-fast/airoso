@@ -212,16 +212,84 @@ Kevin, 2026-12-02: "i will always opt for quality over speed, realism over creat
 - **The corner follows:** the entry is 11.6 m kerb to kerb, so half 5.8 m (was 10.5); after the apex 10.25 m.
   `radius_m` = 6.0 + (5.8 + 10.25) / 2 = 14.0 (was 16.3). On the finished line the entry's two edges are within
   0.15 m of the kerbs.
-- **Still off, as at every corner (the corner zone's straight line; curb returns are not measured):** read off the
-  aerial, the bend's inside edge runs about 0.6-1.0 m beyond the kerb round the island's tip (it was about 1.7-2.1 m)
-  and 1.0-1.7 m short of the kerb down the tip's Speer flank (as before).
+- **Still off: the inside edge round the island's tip.** The island's kerb return was measured on the 2022 aerial
+  (`page/edit/crop_04.jpg`, 7.6 cm, digitised by eye, about 0.2-0.3 m): the asphalt's edge turns 111 degrees on a
+  radius of 4.95 m about E -1257.7, N 103.7, its tip at E -1257.2, N 108.6; it leaves the island's west face at
+  E -1261.4, N 107.2 and meets the Speer kerb at E -1253.3, N 105.6. (On the lap's lidar convention the kerb face
+  stands 0.87 m behind that edge on this street, so about 4.1 m.) Against that asphalt edge the built inside edge
+  stands on the island by 0.9 m fifteen metres before the tip, 2.5 m where the return begins, 2.7 m at the tip and
+  1.3 m where it ends (3.6-4.3 m before this change), and within 0.55 m of the Speer kerb's face from there on
+  (+0.65, then 0.1-0.5 m short). **No setting carries the curve.** The corner's own radius was tried at 14.0, 13.0 and
+  11.0 m (PLAYBOX Codex's review of PR #71, 2026-12-02, asked for a measured curved return): the built edge at the tip
+  moved by under 0.3 m. Inside a corner's zone the draft runs both edges linearly between the zone's ends, so station
+  edges and overrides are not read there, and the assembler then smooths the centre line with a Gaussian of 6 m
+  twice, which holds the tightest bend the ribbon can make to about 13-14 m on its centre: an 11.5 m road cannot wrap
+  a 4-5 m return. It needs the engine: either a per-corner weaker line smoothing, or an inside edge given as its own
+  curve (the asymmetric ribbon turn 12 also needs).
 - **Side effect, stated:** the corner's line is 1.9 m longer before the edges move it, so every 3 m point after it
   (v1585 to the seam) sits 1.7-2.1 m further along the same line, and the lap has one point more (2185). Those points
   stay within 0.19 m of the old line, and their widths within 0.5 m where a station's width steps.
+  So an index after v1553 names a place about 2 m further on. Every vertex reference was compared by position
+  with the line before this change (2026-12-03, after PLAYBOX Codex's review): two sign corners and five stated
+  hosts stood more than half a spacing (1.5 m) from their places and are re-pointed to the nearest vertex:
+  `signs.json` DGP-V1683 -> DGP-V1684, DGP-V2137 -> DGP-V2138; the `draft_line.mouths.exclude` notes' v1612,
+  v1614, v1618, v1685, v2137 -> v1613, v1615, v1619, v1686, v2138. DGP-V1571, v1571 and v1573 are within 1.5 m and
+  stay. No reference in `race.corridor` or the layouts lies after v1553 (all are v83 or lower).
 - **Not changed:** the trackway is not carriageway and nothing is built on it. The left edge at s 4530-4540 is the
   junction with Speer (inside the corner's zone).
 - **Maker:** `make_review_edges_20261202_bend.py`, beside the review's other makers on the Mac (machine paths, so not in
   the repository); its sha256 is in the file's `added_20261202_bend.inputs`.
+
+## The built edge, 2026-12-03: mouths and false reads beside the reviewed runs
+
+PLAYBOX Codex cut the **built** road mesh at these stations (its Windows review of PR #70, 2026-12-02) and found the
+boundary's offset changing 0.96 m in 2.5 m at Sherman, 0.41 m on the Kalamath branch and 0.41 m beside Kalamath's
+median. The 12-02 "largest step" figures were taken on the station offsets inside each run; they did not describe what
+was built. Kevin, 2026-12-02: "smoothness over jagged".
+
+**Why the built edge is not the station offset.** The assembler smooths the centre line (a Gaussian of 6 m, twice) and
+not the width. An abrupt change in either side's edge therefore bends *both* built edges for about 10 m either way. A
+mouth where the lidar found kerb steps inside the side street, or a false read, does that to the run beside it: at
+s 6632.5 the built south edge stood 2.45 m outside Kevin's line, at s 6580 1.85 m inside it.
+
+**What changed (`review_edges.json`, source `kerb_bridged`, 85 station-sides in 9 bridges):** the kerb line is carried
+straight across each such mouth or false read, between the kerb either side, as `widths.py` already does at the mouths
+it could not read. Each was looked at on the 2022 aerial:
+
+| Where | Side | Stations set (s) | The lidar read | Now |
+|---|---|---|---|---|
+| Colfax across Sherman's south leg | left | 6635-12.5 | 17.5-25 m (steps inside the Capitol's drive) | 17.22 to 17.25 m |
+| Colfax just west of Grant | left | 6557.5-6577.5 | 9.5-15.5 m (not a kerb: two lanes of traffic) | 16.25 to 16.54 m |
+| Colfax across Grant's south leg | left | 6512.5-6542.5 | 3.0-14.2 m (open intersection) | 14.75 to 16.5 m |
+| Colfax across Grant's north leg | right | 6525-6550 | 3.5-4.52 m (one aerial read in the mouth) | 3.0 to 3.93 m |
+| 15th St across the 16th St Mall | right | 2415-2447.5 | 5.2-10.25 m (inside the right-hand lane) | 9.39 to 9.78 m |
+| 15th St across the 16th St Mall | left | 2427.5-2445 | 8.3-11.0 m (the Mall's plaza corner) | 8.0 to 9.22 m |
+| Kalamath branch, the median's nose | left | 4415-4427.5 | 10-22.5 m (open junction; the divider cap rules) | 8.05 to 5.75 m |
+| Kalamath branch across the east leg | right | 4415-4425 | 9.5-12.1 m (the corner's return) | 9.34 to 8.5 m |
+| Kalamath across the slip lane and island | right | 3925-3942.5 | 6.3-14.0 m | 10.0 to 9.41 m |
+
+The 12-01 left fill of s 6512.5-6525 is gone from `track.config.json`; the Grant bridge covers it.
+
+**The measure.** The built 1ROAD boundary cut along each station's own normal (PLAYBOX's cut; the Mac reproduces its
+three numbers within 4 mm, and exactly from the draft by applying the assembler's own line smoothing). Two figures per
+stretch: the change in offset per 2.5 m (PLAYBOX's), and how far each cut stands off the chord of its two neighbours in
+the world (a kink). The first also carries the survey line's own jogs: at Grant the OSM line steps about 1 m across the
+intersection, so a straight kerb still reads 0.35 m per 2.5 m there. The second is what is judged: 0.05 m `[invented]`.
+
+**Kept, because the street does it:** 15th St's east kerb comes in 4 m over s 2482.5-2497.5 (a kerb extension; 14
+kerb steps at 5.5-5.75 m follow it); the Kalamath branch's east kerb comes in 1.4 m into the bend from s 4467.5.
+
+**Found, not changed:**
+- Kalamath's median (s 3880-3982.5, and s 3995-4100 / 4280-4432.5 on the lap's other pass): the built edge is the
+  divider between the lap's two directions (`draft_line.py`'s cap: half the distance between the two lap lines less
+  1.8 m), not the kerb. On the southbound pass it stands 1.2-2.3 m inside the median's west kerb, which the 12-02 run
+  set at 8.5 m; that run only governs s 3817.5-3877.5. The cap needs its own change (the real median is about 2.6 m
+  wide; the two ribbons' edge strips need 3.6 m).
+- Colfax's south edge west of Sherman (s 40-55) swings from the kerb to the centre line: the Colfax-today block.
+- Colfax's south kerb east of Grant (s 6490-6510) is the lidar's 14.75 m; area 12's automatic trace lies about 1.9 m
+  further out, in a building's shadow. Area 12 is not reviewed.
+- The mouths beside Kevin's own 11-30 runs (areas 2, 3, 6, 7, 11) were measured and are in the PR's table; they are not
+  bridged here.
 
 ## Not done
 

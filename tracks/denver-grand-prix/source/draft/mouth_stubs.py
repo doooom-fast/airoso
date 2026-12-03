@@ -19,6 +19,12 @@ its reach (a road between two parts of the lap) is not built unless keep_both_on
 within another part of the lap's half width + other_lap_clear_m [invented]. Widths: draft_line.mouths.widths by OSM
 class [invented] (Sand Creek's grid table: the side streets' kerbs are not measured).
 
+One mouth's own measure (draft_line.mouths.overrides, 2026-12-03): {"name", "width_m", "shift_left_m", "why"}. Where a
+side street's kerbs ARE measured (DRCOG's 2024 flowlines along the stub's own line) and the class width is wrong for it
+(a 5 m turn lane built 10 m wide), the stub takes that width, and its line is moved sideways by shift_left_m (+ = to
+the left of its direction away from the lap) where OSM's way is not the middle of what is built. Named mouths only;
+every other stub is the class table's, byte for byte. A name that matches no stub stops the run.
+
     python tracks/denver-grand-prix/source/draft/mouth_stubs.py --dem-dir DIR   (or DGP_DEM_DIR=DIR)
 """
 from __future__ import annotations
@@ -42,6 +48,28 @@ DEM_DIR_ENV = "DGP_DEM_DIR"   # the folder holding the USGS_13_*.tif tiles (sour
 STEP_M = 3.0
 
 
+def shifted(xy, shift_left_m: float):
+    """the polyline moved sideways by shift_left_m (+ = left of its own direction, point 0 first); 0 returns it as it is"""
+    if not shift_left_m or len(xy) < 2:
+        return [tuple(q) for q in xy]
+    out = []
+    for i, q in enumerate(xy):
+        a_, b_ = xy[max(0, i - 1)], xy[min(len(xy) - 1, i + 1)]
+        dx, dy = b_[0] - a_[0], b_[1] - a_[1]
+        n = math.hypot(dx, dy) or 1.0
+        out.append((q[0] - dy / n * shift_left_m, q[1] + dx / n * shift_left_m))
+    return out
+
+
+def stub_measure(name: str, cls: str, classes: dict, overrides: dict):
+    """(width_m, shift_left_m, override or None) of one named stub: the class table's width and no shift unless
+    draft_line.mouths.overrides names it"""
+    ov = overrides.get(name)
+    if not ov:
+        return float(classes[cls]), 0.0, None
+    return float(ov.get("width_m", classes[cls])), float(ov.get("shift_left_m", 0.0)), ov
+
+
 def _md5(p: Path) -> str:
     return hashlib.md5(p.read_bytes()).hexdigest()
 
@@ -54,6 +82,8 @@ def build(dem_dir: Path) -> dict:
     classes = {k: float(v) for k, v in mc["widths"].items() if not k.startswith("_")}
     reach_m, parallel_m, min_m = float(mc["reach_m"]), float(mc["parallel_m"]), float(mc["min_m"])
     exclude = {str(x["name"]) for x in mc.get("exclude") or []}
+    overrides = {str(x["name"]): x for x in mc.get("overrides") or []}
+    used_ov = set()
     osm = json.loads((TRACK / "source" / "osm.json").read_text(encoding="utf-8"))
     nodes = {int(k): v for k, v in osm["nodes"].items()}
     ways = {w["id"]: w for w in osm["ways"]}
@@ -212,6 +242,10 @@ def build(dem_dir: Path) -> dict:
         if name in exclude:
             rep["dropped"]["excluded"] += 1
             continue
+        w, shift, ov = stub_measure(name, s["class"], classes, overrides)
+        if ov is not None:
+            used_ov.add(name)
+            s = dict(s, xy=shifted(s["xy"], shift))
         zs = [z_at(lon0 + x / ml, lat0 + y / mt) for x, y in s["xy"]]
         h = 1
         zs = [sum(zs[max(0, i - h):i + h + 1]) / len(zs[max(0, i - h):i + h + 1]) for i in range(len(zs))]
@@ -228,13 +262,14 @@ def build(dem_dir: Path) -> dict:
                 zz.append(z_edge + (z - zs[ie]))
         h2 = 2
         zs = [sum(zz[max(0, i - h2):i + h2 + 1]) / len(zz[max(0, i - h2):i + h2 + 1]) for i in range(len(zz))]
-        w = classes[s["class"]]
         conns.append({"name": name, "kind": "connector",
                       "points_xyz_m": [[round(x, 3), round(z - elev0, 3), round(y, 3)] for (x, y), z in zip(s["xy"], zs)],
                       "widths_m": [w] * len(s["xy"])})
         rep["stubs"].append({"name": name, "osm_way": s["osm_way"], "street": s["name"], "class": s["class"],
                              "length_m": round(sum(math.dist(p_, q_) for p_, q_ in zip(s["xy"], s["xy"][1:])), 1), "both_on_lap": s["both_on_lap"],
-                             "lap_node": s["nodes"][0]})
+                             "lap_node": s["nodes"][0], **({"override": {"width_m": w, "shift_left_m": shift}} if ov is not None else {})})
+    if set(overrides) - used_ov:
+        raise SystemExit("[mouth_stubs] draft_line.mouths.overrides names no stub: %s" % sorted(set(overrides) - used_ov))
     for ds in dss:
         ds.close()
     data = TRACK / "data"

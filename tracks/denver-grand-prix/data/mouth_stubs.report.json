@@ -3,7 +3,7 @@
   "class": 41,
   "parallel": 15,
   "short": 0,
-  "excluded": 21,
+  "excluded": 20,
   "duplicate": 56,
   "both_on_lap": 0,
   "cut_short_of_lap": 3
@@ -278,6 +278,19 @@
    "length_m": 40.0,
    "both_on_lap": false,
    "lap_node": 176072803
+  },
+  {
+   "name": "mouth_secondary_2",
+   "osm_way": 628677807,
+   "street": "West 14th Avenue",
+   "class": "secondary",
+   "length_m": 40.1,
+   "both_on_lap": false,
+   "lap_node": 176080251,
+   "override": {
+    "width_m": 6.5,
+    "shift_left_m": -1.1
+   }
   },
   {
    "name": "mouth_secondary_3",
@@ -640,8 +653,8 @@
    "lap_node": 176108120
   }
  ],
- "count": 70,
- "md5": "45ca3e93474ac1b5f0a372ca5a0a77f3",
+ "count": 71,
+ "md5": "af9c453eab69fcee48af772de8cb4f30",
  "params": {
   "reach_m": 40.0,
   "parallel_m": 20.0,

@@ -430,3 +430,28 @@ def test_the_gate_fails_walls_that_stop_at_the_eave_under_the_gable():
     assert rep["verdict"] == "FAIL" and "its walls stand round" in rep["rows"][0]["why"], rep["rows"][0]["why"]
     rep = _gate(no_collider=True)                           # ... and a missing collider 20 m from the lap fails as for any row
     assert rep["verdict"] == "FAIL" and "its collider stands round" in rep["rows"][0]["why"], rep["rows"][0]["why"]
+
+
+def test_a_group_without_the_two_tables_never_reaches_any_of_this():
+    """absent roof_fits / roof_rule (and so absent roof_fit) the rows, the author's row and the comparison are the flat path's
+    own: the roof-form code is not called at all, and a derived row has no key a row had not before"""
+    saved = (mr.from_tables, mr.author_rows, mr.planes, mr.judge_built)
+
+    def never(*_a, **_k):
+        raise AssertionError("the roof-form path was entered for a group that names no roof tables")
+    mr.from_tables = mr.author_rows = mr.planes = mr.judge_built = never
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            polys = [tm._poly("g1", 21, 5, 80, 20, 100, 42, 7.0), tm._poly("g2", 22, 5, 100, 20, 120, 42, 9.0, form="multi-facet pitched")]
+            auth = tm._write_tables(Path(d), polys)
+            assert not any(k in auth for k in mm.AUTHORITY_ROOFS)
+            rows, why = mm.expected_rows(Path(d), auth)
+        assert why == [] and [r["key"] for r in rows] == ["g1", "g2"]
+        assert all("roof_fit" not in r and set(r) <= set(mm.ROW_KEYS) - {"roof_fit"} for r in rows)
+        assert mm.hold_of(mm.check_row(rows[0])[1]) is None and mm.hold_of(mm.check_row(rows[1])[1]) is not None   # pitched by the audit: held, as before
+        one_why, one = mm.author_row(rows[0], tm.ORIGIN["elev_m"])
+        many_why, many = mm.author_rows(rows[0], tm.ORIGIN)
+        assert one_why is None and many_why is None and many == [one] and json.dumps(many[0], sort_keys=True) == json.dumps(one, sort_keys=True)
+        assert mm.compare_rows(rows, rows) == []
+    finally:
+        mr.from_tables, mr.author_rows, mr.planes, mr.judge_built = saved

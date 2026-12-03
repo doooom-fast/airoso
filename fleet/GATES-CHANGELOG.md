@@ -14,6 +14,34 @@ feel right (`fleet/reference/MEASURED.md`). Until that lands, the ⚠ items belo
 
 ---
 
+## 2026-12-03 — The measured-building gate reads a measured pitched roof; a flat stand-in fails (opt-in; no row uses it yet)
+
+A measured group could stand flat roofs only: a roof measured anything but flat was held, and nothing told a pitched roof
+stood flat from a flat one. A group's `authority` may now name two more pinned tables, both or neither: `roof_fits` (the
+roof form `tools/lidar_roof_forms.py` fitted to the lidar for each roofprint) and `roof_rule` (which of those fits may be
+built, and why not). `expected_rows` joins them on the same keys as the other four. No threshold above is changed, and a
+group without the two tables derives the same rows and reads the same in the gate as before.
+
+| Check | Reads | Threshold | Basis |
+|---|---|---|---|
+| AUTHORITY (more) | `roof_fits` and `roof_rule`, each pinned by sha256; the rule table names the fitted table's own sha256; a rule line and its row must be the same building; a "flat by both" line must meet an audit row that is flat; a "pitched: build" line must meet a fitted shed or gable with its numbers and its lidar ground | any mismatch refuses the group | a pitched row cannot be written by hand: it is derived or it is not there |
+| ROWS | a roofprint the rule holds takes the fit's reason into its `hold` beside the audit's; one the rule does not list is held ("no second measurement") | held like any hold | a roof is stood flat only where BOTH measurements read it flat |
+| PITCHED: on the planes | a row with a measured `roof_fit`: every vertex of each built roof triangle over its outline against the fitted roof at that point | `PLANE_TOL_M` 0.05 m ⚠ invented | the fit's own residual on the roofs that pass the rule is 0.02 to 0.12 m; the author builds the planes exactly, so 0.05 m is slack for float and the ground join, not for a different roof |
+| PITCHED: footprint | the triangles that are on the planes against the row's polygon | the group's IoU floor (0.98, unchanged) | the FOOTPRINT check, read on the pitched roof |
+| PITCHED: ridge and eave | the highest and lowest built roof vertex against the fit's | `PLANE_TOL_M` 0.05 m | a roof on the right planes but cut short of its ridge fails |
+| PITCHED: flat stand-in | LEVEL triangles (within `LEVEL_M` 0.02 m, the gate's own) over the outline of a pitched row | `STAND_IN_IOU` 0.5 ⚠ invented of its outline fails, and is named | the failure this entry exists for: a pitched roof stood as a flat box |
+| WALLS, COLLIDER (pitched rows) | the outline walked as before, each point under a wall edge whose height THERE is the fitted roof's (walls), or the eave (collider) | `EDGE_TOL_M` 0.10 m, `WALL_COVER_MIN` 0.98 (both unchanged) | a level wall top under a pitched roof leaves a gap at the ridge or pokes through at the eave |
+
+Where it bites today: nowhere in a build. Denver's two tables are pinned on the pilot block and its four rows come out as
+before (three flat by both measurements, drcog103 held by both); four roofprints elsewhere pass the rule, each in a building
+with another roofprint held, so none stands. The path is proven on made-up scenes only, not in a Blender build.
+
+**Still blind to registration**, as the entry below says: the fitted tables carry the same lon/lat as the rows.
+
+Proven: `tests/tools/test_measured_roofs.py` (25 tests): a built gabled scene passes; the same row with a flat box fails as
+"a flat stand-in for a roof measured gable"; level walls under it fail; its collider missing fails; each join refusal has a
+test; a group without the two tables derives byte-identical rows.
+
 ## 2026-12-03 — The measured-building gate hardened after four controls passed it (opt-in; Denver only)
 
 PLAYBOX Codex's Windows review of the 2026-12-02 gate below (bridge request 70, receipt continuity 2434) ran four controls

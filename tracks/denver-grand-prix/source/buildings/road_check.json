@@ -3,6 +3,11 @@
  "touch_m": 0.0,
  "moved_m": 0.5,
  "near_m": 150.0,
+ "origin_lon_lat": [
+  -104.9849,
+  39.7401
+ ],
+ "projection": "scripts.geometry.projection._meters_per_degree",
  "polygons": 2203,
  "versions": {
   "main": {
@@ -10,40 +15,52 @@
    "on_the_lap_ribbon": [
     {
      "key": "drcog13631",
-     "lap_m": -0.19
-    },
-    {
-     "key": "drcog11192",
-     "lap_m": -0.16
+     "lap_m": -0.33
     },
     {
      "key": "drcog10811",
+     "lap_m": -0.19
+    },
+    {
+     "key": "drcog15684",
+     "lap_m": -0.07
+    },
+    {
+     "key": "drcog11192",
+     "lap_m": -0.01
+    },
+    {
+     "key": "drcog13964",
      "lap_m": -0.01
     }
    ],
    "on_a_side_street_stub_only": [],
-   "within_3_m_of_the_lap": 37,
-   "within_60_m_of_the_lap": 516
+   "within_3_m_of_the_lap": 34,
+   "within_60_m_of_the_lap": 513
   },
   "pr71": {
    "lap_points": 2185,
    "on_the_lap_ribbon": [
     {
      "key": "drcog13631",
-     "lap_m": -0.19
-    },
-    {
-     "key": "drcog11192",
-     "lap_m": -0.16
+     "lap_m": -0.33
     },
     {
      "key": "drcog10811",
+     "lap_m": -0.19
+    },
+    {
+     "key": "drcog15684",
+     "lap_m": -0.07
+    },
+    {
+     "key": "drcog11192",
      "lap_m": -0.01
     }
    ],
    "on_a_side_street_stub_only": [],
-   "within_3_m_of_the_lap": 35,
-   "within_60_m_of_the_lap": 516
+   "within_3_m_of_the_lap": 34,
+   "within_60_m_of_the_lap": 513
   }
  },
  "moved_between": {
@@ -52,177 +69,171 @@
   "rows": [
    {
     "key": "drcog13970",
-    "main": 78.33,
-    "pr71": 81.43,
+    "main": 77.91,
+    "pr71": 81.01,
     "change_m": 3.1
    },
    {
-    "key": "drcog13965",
-    "main": 43.4,
-    "pr71": 46.48,
+    "key": "drcog13963",
+    "main": 40.41,
+    "pr71": 43.49,
     "change_m": 3.08
    },
    {
-    "key": "drcog13963",
-    "main": 40.85,
-    "pr71": 43.92,
-    "change_m": 3.07
+    "key": "drcog13965",
+    "main": 42.97,
+    "pr71": 46.05,
+    "change_m": 3.08
    },
    {
     "key": "drcog16523",
-    "main": 141.7,
-    "pr71": 144.71,
-    "change_m": 3.01
-   },
-   {
-    "key": "drcog13961",
-    "main": 7.2,
-    "pr71": 10.12,
-    "change_m": 2.92
-   },
-   {
-    "key": "drcog13968",
-    "main": 9.89,
-    "pr71": 12.8,
-    "change_m": 2.91
-   },
-   {
-    "key": "drcog13964",
-    "main": 0.41,
-    "pr71": 3.31,
-    "change_m": 2.9
+    "main": 141.31,
+    "pr71": 144.31,
+    "change_m": 3.0
    },
    {
     "key": "drcog13954",
-    "main": 3.26,
-    "pr71": 6.15,
-    "change_m": 2.89
+    "main": 2.79,
+    "pr71": 5.71,
+    "change_m": 2.92
+   },
+   {
+    "key": "drcog13961",
+    "main": 6.77,
+    "pr71": 9.68,
+    "change_m": 2.91
+   },
+   {
+    "key": "drcog13968",
+    "main": 9.46,
+    "pr71": 12.36,
+    "change_m": 2.9
+   },
+   {
+    "key": "drcog13964",
+    "main": -0.01,
+    "pr71": 2.87,
+    "change_m": 2.88
    },
    {
     "key": "drcog13969",
-    "main": 69.68,
-    "pr71": 72.55,
-    "change_m": 2.87
+    "main": 69.27,
+    "pr71": 72.13,
+    "change_m": 2.86
    },
    {
     "key": "drcog16526",
-    "main": 146.25,
-    "pr71": 149.05,
-    "change_m": 2.8
-   },
-   {
-    "key": "drcog13966",
-    "main": 14.64,
-    "pr71": 16.97,
-    "change_m": 2.33
+    "main": 145.86,
+    "pr71": 148.65,
+    "change_m": 2.79
    },
    {
     "key": "drcog16522",
-    "main": 144.73,
-    "pr71": 147.06,
-    "change_m": 2.33
+    "main": 144.36,
+    "pr71": 146.67,
+    "change_m": 2.31
+   },
+   {
+    "key": "drcog13966",
+    "main": 14.28,
+    "pr71": 16.54,
+    "change_m": 2.26
    },
    {
     "key": "drcog13962",
-    "main": 7.82,
-    "pr71": 10.12,
-    "change_m": 2.3
-   },
-   {
-    "key": "drcog13953",
-    "main": 3.65,
-    "pr71": 5.86,
-    "change_m": 2.21
+    "main": 7.5,
+    "pr71": 9.68,
+    "change_m": 2.18
    },
    {
     "key": "drcog13956",
-    "main": 28.05,
-    "pr71": 30.13,
-    "change_m": 2.08
+    "main": 27.63,
+    "pr71": 29.77,
+    "change_m": 2.14
+   },
+   {
+    "key": "drcog13953",
+    "main": 3.3,
+    "pr71": 5.42,
+    "change_m": 2.12
    },
    {
     "key": "drcog14819",
-    "main": 53.8,
-    "pr71": 55.71,
-    "change_m": 1.91
+    "main": 53.44,
+    "pr71": 55.29,
+    "change_m": 1.85
    },
    {
     "key": "drcog1387312",
-    "main": 40.5,
-    "pr71": 42.3,
-    "change_m": 1.8
+    "main": 40.15,
+    "pr71": 41.87,
+    "change_m": 1.72
    },
    {
     "key": "drcog14816",
-    "main": 45.58,
-    "pr71": 47.23,
-    "change_m": 1.65
-   },
-   {
-    "key": "drcog16530",
-    "main": 146.87,
-    "pr71": 148.52,
-    "change_m": 1.65
+    "main": 45.16,
+    "pr71": 46.8,
+    "change_m": 1.64
    },
    {
     "key": "drcog14822",
-    "main": 49.81,
-    "pr71": 51.45,
+    "main": 49.39,
+    "pr71": 51.03,
     "change_m": 1.64
    },
    {
     "key": "drcog14825",
-    "main": 54.03,
-    "pr71": 55.67,
+    "main": 53.61,
+    "pr71": 55.25,
+    "change_m": 1.64
+   },
+   {
+    "key": "drcog16530",
+    "main": 146.48,
+    "pr71": 148.12,
     "change_m": 1.64
    },
    {
     "key": "drcog14829",
-    "main": 87.91,
-    "pr71": 89.54,
-    "change_m": 1.63
-   },
-   {
-    "key": "drcog13967",
-    "main": 8.48,
-    "pr71": 10.1,
+    "main": 87.51,
+    "pr71": 89.13,
     "change_m": 1.62
    },
    {
+    "key": "drcog13967",
+    "main": 8.06,
+    "pr71": 9.67,
+    "change_m": 1.61
+   },
+   {
     "key": "drcog13955",
-    "main": 1.66,
-    "pr71": 3.25,
+    "main": 1.23,
+    "pr71": 2.82,
     "change_m": 1.59
    },
    {
     "key": "drcog14817",
-    "main": 41.55,
-    "pr71": 43.13,
-    "change_m": 1.58
+    "main": 41.14,
+    "pr71": 42.7,
+    "change_m": 1.56
    },
    {
     "key": "drcog14824",
-    "main": 45.62,
-    "pr71": 47.2,
-    "change_m": 1.58
+    "main": 45.21,
+    "pr71": 46.77,
+    "change_m": 1.56
    },
    {
     "key": "drcog14826",
-    "main": 49.85,
-    "pr71": 51.43,
-    "change_m": 1.58
+    "main": 49.44,
+    "pr71": 51.0,
+    "change_m": 1.56
    },
    {
     "key": "drcog14830",
-    "main": 96.54,
-    "pr71": 98.08,
-    "change_m": 1.54
-   },
-   {
-    "key": "drcog13952",
-    "main": 8.62,
-    "pr71": 10.09,
-    "change_m": 1.47
+    "main": 96.12,
+    "pr71": 97.67,
+    "change_m": 1.55
    },
    {
     "key": "drcog1333",
@@ -237,10 +248,22 @@
     "change_m": 1.42
    },
    {
+    "key": "drcog13952",
+    "main": 8.24,
+    "pr71": 9.66,
+    "change_m": 1.42
+   },
+   {
     "key": "drcog427",
     "main": 58.11,
     "pr71": 59.51,
     "change_m": 1.4
+   },
+   {
+    "key": "drcog13957",
+    "main": 9.26,
+    "pr71": 10.53,
+    "change_m": 1.27
    },
    {
     "key": "drcog190",
@@ -249,51 +272,45 @@
     "change_m": 1.25
    },
    {
-    "key": "drcog13957",
-    "main": 9.74,
-    "pr71": 10.96,
-    "change_m": 1.22
-   },
-   {
     "key": "drcog1265",
-    "main": 109.87,
+    "main": 109.86,
     "pr71": 111.02,
-    "change_m": 1.15
+    "change_m": 1.16
    },
    {
     "key": "drcog13958",
-    "main": 5.63,
-    "pr71": 6.68,
-    "change_m": 1.05
-   },
-   {
-    "key": "drcog14823",
-    "main": 42.08,
-    "pr71": 43.13,
-    "change_m": 1.05
-   },
-   {
-    "key": "drcog14827",
-    "main": 46.15,
-    "pr71": 47.2,
-    "change_m": 1.05
+    "main": 5.1,
+    "pr71": 6.25,
+    "change_m": 1.15
    },
    {
     "key": "drcog14818",
-    "main": 37.75,
-    "pr71": 38.79,
-    "change_m": 1.04
-   },
-   {
-    "key": "drcog14821",
-    "main": 66.89,
-    "pr71": 67.93,
-    "change_m": 1.04
+    "main": 37.32,
+    "pr71": 38.37,
+    "change_m": 1.05
    },
    {
     "key": "drcog14828",
-    "main": 48.67,
-    "pr71": 49.71,
+    "main": 48.24,
+    "pr71": 49.29,
+    "change_m": 1.05
+   },
+   {
+    "key": "drcog14821",
+    "main": 66.47,
+    "pr71": 67.51,
+    "change_m": 1.04
+   },
+   {
+    "key": "drcog14823",
+    "main": 41.66,
+    "pr71": 42.7,
+    "change_m": 1.04
+   },
+   {
+    "key": "drcog14827",
+    "main": 45.73,
+    "pr71": 46.77,
     "change_m": 1.04
    },
    {
@@ -303,16 +320,16 @@
     "change_m": 1.02
    },
    {
-    "key": "drcog14820",
-    "main": 46.51,
-    "pr71": 47.45,
-    "change_m": 0.94
+    "key": "drcog103",
+    "main": 9.23,
+    "pr71": 10.16,
+    "change_m": 0.93
    },
    {
-    "key": "drcog103",
-    "main": 9.24,
-    "pr71": 10.16,
-    "change_m": 0.92
+    "key": "drcog14820",
+    "main": 46.12,
+    "pr71": 47.05,
+    "change_m": 0.93
    },
    {
     "key": "drcog1809",
@@ -322,9 +339,9 @@
    },
    {
     "key": "drcog1264",
-    "main": 110.15,
+    "main": 110.14,
     "pr71": 110.88,
-    "change_m": 0.73
+    "change_m": 0.74
    }
   ]
  }

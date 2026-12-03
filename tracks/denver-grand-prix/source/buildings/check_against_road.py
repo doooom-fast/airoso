@@ -26,9 +26,13 @@ from pathlib import Path
 from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
-LON0, LAT0 = -104.9849, 39.7401                       # the track's ENU origin (centerline.local.json)
-MLAT = 111132.92 - 559.82 * math.cos(2 * math.radians(LAT0))
-MLON = 111412.84 * math.cos(math.radians(LAT0))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
+from scripts.geometry.projection import _meters_per_degree  # noqa: E402  (the track's own lon/lat -> metres)
+
+# Footprints go to the track frame the way the build puts them there: the origin of the centre line file and
+# scripts.geometry.projection's series (what tools/author_bespoke_blend.py stands a footprint with). The 11-25 pass's own
+# scripts used a two-term series instead, which is 0.87 m short in east at the lap's west end (1,637 m from the origin)
+# and 0.15 m at its east end; its lap_distance_m and on_road_m2 carry that. The footprints are lon/lat and do not.
 TOUCH_M = 0.0     # at or under this: the outline touches or overlaps the road
 NEAR_M = 150.0    # [invented] the MOVED list looks only this near
 MOVED_M = 0.5     # the brief's: a change of more than this between two versions is listed
@@ -66,15 +70,21 @@ def signed(poly, road):
 def main(argv):
     track, out = Path(argv[1]), Path(argv[2])
     rows = json.loads((track / "source/bespoke/buildings.json").read_text())
-    polys = {}
-    for r in rows:
-        p = Polygon([((lon - LON0) * MLON, (lat - LAT0) * MLAT) for lon, lat in r["footprint_lonlat"]])
-        polys[r["key"]] = p if p.is_valid else p.buffer(0)
+    polys, origin = {}, None
     versions = {}
     for arg in argv[3:]:
         label, files = arg.split("=", 1)
         cl, _, con = files.partition(",")
         c = json.loads(Path(cl).read_text())
+        o = (c["origin"]["lon"], c["origin"]["lat"])
+        if origin is None:
+            origin = o
+            m_lon, m_lat = _meters_per_degree(o[1])
+            for r in rows:
+                p = Polygon([((lon - o[0]) * m_lon, (lat - o[1]) * m_lat) for lon, lat in r["footprint_lonlat"]])
+                polys[r["key"]] = p if p.is_valid else p.buffer(0)
+        elif o != origin:
+            raise SystemExit(f"{label}: its origin {o} is not the first version's {origin}")
         lap = ribbon(c["points_xyz_m"], c["widths_m"])
         stubs = None
         if con:
@@ -86,6 +96,7 @@ def main(argv):
         versions[label] = {"points": len(c["points_xyz_m"]), "polygons": res}
     labels = list(versions)
     report = {"_what": __doc__.split("\n\n")[0], "touch_m": TOUCH_M, "moved_m": MOVED_M, "near_m": NEAR_M,
+              "origin_lon_lat": list(origin), "projection": "scripts.geometry.projection._meters_per_degree",
               "polygons": len(polys), "versions": {}}
     for lb in labels:
         res = versions[lb]["polygons"]

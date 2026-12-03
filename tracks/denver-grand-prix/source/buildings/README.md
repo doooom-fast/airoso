@@ -114,26 +114,33 @@ marks `[invented]`: it must not be stood as it is. Its footprints, heights and s
 
 Every planned polygon's least distance to the edge of the built ribbon (centre line widened by half of `widths_m`; the side
 streets' stubs the same way, their widths `[invented]` by class), on main (`d9666378`, 0.2.0) and on PR #71's lap
-(`834797bf`: the reviewed kerbs of areas 1, 4, 5 and the Kalamath branch's real kerb).
+(`834797bf`: the reviewed kerbs of areas 1, 4, 5 and the Kalamath branch's real kerb). Footprints go to the track frame as
+the build puts them there (the centre line file's origin, `scripts.geometry.projection`'s series).
 
 | | main (0.2.0) | PR #71 |
 |---|---|---|
 | Lap points | 2,184 | 2,185 |
-| Polygons touching or overlapping the lap ribbon | 3 | 3 |
+| Polygons touching or overlapping the lap ribbon | 5 | 4 |
 | On a side-street stub only | 0 | 0 |
-| Within 3 m of the ribbon | 37 | 35 |
-| Within 60 m | 516 | 516 |
+| Within 3 m of the ribbon | 34 | 34 |
+| Within 60 m | 513 | 513 |
 
-- **The three that touch** are the same on both, and each reaches under 0.2 m into the ribbon: `drcog13631` (building 13256,
-  64.3 m tall, −0.19 m), `drcog11192` (building 11017, 9.1 m, −0.16 m; the 11-25 table already recorded 2.0 m² of it over
-  Drive 1's road, exactly at its hold threshold) and `drcog10811` (building 10643, 3.7 m, −0.01 m). At that size it is the
-  ribbon's width against a roofprint drawn at the eave, not a building in the street; each needs a look before it stands.
-- **46 polygons moved by more than 0.5 m** between the two (all further from the road on PR #71): building 13548 by 1.0–3.1 m
-  (15 polygons, beside the Kalamath branch, whose west kerb came in), building 14352 by 0.9–1.9 m (15), building 16059 by
-  1.7–3.0 m (4, at 142–149 m) and smaller groups. The pilot block is among them: `drcog190` 3.81 -> 5.06 m and `drcog103`
-  9.24 -> 10.16 m (area 1's north kerb). The full list is in `road_check.json`.
+- **The ones that touch**, by how far they reach into the ribbon: `drcog13631` (building 13256, 64.3 m tall) 0.33 m;
+  `drcog10811` (building 10643, 3.7 m) 0.19 m; `drcog15684` (building 15226, 7.6 m) 0.07 m; `drcog11192` (building 11017,
+  9.1 m) 0.01 m; and on main only `drcog13964` (building 13548, 8.2 m) 0.01 m, which PR #71's kerb clears by 2.9 m. At
+  these sizes it is the ribbon's width against a roofprint drawn at the eave, not a building in the street, but the author
+  refuses a footprint on the paved: each needs a look before it stands.
+- **46 polygons moved by more than 0.5 m** between the two, all further from the road on PR #71: building 13548 by
+  1.2–3.1 m (17 polygons, beside the Kalamath branch, whose west kerb came in), building 14352 by 0.9–1.9 m (15),
+  building 16059 by 1.6–3.0 m (4, at 142–149 m) and smaller groups. The pilot block is among them: `drcog190`
+  3.81 -> 5.06 m and `drcog103` 9.23 -> 10.16 m (area 1's north kerb). The full list is in `road_check.json`.
 - The held list (`drcog.held.json`) was not re-derived: the five Convention Center polygons over the road have no geometry in
   the cache, so this check cannot see them. They stay held.
+- **A projection difference in the 11-25 pass's own numbers.** `drcog_buildings.py` and `preview_buildings.py` turn lon/lat
+  into metres with a two-term series; the build uses `scripts.geometry.projection`'s. The two differ by 0.87 m in east at the
+  lap's west end (1,637 m from the origin) and 0.15 m at its east end. So the table's `lap_distance_m` and `on_road_m2`, and
+  the held test built on them, are off by up to that much far from the origin. The footprints themselves are lon/lat and
+  are not affected; this check uses the build's series.
 
 ### Heights, re-read from the table (not re-measured)
 

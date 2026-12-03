@@ -305,11 +305,6 @@
    "divider_clear_m": 1.8,
    "edge_fills": [
     {
-     "from_s": 2285.0,
-     "to_s": 2327.5,
-     "why": "[invented] 15th St short of Lawrence (widths frame s 2,287.5-2,325; OSM s 2,284-2,316): the 5 m pit in 3DEP's ground (DOSSIER 3, read as an artefact; this config's 15th St straight span) is in the lidar's class-2 returns too, and the kerb reader found steps inside it: 5.75-11 m kerb to kerb where the street either side reads 16-21 m. Both edges filled linearly between the measured stations at its ends; drive_test street read grass on top in the lane at the pinch (r6)"
-    },
-    {
      "from_s": 6620.0,
      "to_s": 6627.5,
      "why": "[invented] Colfax, Grant to Sherman (the raised bus-lane median's block; the Colfax curb redo 2026-11-27): the 2020 lidar's south 'kerb' at s 6,622.5 and 6,625 (-4.38 / -4.34 m N) is the north face of a raised refuge island the same survey lists there (widths.json medians: left 6.25-7.62 m), not the kerb, which reads -15.17 / -14.80 at the two stations either side. Through the draft's running means and Lake Murray's line smoothing it stood the built NORTH edge 0.9-1.3 m inside the measured north kerb at v40-44. Filled linearly between s 6,620 and 6,627.5: the south edge goes to its kerb, the north edge's readings there (5.12 / 5.41) are within 0.04 m of the fill. The 2024 design (DOTI 100%, section A-A) draws no island there: Kevin's newest source per feature"
@@ -412,6 +407,10 @@
     {
      "name": "mouth_secondary_21",
      "why": "W 14th Ave at Kalamath (host v1450): verify_mouths HOST LANE (r8)"
+    },
+    {
+     "name": "mouth_secondary_2",
+     "why": "W 14th Ave west of Speer SB (host v1683, 36 deg to the lap inside the Speer -> W 14th corner): mouth_weld FATAL 'a lateral line stops > 25.0 m short of the host edge' on the Mac (build eop1, 2026-12-03), once the corner's exit is the bridge's measured roadway (11.3 m between the 2024 kerbs; it was 22.9 m, the lidar's reading of the bridge railings). Welded and passing until then (verify_mouths, build ht3). The junction machinery is owed here as at mouth_primary_6 across the same junction"
     }
    ],
    "_doc": "source/draft/mouth_stubs.py: each side street's mouth for the free roam (the brief's 0.1.0 street layout: the lap's own roads plus each side street's mouth; the full D4 grid comes later). OSM ways meeting the lap's own nodes, followed along OSM's line for reach_m 40 m [invented]; parallel_m 20 m [invented] (a stub whose far end stays this close to the lap is the lap's other carriageway); min_m 12 m [invented] of it off the lap's pavement; widths by class [invented] (Sand Creek's grid table, links 6 m): the side streets' kerbs are not measured. Service roads (alleys, drives) are not mouths here. keep_both_on_lap false: a piece that meets the lap again within its reach (Colfax between Speer's two legs, the Speer / Stout / Kalamath junction) is not built in 0.1.0: its two welded ends failed verify_mouths (notch, approach) in the first run other_lap_clear_m 6 m [invented]: a stub stops before it reaches another part of the lap (Colfax between Speer's two legs, the Speer / Stout / Kalamath junction).",

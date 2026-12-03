@@ -13,6 +13,8 @@ measured group of track.config.json scenery.bespoke.blocks, and which do not and
 check   refuses unless (a) every declared building is whole-confirmed by the committed tables, (b) every whole-confirmed
         building is declared, left out with a reason, or the pilot's, (c) none is named twice, and (d) each config group
         of a declared block names exactly that block's buildings, file and accepted holds.
+        (e) no declared building has a roofprint whose median lidar roof is outside the audit's own margin of the
+        height it would stand at (see median_refusals).
 audit   writes roof_audit.confirmed.json: PLAYBOX Codex's own rows for every roofprint of the declared buildings, copied
         from its reissued roof-levels.csv, which must be the pinned file (AUDIT_SHA256). That table is another agent's
         measurement and is not in this repository; this copy says so. The pilot's four rows (roof_audit.pilot.json) were
@@ -134,7 +136,35 @@ def check(track: Path):
             bad.append(f"{g['id']}: the config group declares {c.get('authority', {}).get('buildings')}, this list {g['buildings']}")
         if (c.get("accept_holds") or {}) != (g.get("accept_holds") or {}):
             bad.append(f"{g['id']}: the config group's accept_holds are not this list's")
+    bad += median_refusals(track, seen)
     return bad, whole, dec
+
+
+def median_margin(stereo_m: float) -> float:
+    """the audit's own height margin (its audit.py: 2.5 m or 12 % of the stereo height, whichever is more)"""
+    return max(2.5, 0.12 * float(stereo_m))
+
+
+def median_refusals(track: Path, declared_buildings):
+    """(e) no declared building has a roofprint whose MEDIAN lidar roof is outside the audit's own margin of the height it
+    would stand at. The audit's verdict compares the roof returns' 95th percentile with DRCOG's stereo height, so a roof
+    whose top few percent reach that height "agrees" even where the deck the lidar fit and the audit's own plane both find
+    is metres lower (building 131: 86 % of the roof at 8.89 m, DRCOG 13.41 m, p95 13.18 m). Such a building stood flat at
+    DRCOG's height is too tall over most of its footprint; it is left out with that reason until the higher part has an
+    outline. Read from the audit copy (roof_audit.confirmed.json), which holds every roofprint of the declared buildings."""
+    path = track / AUDIT_FILE
+    if not path.exists():
+        return []
+    bad = []
+    for k, r in json.loads(path.read_text(encoding="utf-8"))["rows"].items():
+        if r["building_id"] not in declared_buildings or r["height_p50_m"] is None:
+            continue
+        d = r["height_p50_m"] - r["stereo_height_m"]
+        if abs(d) > median_margin(r["stereo_height_m"]):
+            bad.append(f"building {r['building_id']}: roofprint {k}'s median lidar roof is {d:+.2f} m off the "
+                       f"{r['stereo_height_m']:g} m it would stand at (the audit's margin is "
+                       f"{median_margin(r['stereo_height_m']):.2f} m; its 'agree' is the 95th percentile's)")
+    return bad
 
 
 def audit_rows(track: Path, csv_path: Path):

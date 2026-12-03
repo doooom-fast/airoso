@@ -621,7 +621,7 @@
       "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
       "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
-      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
       "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
      },
@@ -637,7 +637,7 @@
       "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
       "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
-      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
       "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
      },
@@ -653,7 +653,7 @@
       "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
       "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
-      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
       "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
      },
@@ -665,17 +665,17 @@
      "file": "source/bespoke/buildings.confirmed.b10.json",
      "measured": true,
      "authority": {
-      "buildings": [36, 131],
+      "buildings": [36],
       "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
       "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
-      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
       "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
      },
      "building_clear_m": 0.0,
      "collider_tri_m": 14.5,
-     "_doc": "West Colfax Avenue, Tremont Place to 12th Street / Glenarm Place (block B10 of the 2026-12-02 scoping pass): every roofprint of buildings 36, 131, each confirmed flat by both measurements (source/buildings/confirmed.declared.json; the tables and their meaning are the pilot group's)"
+     "_doc": "West Colfax Avenue, Tremont Place to 12th Street / Glenarm Place (block B10 of the 2026-12-02 scoping pass): every roofprint of building 36, each confirmed flat by both measurements (source/buildings/confirmed.declared.json; the tables and their meaning are the pilot group's)"
     },
     {
      "file": "source/bespoke/buildings.confirmed.b12.json",
@@ -685,7 +685,7 @@
       "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
       "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
-      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
       "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
      },
@@ -701,7 +701,7 @@
       "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
       "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
-      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
       "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
      },
@@ -713,17 +713,17 @@
      "file": "source/bespoke/buildings.confirmed.b15.json",
      "measured": true,
      "authority": {
-      "buildings": [7388, 7458, 8651],
+      "buildings": [7388],
       "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
       "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
-      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
       "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
      },
      "building_clear_m": 0.0,
      "collider_tri_m": 14.5,
-     "_doc": "Stout Street, 14th Street to 15th Street (block B15 of the 2026-12-02 scoping pass): every roofprint of buildings 7388, 7458, 8651, each confirmed flat by both measurements (source/buildings/confirmed.declared.json; the tables and their meaning are the pilot group's)"
+     "_doc": "Stout Street, 14th Street to 15th Street (block B15 of the 2026-12-02 scoping pass): every roofprint of building 7388, each confirmed flat by both measurements (source/buildings/confirmed.declared.json; the tables and their meaning are the pilot group's)"
     },
     {
      "file": "source/bespoke/buildings.confirmed.b16.json",
@@ -733,7 +733,7 @@
       "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
       "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
-      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
       "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
      },
@@ -749,7 +749,7 @@
       "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
       "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
-      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
       "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
      },
@@ -765,7 +765,7 @@
       "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
       "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
-      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
       "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
      },
@@ -781,7 +781,7 @@
       "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
       "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
-      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
       "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
      },
@@ -797,7 +797,7 @@
       "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
       "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
-      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
       "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
      },
@@ -813,7 +813,7 @@
       "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
       "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
-      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
       "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
      },
@@ -829,7 +829,7 @@
       "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
       "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
-      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
       "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
      },
@@ -845,7 +845,7 @@
       "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
       "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
-      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
       "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
      },
@@ -864,7 +864,7 @@
       "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
       "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
-      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
       "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
      },
@@ -880,7 +880,7 @@
       "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
       "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
-      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
       "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
      },
@@ -896,7 +896,7 @@
       "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
       "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
-      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
       "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
      },
@@ -912,7 +912,7 @@
       "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
       "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
-      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
       "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
      },
@@ -928,7 +928,7 @@
       "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
       "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
-      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
       "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
      },
@@ -947,7 +947,7 @@
       "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
       "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
-      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
       "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
      },
@@ -963,7 +963,7 @@
       "table": {"file": "source/buildings/drcog.table.json", "sha256": "7354bcb628f0045158acdc5378ce21b5c1629ad0bb3f6528a69c795ef2f5b552", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
       "plan": {"file": "source/bespoke/buildings.json", "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"},
       "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"},
-      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "a09bcafcc646339b375212408b6e81bbd05ea2a8d783d683c458fd291791eea0", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
+      "audit": {"file": "source/buildings/roof_audit.confirmed.json", "sha256": "799652d1019964021d79cbebe2c4129d286e2ce57c505e416e1b7122cde3f463", "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"},
       "roof_fits": {"file": "source/buildings/roof_forms.fronting.json", "sha256": "ec7bf6611f6106eed413a082121b85bbd9715abc94f2cf981c56ea1c9f1ab033", "label": "lidar roof fit (tools/lidar_roof_forms.py, 2026-12-03; source/buildings/lidar_roof_job.md)"},
       "roof_rule": {"file": "source/buildings/roof_forms.compare.json", "sha256": "a34d769d480cb028bcae650b9fd8ab00f1dc7251072681e362d25c7ff82628d6"}
      },
@@ -973,7 +973,7 @@
     }
    ]
   },
-  "_doc": "0.1.0: no lamps, no signs, no trees (lamps, signals and signs are 0.1.1 from the survey). Buildings: the P4 pilot block and, since 2026-12-03, the 32 other whole-confirmed buildings round the lap as measured massing, one measured group per block (bespoke above; source/buildings/confirmed.declared.json says which stand and which of the forty do not, and why); landmarks P4"
+  "_doc": "0.1.0: no lamps, no signs, no trees (lamps, signals and signs are 0.1.1 from the survey). Buildings: the P4 pilot block and, since 2026-12-03, the 29 other whole-confirmed buildings round the lap as measured massing, one measured group per block (bespoke above; source/buildings/confirmed.declared.json says which stand and which of the forty do not, and why); landmarks P4"
  },
  "lighting": {
   "presets": [

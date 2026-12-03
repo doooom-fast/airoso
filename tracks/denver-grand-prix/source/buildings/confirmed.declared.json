@@ -31,8 +31,7 @@
    "id": "b10",
    "where": "West Colfax Avenue, Tremont Place to 12th Street / Glenarm Place (block B10 of the 2026-12-02 scoping pass)",
    "buildings": [
-    36,
-    131
+    36
    ]
   },
   {
@@ -54,9 +53,7 @@
    "id": "b15",
    "where": "Stout Street, 14th Street to 15th Street (block B15 of the 2026-12-02 scoping pass)",
    "buildings": [
-    7388,
-    7458,
-    8651
+    7388
    ]
   },
   {
@@ -182,8 +179,20 @@
    "why": "its roofprint drcog8 overlaps the built road of this base (0.13 m into the lap ribbon on main; 1.0848 m2 of the exported road by PLAYBOX Codex's measure) and still does on PR #75's reconciled kerbs (0.15 m, at turn 12's exit in the post-flight Colfax stretch, which no source shows as finished): a building is not stood on a road"
   },
   {
+   "building": 131,
+   "why": "the lidar puts most of its roof 4.5 m under the height it would stand at: 86 % of roofprint drcog143's returns are one flat level at 8.89 m (audit median 8.84 m) and DRCOG's height is 13.41 m, which only the 95th percentile reaches (13.18 m). Stood whole at 13.41 m it would be 4.5 m too tall over most of 1,528 m2, 1.7 m from the lap. The audit's 'agree' compares the returns' 95th percentile with DRCOG's height; read at the median the difference is outside the audit's own margin, and no outline says where the higher part is, so it is not stood flat at DRCOG's height"
+  },
+  {
    "building": 330,
    "why": "its roofprint drcog374 has a hole of 7.4 m2 that no other roofprint fills (a light well or small court): the author stands an outer ring only and would roof it over"
+  },
+  {
+   "building": 7458,
+   "why": "the lidar puts most of one roof 3.1 m under the height it would stand at: 82 % of roofprint drcog7434's returns are one flat level at 13.61 m (audit median 13.65 m), another 17 % at 16.04 m, and DRCOG's height is 16.76 m (95th percentile 16.09 m). The audit's 'agree' compares the returns' 95th percentile with DRCOG's height; read at the median the difference is outside the audit's own margin, and no outline says where the higher part is, so it is not stood flat at DRCOG's height"
+  },
+  {
+   "building": 8651,
+   "why": "the lidar puts most of one roof 3.9 m under the height it would stand at: 78 % of roofprint drcog8668's returns are one flat level at 21.34 m (audit median 21.36 m), another 20 % at 23.63 m, and DRCOG's height is 25.30 m (95th percentile 24.50 m). The audit's 'agree' compares the returns' 95th percentile with DRCOG's height; read at the median the difference is outside the audit's own margin, and no outline says where the higher part is, so it is not stood flat at DRCOG's height"
   },
   {
    "building": 12359,

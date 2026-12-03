@@ -14,6 +14,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -45,16 +46,18 @@ def test_the_forty_are_all_accounted_for_and_nothing_else_is_declared():
     assert bad == []
     declared = [b for g in dec["groups"] for b in g["buildings"]]
     left = [e["building"] for e in dec["left_out"]]
-    assert len(whole) == 40 and len(declared) == 32 and len(set(declared)) == 32
+    assert len(whole) == 40 and len(declared) == 29 and len(set(declared)) == 29
     assert sorted(declared + left + [dec["pilot"]["building"]]) == sorted(whole)
-    # the seven that do not stand, and the kind of reason each has
+    # the ten that do not stand, and the kind of reason each has
     why = {e["building"]: e["why"] for e in dec["left_out"]}
-    assert sorted(why) == [9, 330, 12359, 12535, 330857, 330860, 334592]
+    assert sorted(why) == [9, 131, 330, 7458, 8651, 12359, 12535, 330857, 330860, 334592]
     assert "overlaps the built road" in why[9] and "hole" in why[330] and "LOWER roof" in why[330857]
     assert "'shingle'" in why[330860] and "raised rim" in why[334592]
     # two the house-seat gate read as sunken in the first build of this branch: the source's one ground figure for the
     # building is over a metre under the built (and the lidar's) ground; they stay out until that is settled, not waved through
     assert all("house-seat gate" in why[b] and "limit 1.0 m" in why[b] for b in (12359, 12535))
+    # three whose flat roof the lidar puts metres under DRCOG's height (see the median test below)
+    assert all("95th percentile" in why[b] and "median" in why[b] for b in (131, 7458, 8651))
 
 
 def test_a_building_the_tables_do_not_confirm_cannot_be_declared():
@@ -101,7 +104,7 @@ def test_every_group_is_measured_pinned_and_holds_exactly_its_tables_rows():
                 accepted += 1
         assert c["building_clear_m"] == 0.0 and c["collider_tri_m"] == 14.5
         total += len(rows)
-    assert total == 77 and accepted == 2
+    assert total == 68 and accepted == 2
 
 
 def test_an_accepted_hole_is_one_a_taller_roof_of_the_same_building_fills():
@@ -119,7 +122,7 @@ def test_the_audit_table_is_playboxs_reissue_typed_as_the_pilots_is():
     pilot = json.loads((DENVER / "source/buildings/roof_audit.pilot.json").read_text(encoding="utf-8"))
     assert audit["_from"]["sha256"] == cg.AUDIT_SHA256 == pilot["_from"]["sha256"]
     assert "PLAYBOX Codex" in audit["_whose"] and "NOT this session's measurement" in audit["_what"]
-    assert len(audit["rows"]) == 77
+    assert len(audit["rows"]) == 68
     shape = next(iter(pilot["rows"].values()))
     for k, r in audit["rows"].items():
         assert list(r) == list(shape), k                                    # the same fields in the same order
@@ -148,3 +151,30 @@ def test_the_chain_syncs_every_rows_file_and_binds_every_roof_class():
     for row in rows:
         rel = ovr[row]["diffuse"]
         assert rel in ship["sync_in"]["assets"] and (ROOT / rel).exists(), row
+
+
+def test_no_stood_roof_has_its_median_outside_the_audits_own_margin():
+    """The audit's "agree" is its 95th percentile against DRCOG's height. Building 131's roof agreed that way with 86 % of
+    it 4.5 m lower, and the first build of this branch stood it 4.5 m too tall beside the lap. The declaration check now
+    reads the median too, with the audit's own margin (2.5 m or 12 %)."""
+    cg = _maker()
+    dec = cg.declared(DENVER)
+    stood = {b for g in dec["groups"] for b in g["buildings"]}
+    assert cg.median_refusals(DENVER, stood) == []
+    assert cg.median_margin(13.41) == 2.5 and abs(cg.median_margin(64.92) - 7.7904) < 1e-9
+    # the pilot's building stands inside the same margin
+    for k, r in json.loads((DENVER / "source/buildings/roof_audit.pilot.json").read_text(encoding="utf-8"))["rows"].items():
+        if r["building_id"] == dec["pilot"]["building"]:
+            assert abs(r["height_p50_m"] - r["stereo_height_m"]) <= cg.median_margin(r["stereo_height_m"]), k
+    # control: building 131's own numbers are refused, a tower's 3 m parapet is not, and an undeclared building is not read
+    with tempfile.TemporaryDirectory() as tmp:
+        track = Path(tmp)
+        (track / "source/buildings").mkdir(parents=True)
+        rows = {"drcog143": {"building_id": 131, "stereo_height_m": 13.41, "height_p50_m": 8.84},
+                "drcog7365": {"building_id": 7388, "stereo_height_m": 64.92, "height_p50_m": 61.865},
+                "drcog8668": {"building_id": 8651, "stereo_height_m": 25.3, "height_p50_m": 21.363}}
+        (track / cg.AUDIT_FILE).write_text(json.dumps({"rows": rows}), encoding="utf-8")
+        bad = cg.median_refusals(track, {131, 7388})
+        assert len(bad) == 1 and "building 131" in bad[0] and "-4.57 m" in bad[0] and "95th percentile" in bad[0]
+        assert len(cg.median_refusals(track, {131, 7388, 8651})) == 2
+        assert cg.median_refusals(track, {7388}) == []

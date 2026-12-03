@@ -400,7 +400,7 @@ built ground, the neutral plain concrete. A held row is not stood unless the con
 A building is **whole-confirmed** when every roofprint `drcog.table.json` gives it reads `flat: confirmed by both` in
 `roof_forms.compare.json`: the lidar roof fit and PLAYBOX Codex's reissued roof audit both measured it flat, its height
 agrees, and nothing holds it. The committed tables give forty. One is the pilot's building 173. Of the other thirty-nine,
-**32 stand** as measured massing and **7 do not**, each for a reason written in `confirmed.declared.json`. Nothing is
+**29 stand** as measured massing and **10 do not**, each for a reason written in `confirmed.declared.json`. Nothing is
 decided in code: `confirmed_groups.py` only checks that list against the pinned tables and writes what follows from it.
 
 ```
@@ -411,8 +411,8 @@ python tracks/denver-grand-prix/source/buildings/confirmed_groups.py tracks/denv
 ```
 
 The mechanism is the pilot's, unchanged: one `"measured": true` group per block in `track.config.json`
-`scenery.bespoke.blocks` (22 groups, `source/bespoke/buildings.confirmed.<id>.json`, 77 rows), each declaring its buildings
-and pinning the same tables by sha256, with `roof_audit.confirmed.json` as its audit table: PLAYBOX Codex's own 77 rows,
+`scenery.bespoke.blocks` (22 groups, `source/bespoke/buildings.confirmed.<id>.json`, 68 rows), each declaring its buildings
+and pinning the same tables by sha256, with `roof_audit.confirmed.json` as its audit table: PLAYBOX Codex's own 68 rows,
 copied from its reissued `roof-levels.csv` (sha256 `d8e4af89…`) with the pilot table's field types. It is that agent's
 measurement, not this folder's, and the file says so. `tests/tools/test_denver_confirmed_buildings.py` holds the committed
 files to all of this.
@@ -424,13 +424,10 @@ files to all of this.
 | `b08` | West Colfax Avenue, 14th Street to Court Place | 1420 | 1 | 11.89 | 644 | 101.0 |
 | `b09` | West Colfax Avenue, Court Place to Tremont Place | 334070 | 1 | 2.74 | 69 | 41.9 |
 | `b10` | West Colfax Avenue, Tremont Place to 12th Street / Glenarm Place | 36 | 1 | 4.88 | 296 | 6.5 |
-| `b10` | West Colfax Avenue, Tremont Place to 12th Street / Glenarm Place | 131 | 1 | 13.41 | 1,529 | 1.7 |
 | `b12` | West Colfax Avenue, Galapago Street / Welton Street to Speer Boulevard | 334536 | 1 | 5.49 | 1,053 | 7.8 |
 | `b12` | West Colfax Avenue, Galapago Street / Welton Street to Speer Boulevard | 334554 | 1 | 8.23 | 446 | 15.4 |
 | `b13` | North Speer Boulevard, Speer Boulevard to Stout Street | 334188 | 1 | 13.72 | 844 | 24.4 |
 | `b15` | Stout Street, 14th Street to 15th Street | 7388 | 4 | 64.62 to 66.75 | 2,339 | 4.7 |
-| `b15` | Stout Street, 14th Street to 15th Street | 7458 | 5 | 10.06 to 72.24 | 2,294 | 46.4 |
-| `b15` | Stout Street, 14th Street to 15th Street | 8651 | 3 | 6.10 to 25.30 | 1,610 | 3.0 |
 | `b16` | 15th Street, 15th Street to Champa Street | 9066 | 1 | 8.53 | 576 | 2.6 |
 | `b17` | 15th Street, Champa Street to Curtis Street | 10182 | 1 | 9.75 | 306 | 2.9 |
 | `b20` | 15th Street, Lawrence Street to Larimer Street | 12608 | 8 | 12.50 to 28.96 | 2,051 | 3.2 |
@@ -460,7 +457,10 @@ built road ribbon on this base (main's road).
 | Building | Roofprints | Tallest, m | Footprint, m² | Nearest wall to the lap ribbon, m | Why it does not stand |
 |---|---|---|---|---|---|
 | 9 | 1 | 5.79 | 643 | -0.1 | roofprint `drcog8` overlaps the built road: 0.13 m into this base's lap ribbon (PLAYBOX Codex measured 1.08 m² on the exported road), and still 0.15 m on PR #75's road |
+| 131 | 1 | 13.41 | 1,529 | 1.7 | the lidar puts 86 % of roofprint `drcog143` at 8.89 m; DRCOG's 13.41 m is reached only by the returns' 95th percentile (13.18 m). Flat at 13.41 m it would be 4.5 m too tall over most of its footprint |
 | 330 | 2 | 10.06 | 888 | 26.0 | roofprint `drcog374` has an unfilled 7.4 m² hole; the author cannot build a hole |
+| 7458 | 5 | 72.24 | 2,294 | 46.4 | the lidar puts 82 % of roofprint `drcog7434` at 13.61 m and 17 % at 16.04 m; DRCOG's height is 16.76 m: 3.1 m over most of that roof |
+| 8651 | 3 | 25.30 | 1,610 | 3.0 | the lidar puts 78 % of roofprint `drcog8668` at 21.34 m and 20 % at 23.63 m; DRCOG's height is 25.30 m: 3.9 m over most of that roof |
 | 12359 | 4 | 19.20 | 3,607 | 58.6 | the house-seat gate reads its tower `drcog12632` as sunken (base 1.01 m under the built ground, limit 1.0 m): DRCOG's ground figure for the building is 0.86 to 1.19 m under the built and lidar ground there |
 | 12535 | 1 | 5.18 | 128 | 72.9 | the house-seat gate reads it as sunken (base 1.33 m under the built ground, limit 1.0 m): DRCOG's ground figure is 1.18 to 1.40 m under the built and lidar ground |
 | 330857 | 5 | 26.21 | 8,675 | 4.5 | roofprint `drcog319783` (26.21 m) has two holes, 606 and 339 m², filled by LOWER roofs (9.45 m): courts, which a roofed-over outer ring would bury |
@@ -473,6 +473,18 @@ built road ribbon on this base (main's road).
   completely, so the outer ring stood at the lower height lies wholly inside the taller block and roofs nothing real over.
   A hole that a LOWER roof fills is a court and is not accepted (building 330857); an unfilled hole is not accepted
   (building 330). A test checks that every accepted hole names a taller roofprint of its own building.
+- **The audit's height agreement is its 95th percentile's, so the median is checked too.** The audit calls a height
+  "agree" when the roof returns' 95th percentile is within 2.5 m (or 12 %) of DRCOG's stereo height. A roof whose top few
+  percent reach that height agrees even where the flat deck is metres lower. The first build of this branch stood building
+  131 that way: 86 % of its roof is one level at 8.89 m and the block stood at DRCOG's 13.41 m, 4.5 m too tall over most
+  of 1,528 m², 1.7 m from the lap. `confirmed_groups.py check` now refuses a declared building with any roofprint whose
+  MEDIAN lidar roof is outside the audit's own margin of the height it would stand at, which leaves buildings 131, 7458
+  and 8651 out. Nothing else changes: the rule and the audit are as they were. Among the rows that stand, the median is
+  within 1.0 m of DRCOG's height on 62 of 68 and the largest differences are the towers of building 7388 (the deck 2.8
+  to 3.1 m under a 64.6 to 66.8 m top, inside 12 %), `drcog60` of building 57 (the whole roof reads 15.0 m, DRCOG has
+  16.76 m, and no return is near 16.76 m) and `drcog36` (3.53 m against 4.88 m). Whether the higher line on those is a
+  parapet at the street wall cannot be read from the tables. Across all 444 confirmed roofprints, 24 in 19 buildings have
+  a median outside the margin.
 - **DRCOG's ground figure is one number per building, and it is the low one.** Every row stands its roof at DRCOG's ground
   for the building plus DRCOG's height (see the pilot's note on the datum above). Over the rows stood in the first build of
   this branch, the built ground under the walls is 0.16 m above that figure at the median and up to 1.47 m above it, and
@@ -488,8 +500,8 @@ built road ribbon on this base (main's road).
   1.0). Neither the gate nor the placement rule is changed here.
 - **Colliders.** A row within 60 m of the lap carries a collider; the gate requires one within 50 m. The terrain under
   these buildings is the 10 m grid, whose triangles reach 14.2 m on an edge, so each group declares the pilot's
-  `collider_tri_m` 14.5. Rows past 60 m (all of buildings 1112, 1420, 12389 and 328189, and the far roofprints of 2077,
-  7458 and 329802: 18 of the 77 rows) stand as walls and roof with no collider.
+  `collider_tri_m` 14.5. Rows past 60 m (all of buildings 1112, 1420, 12389 and 328189, and the far roofprints of 2077
+  and 329802: 16 of the 68 rows) stand as walls and roof with no collider.
 - **Roof colour classes** white, tan and dark are bound (`ROOFTOP_WHITE`, `ROOFTOP_TAN`, `ROOFTOP_DARK` in
   `texture_overrides` and `ship.json`). The plan's fourth class, shingle, is not, which leaves building 330860 out.
 - **What is not here:** facades, parapets and rooftop plant, the ground between kerb and wall, any pitched or stepped

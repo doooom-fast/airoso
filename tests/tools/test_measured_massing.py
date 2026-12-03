@@ -9,7 +9,9 @@ frame tests are under "the frame" below.
 The four controls PLAYBOX Codex ran on the first gate (2026-12-03, bridge request 70), each of which passed then and must
 fail: a row's source id changed (test_control_1_*), a held row deleted from the rows (test_control_2_*), a row twice
 (test_control_3_*), a collider missing (test_control_4_*). And its fifth, on the corrected build (bridge request 107): the
-collider's lower vertices raised off the ground with its top left in place (test_control_5_*).
+collider's lower vertices raised off the ground with its top left in place (test_control_5_*). And its sixth (bridge
+request 118): a 2.60 m clear opening cut in one collider face of a long outline, which a share of the outline cannot see
+(test_control_6_*).
 """
 from __future__ import annotations
 
@@ -308,11 +310,14 @@ def _pin(tmp: Path, buildings):
 
 def _project(tmp: Path, polys=None, *, accept=None, unbuilt=(), no_collider=(), no_walls=(), roof_dz=0.0, shift=0.0,
              wall_on_road=False, extra_roof=False, measured=True, other_group=False, rows=None, lap_n=0.0, build_held=(),
-             ground_cell=5.0, ground_box=(0, 0, 140, 70), collider_tri_m=None, collider_from=None, wall_from=None, gap=None):
+             ground_cell=5.0, ground_box=(0, 0, 140, 70), collider_tri_m=None, collider_from=None, wall_from=None, gap=None,
+             openings=()):
     """a project: tables pinned in the config, the rows derived from them (or ``rows(expected)``), and the gate OBJ of the
     block built as it should be: each standing row's walls, roof and collider. The lap runs west-east along N = lap_n.
     ``collider_from`` / ``wall_from``: the height that mesh starts at instead of below the ground (28.0). ``gap``:
-    {"mesh": "collider" | "wall", "face": i, "band": (lo, hi)}: that one face of that mesh has nothing between lo and hi."""
+    {"mesh": "collider" | "wall", "face": i, "band": (lo, hi)}: that one face of that mesh has nothing between lo and hi.
+    ``openings``: [{"mesh", "face", "from", "to", "top"}]: a clear opening in that face of that mesh, from ``from`` m to
+    ``to`` m along it, from below the ground up to the height ``top`` (default 4.5 m over the ground); the mesh above it stays."""
     polys = ONE if polys is None else polys
     auth = _write_tables(tmp, polys)
     group = {"file": "rows.json", "measured": True, "authority": auth} if measured else {"file": "rows.json", "auto": True}
@@ -336,8 +341,26 @@ def _project(tmp: Path, polys=None, *, accept=None, unbuilt=(), no_collider=(), 
         out.extend("f " + " ".join(str(n[0] + i + 1) for i in f) for f in faces)
         n[0] += len(pts)
 
-    def skirt(name, ring, bottom, top, gaps=None):         # triangles, as the kn5's gate OBJ has them
+    def skirt(name, ring, bottom, top, gaps=None, cuts=None):   # triangles, as the kn5's gate OBJ has them
         m = len(ring)
+        if cuts:                                           # a face with openings: full height beside them, a lintel over them
+            pts, fcs = [], []
+            for i in range(m):
+                (x0, z0), (x1, z1) = ring[i], ring[(i + 1) % m]
+                length = math.hypot(x1 - x0, z1 - z0)
+                mine = sorted(c for c in cuts if c[0] == i)
+                marks = sorted({0.0, length} | {v for _f, a, b, _t in mine for v in (max(0.0, a), min(length, b))})
+                for s0, s1 in zip(marks, marks[1:]):
+                    lo = max([bottom] + [ct for _f, a, b, ct in mine if a <= (s0 + s1) / 2 <= b])
+                    if lo >= top:
+                        continue
+                    k = len(pts)
+                    p0 = (x0 + (x1 - x0) * s0 / length, z0 + (z1 - z0) * s0 / length)
+                    p1 = (x0 + (x1 - x0) * s1 / length, z0 + (z1 - z0) * s1 / length)
+                    pts += [(p0[0], lo, p0[1]), (p1[0], lo, p1[1]), (p1[0], top, p1[1]), (p0[0], top, p0[1])]
+                    fcs += [(k, k + 1, k + 2), (k, k + 2, k + 3)]
+            obj(name, pts, fcs)
+            return
         if not gaps:
             obj(name, [(x, bottom, z) for x, z in ring] + [(x, top, z) for x, z in ring],
                 [t for i in range(m) for t in ((i, (i + 1) % m, m + (i + 1) % m), (i, m + (i + 1) % m, m + i))])
@@ -368,13 +391,15 @@ def _project(tmp: Path, polys=None, *, accept=None, unbuilt=(), no_collider=(), 
         ring = [(x + shift, z) for x, z in _ring(p)]
         top = mm.roof_z(e, ORIGIN["elev_m"]) + roof_dz
         gaps = lambda mesh: {gap["face"]: gap["band"]} if gap and gap["mesh"] == mesh else None
+        cuts = lambda mesh: [(o["face"], o["from"], o["to"], o.get("top", 28.0 + 4.5)) for o in openings if o["mesh"] == mesh]
         if p["key"] not in no_walls:
-            skirt(f"BUILDING_TILTUP_SETIN_{p['key']}", ring, 27.85 if wall_from is None else wall_from, top, gaps("wall"))
+            skirt(f"BUILDING_TILTUP_SETIN_{p['key']}", ring, 27.85 if wall_from is None else wall_from, top, gaps("wall"), cuts("wall"))
         obj(f"ROOFTOP_TAN_{p['key']}", [(x, top, z) for x, z in ring], [(0, 1, 2), (0, 2, 3)])
         if p["key"] not in no_collider:
             cx, cz = sum(x for x, _ in ring) / 4, sum(z for _, z in ring) / 4
             inset = [(x + (cx - x) / math.hypot(cx - x, cz - z) * 0.03, z + (cz - z) / math.hypot(cx - x, cz - z) * 0.03) for x, z in ring]
-            skirt(f"1WALL_TILTUP_{p['key']}", inset, 27.85 if collider_from is None else collider_from, top, gaps("collider"))
+            skirt(f"1WALL_TILTUP_{p['key']}", inset, 27.85 if collider_from is None else collider_from, top, gaps("collider"),
+                  cuts("collider"))
     if extra_roof:
         obj("ROOFTOP_WHITE_x", [(250, 40.0, 250), (260, 40.0, 250), (260, 40.0, 260)], [(0, 1, 2)])
     (tmp / "data" / "track.obj").write_text("\n".join(out) + "\n", encoding="utf-8")
@@ -837,6 +862,9 @@ def test_control_5_a_collider_raised_off_the_ground_fails():
     good = _run(ONE)["rows"][0]
     assert good["collider_at_car_height"] == [1.0, 1.0] and good["walls_at_car_height"] == [1.0, 1.0] and good["why"] is None
     assert gate.CAR_HEIGHTS_M == (0.50, 1.20)
+    # nothing of the collider is there at car height: the run is the whole outline, and the message says so in one line
+    assert "the collider of a1 is missing at car height (ground + 0.5 m) along the whole of its outline, all 4 faces, 84.00 m" in row["why"]
+    assert row["collider_gap_max_m"] == 84.0 and "round the corner" not in row["why"]
     # raised only past the lower height: a car's bumper passes under, its roof would not
     half = _run(ONE, collider_from=28.0 + 0.9)["rows"][0]
     assert half["collider_at_car_height"] == [0.0, 1.0] and "a car would pass under or through it" in half["why"]
@@ -881,6 +909,99 @@ def test_a_far_building_with_no_ground_under_it_is_not_judged_at_car_height():
     assert rep["verdict"] == "PASS" and row["collider_required"] is False
     assert row["walls_car_hits"] == [[0, 0], [0, 0]] and row["walls_at_car_height"] == [None, None]
     assert "collider_at_car_height" not in row
+
+
+LONG = [_poly("a1", 11, 7, 20, 20, 120, 42, 16.76)]        # 100 m by 22 m: 244 m of outline, its south face 100 m long
+
+
+def test_control_6_a_car_sized_opening_in_one_collider_face_of_a_long_outline_fails():
+    """PLAYBOX's sixth control (bridge request 118): a 2.60 m clear opening at the middle of one long face, in the collider
+    only, the walls and the tops intact. 2.6 m of 244 m is 1.1 % of the outline, so the collider is still there on more than
+    98 % of the samples at car height and the share passes: a share cannot say where the missing part is. The run does."""
+    rep = _run(LONG, openings=[{"mesh": "collider", "face": 0, "from": 48.7, "to": 51.3}])
+    row = rep["rows"][0]
+    assert rep["verdict"] == "FAIL"
+    assert all(v >= gate.WALL_COVER_MIN for v in row["collider_at_car_height"]), "the share alone passes it, as PLAYBOX found"
+    assert row["collider_cover"] == 1.0 and row["collider_no_ground"] == 0 and row["walls_gap_max_m"] == 0.0
+    g = row["collider_gaps"][0]
+    assert 2.45 <= g["length_m"] <= 2.60 and row["collider_gap_max_m"] == g["length_m"]      # read up to 0.1 m short
+    # where: the cut is 48.7 to 51.3 m along the COLLIDER's own face, which starts 0.03 m in from the outline's corner
+    assert g["face"] == 0 and g["faces"] == [0] and g["face_m"] == 100.0 and 48.7 <= g["from_m"] <= 48.85 and 51.2 <= g["to_m"] <= 51.35
+    assert abs(g["centre_en"][0] - 70.03) <= 0.06 and abs(g["centre_en"][1] - 20.0) <= 0.01
+    # the message names the building, the face, the run's length and where it is
+    for needle in ("the collider of a1 is missing at car height (ground + 0.5 m)", f"along {g['length_m']:.2f} m of its outline",
+                   "face 0 (100.00 m long)", f"from {g['from_m']:.2f} m to {g['to_m']:.2f} m along it",
+                   f"centred at E {g['centre_en'][0]:.2f}, N {g['centre_en'][1]:.2f}", "a car could enter the building there"):
+        assert needle in row["why"], needle
+    assert "the wall of a1" not in row["why"]
+    # both heights are open: the opening runs from under the ground to 4.5 m over it
+    assert {x["height_m"] for x in row["collider_gaps"]} == {0.5, 1.2}
+    # the long block as it should be: nothing missing anywhere, at either height, from either mesh
+    good = _run(LONG)["rows"][0]
+    assert good["collider_gap_max_m"] == 0.0 and good["walls_gap_max_m"] == 0.0 and good["collider_gaps"] == [] and good["why"] is None
+    assert (gate.GAP_MAX_M, gate.GAP_STEP_M, gate.GAP_TOL_M) == (0.10, 0.025, 0.05)
+
+
+def test_an_opening_just_over_the_bound_fails_and_one_just_under_passes():
+    """the bound is on the run READ missing, 0.10 m; an opening reads up to 0.1 m shorter than it is (a sample within 0.05 m
+    of its end still finds the mesh). So a tyre's width fails and half of one passes."""
+    over = _run(LONG, openings=[{"mesh": "collider", "face": 0, "from": 50.0, "to": 50.26}])
+    assert over["verdict"] == "FAIL" and 0.125 <= over["rows"][0]["collider_gap_max_m"] <= 0.26
+    assert "the collider of a1 is missing at car height" in over["rows"][0]["why"]
+    under = _run(LONG, openings=[{"mesh": "collider", "face": 0, "from": 50.0, "to": 50.14}])
+    assert under["verdict"] == "PASS" and under["rows"][0]["collider_gap_max_m"] <= gate.GAP_MAX_M
+    assert under["rows"][0]["why"] is None
+    # an opening that ends below a car (0.3 m high: a drain, not a door) is nobody's gap
+    low = _run(LONG, openings=[{"mesh": "collider", "face": 0, "from": 48.7, "to": 51.3, "top": 28.3}])
+    assert low["verdict"] == "PASS" and low["rows"][0]["collider_gap_max_m"] == 0.0
+    # one that a bumper passes under and a roof would not (to 0.9 m) is open at the lower height only
+    half = _run(LONG, openings=[{"mesh": "collider", "face": 0, "from": 48.7, "to": 51.3, "top": 28.9}])
+    assert half["verdict"] == "FAIL" and {x["height_m"] for x in half["rows"][0]["collider_gaps"]} == {0.5}
+
+
+def test_a_doorway_in_the_wall_only_is_judged_by_the_walls_own_rule():
+    """measured massing stands closed prisms: no doors, no passages. A doorway-sized opening in the visible wall (0.9 m wide,
+    2.1 m high) is a hole in the building to the eye, by the same bound, though the collider behind it is whole."""
+    rep = _run(LONG, openings=[{"mesh": "wall", "face": 0, "from": 30.0, "to": 30.9, "top": 28.0 + 2.1}])
+    row = rep["rows"][0]
+    assert rep["verdict"] == "FAIL" and row["collider_gap_max_m"] == 0.0 and row["collider_at_car_height"] == [1.0, 1.0]
+    assert all(v >= gate.WALL_COVER_MIN for v in row["walls_at_car_height"]), "0.9 m of 244 m: the share passes"
+    g = row["walls_gaps"][0]
+    assert 0.75 <= g["length_m"] <= 0.90 and g["face"] == 0 and 30.0 <= g["from_m"] <= 30.1 and 30.8 <= g["to_m"] <= 30.9
+    assert "the wall of a1 is missing at car height" in row["why"] and "face 0 (100.00 m long)" in row["why"]
+    assert "an opening in the wall, where measured massing has none" in row["why"]
+    assert "the collider of a1" not in row["why"] and "a car could enter" not in row["why"]
+
+
+def test_an_opening_round_a_corner_is_one_run_given_to_the_face_that_holds_most_of_it():
+    # the last 0.5 m of the south face and the first 0.3 m of the east face of the collider: one opening, round the corner
+    rep = _run(LONG, openings=[{"mesh": "collider", "face": 0, "from": 99.5, "to": 100.0}, {"mesh": "collider", "face": 1, "from": 0.0, "to": 0.3}])
+    row = rep["rows"][0]
+    g = row["collider_gaps"][0]
+    assert rep["verdict"] == "FAIL" and g["faces"] == [0, 1] and g["face"] == 0 and 0.6 <= g["length_m"] <= 0.8
+    assert "and round the corner onto face 1" in row["why"] and "face 0 (100.00 m long)" in row["why"]
+    # an opening that takes in three other faces names them: here all of the east, north and west faces and both ends of
+    # the south one, given to the north face (the longest part)
+    wide = _run(LONG, openings=[{"mesh": "collider", "face": 0, "from": 60.0, "to": 100.0}] + [
+        {"mesh": "collider", "face": f, "from": 0.0, "to": 1000.0} for f in (1, 2, 3)] + [{"mesh": "collider", "face": 0, "from": 0.0, "to": 10.0}])
+    g = wide["rows"][0]["collider_gaps"][0]
+    assert g["faces"] == [0, 1, 2, 3] and g["face"] == 2 and g["length_m"] < g["outline_m"] == 244.0
+    assert "and round the corner onto face 0, 1, 3" in wide["rows"][0]["why"]
+    # past three they are counted, not listed (a roofprint has 150 faces), and a mesh missing everywhere is said in one line
+    rec = dict(g, faces=list(range(9)), face=4)
+    assert "and round the corners onto 8 more faces, centred at" in gate.gap_said("a1", "collider", rec)
+    assert gate.gap_said("a1", "wall", dict(rec, length_m=244.0)).startswith(
+        "the wall of a1 is missing at car height (ground + 0.5 m) along the whole of its outline, all 9 faces, 244.00 m (the longest")
+
+
+def test_every_face_is_walked_on_its_own_in_parts_no_longer_than_the_step():
+    ring = [(0.0, 0.0), (1.0, 0.0), (1.0, 0.06), (0.0, 0.06)]
+    s = gate.face_samples(ring, 0.025)
+    assert [sum(1 for f, *_ in s if f == k) for k in range(4)] == [40, 3, 40, 3]
+    assert abs(sum(ln for _f, _d, ln, _x, _z in s) - 2.12) < 1e-9, "the parts are the outline, metre for metre"
+    assert all(ln <= 0.025 + 1e-9 for _f, _d, ln, _x, _z in s)
+    f, d, ln, x, z = s[0]
+    assert (f, round(d, 4), round(ln, 4), round(x, 4), round(z, 4)) == (0, 0.0125, 0.025, 0.0125, 0.0)
 
 
 def test_equal_neighbours_share_only_the_wall_they_share():

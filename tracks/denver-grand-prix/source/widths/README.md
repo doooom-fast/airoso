@@ -469,6 +469,17 @@ lines standing.
 
 **Kerb returns are part of the bridge (2026-12-03, its own commit).** A flowline station next to a mouth whose boundary already turns more than 8 degrees from the lap's direction is on the kerb return, not on the kerb. It now joins the gap (at most 3 stations each end, never making a bridge longer than 60 m): 126 station sides. The bridge then starts from the straight kerb, not from a flare the swept ribbon cannot follow. On the swept ribbon, flowline-set station sides more than 0.30 m off their flowline: 560 to 493 (beside a bridge on the same side: 138 to 95); kinks over 0.05 m among the stations set: 185 to 178; steps over 0.15 m per station: 465 to 409. [invented: 8 degrees, 3 stations]
 
+**The raised divider on Kalamath's left side (2026-12-03, its own commit).** From s 4050 a raised divider runs along the
+lap's left edge: a brick nose DRCOG maps as sidewalk, then the planted gore island, one structure. Its near face is 2.8 m
+from the lap's line at s 4055, 4.5 m at s 4070 and 8.0 m at s 4100. The short-run filter had dropped that first way out
+(the running line on this side is the far carriageway's kerb), so Kevin's divider line at 5.0 m stood, and the swept road
+covered about 2 m of the nose at s 4055 and 1 m at s 4070. The face is the edge now from s 4050 to 4102.5, and the divider
+line ahead of the nose is eased onto it from s 4022.5 (a quintic smoothstep, 5.3 m to 3.1 m). On the swept ribbon the
+left edge is within 0.4 m of the face (0.47 m per station at most, kink 0.054 m). 23 station sides; v1416-v1434 move,
+0.9 m at most. The small island ahead of it at s 3980-3995 (near face 4.4-5.1 m) already has the edge of record on its
+face, but the swept edge still overshoots it by up to 1 m, because the stations either side are far-kerb reads cut by
+the draft's divider rule: listed for the per-side edge work, not forced. [invented: the lead's run and shape]
+
 **Owed to the city-floor work** (real raised things beside or in the road that this table does not build): the raised
 bicycle track and sidewalks of the W 14th Ave bridge (the track's inner edge is the lap's right edge at s 4895-4937.5);
 the 32 small refuge and channelising islands listed in `meta.added_20261203_flowline.islands_passed_over`.

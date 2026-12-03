@@ -64,15 +64,15 @@
    "skip": true,
    "reason": "no rule-placed sign on Denver's streets: the real signs come from the survey's inventory (source/survey/signs.json, 0.1.1); the race layout's own plate is at the hairpin alone"
   },
-  "DGP-V1683": {
+  "DGP-V1684": {
    "ribbon": "MAINLINE",
-   "vertex": 1683,
+   "vertex": 1684,
    "skip": true,
    "reason": "no rule-placed sign on Denver's streets: the real signs come from the survey's inventory (source/survey/signs.json, 0.1.1); the race layout's own plate is at the hairpin alone"
   },
-  "DGP-V2137": {
+  "DGP-V2138": {
    "ribbon": "MAINLINE",
-   "vertex": 2137,
+   "vertex": 2138,
    "skip": true,
    "reason": "no rule-placed sign on Denver's streets: the real signs come from the survey's inventory (source/survey/signs.json, 0.1.1); the race layout's own plate is at the hairpin alone"
   },

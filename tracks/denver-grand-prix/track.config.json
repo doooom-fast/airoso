@@ -172,14 +172,15 @@
       39.7412073,
       -104.9994651
      ],
-     "radius_m": 16.3,
+     "radius_m": 14.0,
      "curb_radius_m": 6.0,
      "half_widths_m": [
-      10.5,
-      10.12
+      5.8,
+      10.25
      ],
      "_doc": "s 4541 on OSM's line (data/lap_profile.3dep.json); half widths = half the median measured kerb-to-kerb width (source/widths/widths.json, both edges measured or detected) 15-45 m before / after the apex",
-     "s_osm": 4541.0
+     "s_osm": 4541.0,
+     "_resized_doc": "2026-12-02: the half width before the apex was 10.5 m, sized from the lidar's left reads at s 4492.5-4527.5 (14.75-16 m: the far side of the light-rail trackway beside the bend, across the sidewalk and both tracks). The street's west kerb there is 5.5-5.7 m out on the 2022 aerial (source/widths/review_edges.json, source aerial_fit), so the entry is 11.6 m kerb to kerb: half 5.8 m. After the apex 10.25 m, from the stations as they are now (10.12 when first sized). radius_m = 6.0 + (5.8 + 10.25) / 2 = 14.0 (was 16.3)"
     },
     {
      "name": "North Speer Boulevard -> West 14th Avenue",
@@ -346,11 +347,11 @@
    "exclude": [
     {
      "name": "mouth_primary_6",
-     "why": "Speer NB at W 14th Ave (host v1685): verify_mouths NOTCH 3/42 (r8)"
+     "why": "Speer NB at W 14th Ave (host v1686): verify_mouths NOTCH 3/42 (r8)"
     },
     {
      "name": "mouth_primary_11",
-     "why": "Colfax between Speer's two legs (hosts v477 / v1612): verify_mouths NOTCH 3/26, audit_mesh K kerb over the lap (r8)"
+     "why": "Colfax between Speer's two legs (hosts v477 / v1613): verify_mouths NOTCH 3/26, audit_mesh K kerb over the lap (r8)"
     },
     {
      "name": "mouth_primary_13",
@@ -374,7 +375,7 @@
     },
     {
      "name": "mouth_primary_28",
-     "why": "Colfax at Speer SB (host v1618): audit_mesh I / K at the junction (r8)"
+     "why": "Colfax at Speer SB (host v1619): audit_mesh I / K at the junction (r8)"
     },
     {
      "name": "mouth_primary_30",
@@ -382,7 +383,7 @@
     },
     {
      "name": "mouth_primary_31",
-     "why": "Colfax between Speer's two legs (hosts v474 / v1614): verify_mouths NOTCH 23/31, APPROACH; audit_mesh I / K (r8)"
+     "why": "Colfax between Speer's two legs (hosts v474 / v1615): verify_mouths NOTCH 23/31, APPROACH; audit_mesh I / K (r8)"
     },
     {
      "name": "mouth_residential_3",
@@ -394,7 +395,7 @@
     },
     {
      "name": "mouth_secondary_10",
-     "why": "Logan at 14th Ave (host v2137): verify_mouths NOTCH 1/37 (r8)"
+     "why": "Logan at 14th Ave (host v2138): verify_mouths NOTCH 1/37 (r8)"
     },
     {
      "name": "mouth_secondary_14",

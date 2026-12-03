@@ -360,7 +360,7 @@ def test_the_roof_tables_are_one_pinned_authority():
         assert any("was not made from authority.roof_fits" in w for w in why)
 
 
-def _pitched_project(tmp, *, flat_at=None, level_walls=False, no_collider=False, sag=False):
+def _pitched_project(tmp, *, flat_at=None, level_walls=False, no_collider=False, sag=False, end_gap=0.0):
     """a project whose one building is a measured gable, and the gate OBJ of it built: each planar part's roof on its plane,
     its walls rising to it, its collider level at the eave (as the author's "shed" rows stand)"""
     auth = _roof_tables(tmp, tm._write_tables(tmp, GABLED), {"g1": G_FIT}, [G_RULE])
@@ -393,8 +393,24 @@ def _pitched_project(tmp, *, flat_at=None, level_walls=False, no_collider=False,
         at = lambda x, z: ground_z + (flat_at if flat_at is not None else p["h_m"] + p["gx"] * (x - p["ref_xy"][0]) + p["gy"] * (z - p["ref_xy"][1]))
         tops = [at(x, z) for x, z in ring]
         wall_tops = [ground_z + p["low_m"]] * m if level_walls else tops
-        obj(f"BUILDING_TILTUP_SETIN_g1_{i}", [(x, 27.85, z) for x, z in ring] + [(x, t, z) for (x, z), t in zip(ring, wall_tops)],
-            [t for k in range(m) for t in ((k, (k + 1) % m, m + (k + 1) % m), (k, m + (k + 1) % m, m + k))])
+        if end_gap and i == 0:
+            # the same walls, face by face, with an opening end_gap metres wide in the middle of this part's GABLE-END wall
+            # (the face whose top climbs from the eave to the ridge): full height, the collider behind it left whole
+            pts, fcs = [], []
+            gable_end = next(k for k in range(m) if abs(tops[k] - tops[(k + 1) % m]) > 0.1)
+            for k in range(m):
+                (x0, z0), (x1, z1), t0, t1 = ring[k], ring[(k + 1) % m], wall_tops[k], wall_tops[(k + 1) % m]
+                ln = math.hypot(x1 - x0, z1 - z0)
+                spans = [(0.0, 0.5 - end_gap / (2 * ln)), (0.5 + end_gap / (2 * ln), 1.0)] if k == gable_end else [(0.0, 1.0)]
+                for u0, u1 in spans:
+                    q = len(pts)
+                    pts += [(x0 + (x1 - x0) * u0, 27.85, z0 + (z1 - z0) * u0), (x0 + (x1 - x0) * u1, 27.85, z0 + (z1 - z0) * u1),
+                            (x0 + (x1 - x0) * u1, t0 + (t1 - t0) * u1, z0 + (z1 - z0) * u1), (x0 + (x1 - x0) * u0, t0 + (t1 - t0) * u0, z0 + (z1 - z0) * u0)]
+                    fcs += [(q, q + 1, q + 2), (q, q + 2, q + 3)]
+            obj(f"BUILDING_TILTUP_SETIN_g1_{i}", pts, fcs)
+        else:
+            obj(f"BUILDING_TILTUP_SETIN_g1_{i}", [(x, 27.85, z) for x, z in ring] + [(x, t, z) for (x, z), t in zip(ring, wall_tops)],
+                [t for k in range(m) for t in ((k, (k + 1) % m, m + (k + 1) % m), (k, m + (k + 1) % m, m + k))])
         if not sag:
             obj(f"ROOFTOP_TAN_g1_{i}", [(x, t, z) for (x, z), t in zip(ring, tops)], [(0, k, k + 1) for k in range(1, m - 1)])
         if not no_collider:
@@ -440,6 +456,19 @@ def test_the_gate_fails_a_gable_whose_roof_sags_across_its_ridge():
     assert rep["verdict"] == "FAIL" and "g1: 1 built roof triangle(s) do not lie in one fitted plane of its gable" in r["why"], r["why"]
     assert abs(r["surface_err_m"] - 2.0) < 1e-3 and r["crossing_triangles"] == 1 and r["surface_grid_n"] == 15
     assert "the built surface is -2.000 m off the fitted roof inside a triangle" in r["why"]
+
+
+def test_the_gate_fails_an_opening_in_a_gable_end_wall_by_the_gap_rule():
+    """the pilot's NO OPENING rule reads a pitched row as any other: walls whose tops slope and a collider at the eave are
+    found at car height on every face, gable ends included, and an opening in a gable-end wall fails by that rule"""
+    whole = _gate()["rows"][0]
+    assert whole["why"] is None and whole["walls_gap_max_m"] <= 0.10 and whole["collider_gap_max_m"] <= 0.10
+    assert whole["walls_at_car_height"] == [1.0, 1.0] and whole["collider_at_car_height"] == [1.0, 1.0]
+    rep = _gate(end_gap=0.5)
+    r = rep["rows"][0]
+    assert rep["verdict"] == "FAIL" and "the wall of g1 is missing at car height" in r["why"], r["why"]
+    assert "an opening in the wall, where measured massing has none" in r["why"] and 0.35 <= r["walls_gap_max_m"] <= 0.5
+    assert r["collider_gap_max_m"] <= 0.10 and r["crossing_triangles"] == 0 and r["iou"] >= 0.98      # only the wall is open: the roof is right
 
 
 def test_the_gate_fails_a_flat_stand_in_for_the_gable():
@@ -618,3 +647,20 @@ def test_a_hip_the_same_its_six_triangles_pass_and_one_across_a_hip_line_fails()
     err, x, y = s["worst"]
     assert abs(err - (-4.0 / 3.0)) < 1e-6 and math.dist((x, y), r1) < 1e-6                           # 1.333 m under the near ridge end
     assert s["crossing"][0][0][0] == [nw, sw, r2] and 0.1 < s["samples_off"] / s["samples"] < 0.3
+
+
+def test_a_pitched_rows_roof_class_is_bound_by_the_track_or_the_author_refuses():
+    """what a pitched row needs bound is what a flat one needs: its walls and collider on the neutral rows, and its roof's
+    colour class row (ROOFTOP_<WHITE|TAN|DARK>) named by the track's texture_overrides to that class's own diffuse.
+    PLAYBOX Codex's real build of Denver's drcog318402 gable (a white roof on a track that binds only tan) did not ship
+    until ROOFTOP_WHITE was declared. The planar parts carry the row's colour class, and the author asks the same
+    refusal of every measured key, the parts' among them."""
+    _why, stood = mm.author_rows(_gable(), ORIGIN)
+    assert [r["key"] for r in stood] == ["g1.r0", "g1.r1"] and {r["roof"] for r in stood} == {"white"}
+    ridden = {f"ROOFTOP_{str(r['roof']).upper()}" for r in stood}                                    # as the author's Batcher names it
+    bad = mm.roof_refusals(ridden, {"ROOFTOP_TAN": {"diffuse": "assets/textures/roof_tan_diffuse.jpg"}})
+    assert len(bad) == 1 and "measured roofs ride ROOFTOP_WHITE" in bad[0] and "binds nothing, not roof_white_diffuse.jpg" in bad[0]
+    assert mm.roof_refusals(ridden, {"ROOFTOP_WHITE": {"diffuse": "assets/textures/roof_white_diffuse.jpg"}}) == []
+    src = (ROOT / "tools" / "author_bespoke_blend.py").read_text(encoding="utf-8")
+    assert 'measured_keys.update(s_["key"] for s_ in stood)' in src                                  # the parts are measured keys
+    assert "bad += massing.roof_refusals({f\"ROOFTOP_{r['roof']}\" for r in rows if r[\"key\"] in measured_keys}, ovr0)" in src

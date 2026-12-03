@@ -140,7 +140,9 @@ nothing more (`tools/measured_massing.py`):
   roof against its planes: every roof triangle must lie in ONE fitted plane, at its corners and sampled inside (a roof
   re-triangulated across its ridge sags between corners that are each on the roof); a flat box over a row measured
   pitched fails as a stand-in. Nothing by class, nothing
-  written by hand: `roof_fit` on a row that the tables do not give is refused.
+  written by hand: `roof_fit` on a row that the tables do not give is refused. A pitched row needs the bindings a flat one
+  needs: the neutral concrete on its walls and collider, and its roof's colour class row (`ROOFTOP_WHITE` / `_TAN` /
+  `_DARK`) named in `texture_overrides` and `ship.json`; a class the track has not bound is refused by the author, by name.
 - **It is gated against its source** by `tools/building_gate.py` (chain step `buildings_source`): the authority and the
   rows; footprint IoU and roof height per row; each building's own walls and its own collider round its outline, and built
   ground no coarser than the group's `collider_tri_m` under that collider; the collider's and the walls' actual triangles

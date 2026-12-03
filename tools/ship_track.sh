@@ -1061,7 +1061,7 @@ gate_buildings_source() {
   # against the measured roof elevation, no wall on a road or kerb, no roof no row accounts for. Thresholds:
   # tools/building_gate.py (fleet/GATES-CHANGELOG.md 2026-12-02). Hard: exit 1 stops the chain. No measured group = it says
   # so and passes
-  step "gate: the measured buildings against their source (tools/building_gate.py: footprint, roof height, nothing on the road — hard)"
+  step "gate: the measured buildings against the rows they were measured in (tools/building_gate.py: footprint, roof height, nothing on the road — hard)"
   rm -f "$PROJ/data/building_gate.json"
   (cd "$AIROSO" && python tools/building_gate.py "$PROJ" --json "$PROJ/data/building_gate.json")
 }

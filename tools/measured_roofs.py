@@ -47,6 +47,10 @@ CONSISTENT_M = 0.06       # the row's own numbers agree within this (they are th
 FIT_KEYS = {"shed": ("ref_lonlat", "h_m", "gx", "gy", "low_m", "high_m", "rms_m", "kept", "n_roof"),
             "gable": ("ridge_axis", "ridge_m", "eave_m", "pitch", "rms_m", "kept", "n_roof")}
 PART_MIN_M2 = 0.5         # a gable half smaller than this is a ring that does not straddle its ridge: refused
+PLANE_TOL_M = 0.05        # [invented] the gate: a built roof vertex this far off the fitted plane is not on it (the built roof IS
+                          # the planes; the exporter welds to 1 cm)
+LEVEL_M = 0.02            # tools/building_gate.py FLAT_M: a built roof whose vertices are within this of each other is level
+STAND_IN_IOU = 0.5        # [invented] a level roof over this share of a pitched row's outline is a flat stand-in for it
 
 
 def _number(v):
@@ -256,3 +260,59 @@ def author_rows(row, base, to_xy, to_lonlat):
                  roof_z_m=ground_z + low)
         out.append(q)
     return None, out
+
+
+def judge_built(row, ring, tris, ground_z, to_xy, iou, iou_min):
+    """the built roof over a CHECKED pitched row against its fitted planes, for tools/building_gate.py (which owns the
+    reading of the built mesh). ``ring`` is the row's outline in the local frame; ``tris`` the built roof triangles whose
+    centre lies inside it, each (its three plan corners [(x, z), ...], its three heights, its island id); ``ground_z`` the
+    scene height of the row's ground; ``iou`` the gate's own scanline measure. Returns the row's numbers and ``why`` (None =
+    it stands as fitted):
+
+      on the planes   every vertex of a counted triangle within PLANE_TOL_M of the fitted roof at its own (x, z)
+      footprint       the triangles on the planes against the row's own polygon, intersection over union >= iou_min
+      ridge, eave     the highest and lowest built roof vertex against the fit's highest and lowest over the ring
+      flat stand-in   a LEVEL roof over STAND_IN_IOU of the outline is said as that: a pitched roof stood flat fails
+    """
+    h = height_fn(row, to_xy)
+    hs = [h(x, z) for x, z in ring]
+    want_lo, want_hi = ground_z + min(hs), ground_z + max(hs)
+    if row["roof_form"] == "gable":
+        want_hi = ground_z + float(row["roof_fit"]["ridge_m"])
+    out = {"roof_form": row["roof_form"], "roof_z_want": [round(want_lo, 3), round(want_hi, 3)], "iou": 0.0, "roof_z_built": None,
+           "roof_err_m": None, "roof_spread_m": None, "plane_err_m": None, "islands": []}
+    if not tris:
+        out["why"] = "no built roof over its outline"
+        return out
+    on, off_err, level = [], 0.0, []
+    for plan, ys, isl in tris:
+        errs = [y - (ground_z + h(x, z)) for (x, z), y in zip(plan, ys)]
+        worst = max(abs(e) for e in errs)
+        if worst <= PLANE_TOL_M:
+            on.append((plan, ys, isl, worst))
+        else:
+            off_err = max(off_err, worst)
+        if max(ys) - min(ys) <= LEVEL_M:
+            level.append(plan)
+    why = []
+    if on:
+        v = iou(ring, [t[0] for t in on])
+        ys = [y for t in on for y in t[1]]
+        lo, hi = min(ys), max(ys)
+        out.update(iou=round(v, 4), roof_z_built=[round(lo, 3), round(hi, 3)], roof_err_m=round(max(lo - want_lo, hi - want_hi, key=abs), 3),
+                   roof_spread_m=round(hi - lo, 3), plane_err_m=round(max(t[3] for t in on), 3), islands=sorted({t[2] for t in on}))
+        if v < iou_min:
+            why.append(f"the built roof follows its fitted planes over IoU {v:.3f} of its outline (< {iou_min})")
+        if abs(hi - want_hi) > PLANE_TOL_M:
+            why.append(f"its highest built point is {hi - want_hi:+.2f} m off the fitted {'ridge' if row['roof_form'] == 'gable' else 'high edge'}")
+        if abs(lo - want_lo) > PLANE_TOL_M:
+            why.append(f"its lowest built point is {lo - want_lo:+.2f} m off the fitted eave")
+    else:
+        why.append(f"no built roof triangle over its outline lies on its fitted planes (the nearest misses by {off_err:.2f} m)")
+    if level and (not on or out["iou"] < iou_min):
+        flat = iou(ring, level)
+        if flat >= STAND_IN_IOU:
+            why.append(f"a LEVEL roof stands over {flat:.0%} of its outline: a flat stand-in for a roof measured {row['roof_form']}")
+    out["why"] = "; ".join(why) or None
+    return out
+

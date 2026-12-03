@@ -17,6 +17,11 @@ group that says ``"measured": true`` (track.config.json scenery.bespoke.blocks, 
                 them (1ROAD* / 1KERB*): none may stand on either.
     EXTRA       a built roof no measured row accounts for. Gated only when every blocks group is measured and the
                 config stands no other building; otherwise counted and printed.
+    PITCHED     (2026-12-03) a row carrying a measured pitched roof (its roof_fit: tools/measured_roofs.py) is not one level,
+                so FOOTPRINT and ROOF are read against its fitted planes instead: the built roof triangles over its outline
+                whose every vertex lies within roofs.PLANE_TOL_M of the fitted roof, their IoU with the row's polygon, and
+                the highest and lowest built point against the fit's ridge and eave. A LEVEL roof over such a row is said as
+                what it is, a flat stand-in, and fails.
     HELD        a row that is held (its own "hold", a roof not measured flat, a measured rim: tools/measured_massing.py
                 hold_of) and that the group's accept_holds does not name must NOT be built: a roof over its outline at
                 its measured elevation fails the gate. Held and accepted, it is judged as any row and its hold and the
@@ -37,6 +42,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import measured_massing as massing  # noqa: E402
+import measured_roofs as roofs  # noqa: E402  (2026-12-03: a row carrying a measured pitched roof is judged against its planes)
 
 IOU_MIN = 0.98        # [invented] a flat roof is its own ring triangulated, so a standing building reads 1.00 less the
                       # scanline's error (about SCAN_M x the outline's length / the area); 0.98 leaves room for the
@@ -215,6 +221,10 @@ def run(proj: Path, obj: Path | None = None):
                 if abs(lvl * LEVEL_M - want) <= ROOF_TOL_M:
                     v = massing.iou(ring, [tris[ti][0] for ti in ids], SCAN_M)
                     stood = v if stood is None or v > stood else stood
+            if roofs.is_pitched(r):                        # ... or, for a held pitched row, a roof on its fitted planes
+                j = roofs.judge_built(r, ring, [tris[ti][:3] for ids in levels.values() for ti in ids], want - r["wall_h_m"], xy,
+                                      lambda a, b: massing.iou(a, b, SCAN_M), IOU_MIN)
+                stood = j["iou"] if stood is None or j["iou"] > stood else stood
             built = stood is not None and stood >= HELD_BUILT_IOU
             row.update({"held_not_built": not built, "iou": round(stood or 0.0, 4), "roof_z_built": None, "roof_err_m": None,
                         "roof_spread_m": None,
@@ -224,7 +234,13 @@ def run(proj: Path, obj: Path | None = None):
             row["_skip_walls"] = True
             out.append(row)
             continue
-        if best is None or best[0] <= 0.0:
+        if roofs.is_pitched(r):
+            # a measured pitched roof: every roof triangle over the outline against the row's fitted planes (not one level)
+            j = roofs.judge_built(r, ring, [tris[ti][:3] for ids in levels.values() for ti in ids], want - r["wall_h_m"], xy,
+                                  lambda a, b: massing.iou(a, b, SCAN_M), IOU_MIN)
+            claimed.update(j.pop("islands"))
+            row.update(j)
+        elif best is None or best[0] <= 0.0:
             row.update({"iou": 0.0, "roof_z_built": None, "roof_err_m": None, "roof_spread_m": None,
                         "why": "no built roof over its outline"})
         else:

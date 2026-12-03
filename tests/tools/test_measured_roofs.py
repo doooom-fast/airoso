@@ -192,3 +192,65 @@ def test_a_ring_beside_its_ridge_is_refused():
     """planes() refuses a gable whose ring has nothing on one side of the ridge line (the clip leaves no part there)"""
     assert mr._clip([(0, 0), (10, 0), (10, 1), (0, 1)], (0.0, 1.0), 5.0) == []
     assert abs(mr._area(mr._clip([(0, 0), (10, 0), (10, 4), (0, 4)], (0.0, 1.0), 1.0)) - 30.0) < 1e-9
+
+
+def _built(row, lift=0.0, flat_at=None, on_box=False):
+    """the roof triangles a build would stand for a pitched row: its planar parts, fanned (plan (x, z), heights, island)"""
+    ground_z = row["ground_navd88_m"] - ORIGIN["elev_m"]
+    if on_box:
+        c, u, v, hw, hh, _ = mr.oriented_box([TO_XY(p) for p in row["footprint_lonlat"]])
+        box = [(c[0] + a * u[0] + b * v[0], c[1] + a * u[1] + b * v[1]) for a, b in ((-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh))]
+        row = dict(row, footprint_lonlat=[list(TO_LL(p)) for p in box])
+    _why, parts = mr.planes(row, TO_XY, TO_LL)
+    tris = []
+    for i, p in enumerate(parts):
+        ring = p["ring"]
+        z = [ground_z + lift + (flat_at if flat_at is not None else p["h_m"] + p["gx"] * (x - p["ref_xy"][0]) + p["gy"] * (y - p["ref_xy"][1]))
+             for x, y in ring]
+        for k in range(1, len(ring) - 1):
+            tris.append(([ring[0], ring[k], ring[k + 1]], (z[0], z[k], z[k + 1]), i))
+    return tris, ground_z
+
+
+def _judge(row, **kw):
+    tris, ground_z = _built(row, **kw)
+    ring = [TO_XY(p) for p in row["footprint_lonlat"]]
+    return mr.judge_built(mm.check_row(row)[1], ring, tris, ground_z, TO_XY, lambda r, polys: mm.iou(r, polys, 0.05), 0.98)
+
+
+def test_the_gate_passes_a_roof_stood_as_fitted():
+    for row in (_gable(), _shed()):
+        j = _judge(row)
+        assert j["why"] is None and j["iou"] >= 0.999 and j["plane_err_m"] <= 1e-6, j
+    j = _judge(_gable())
+    assert j["roof_z_want"] == [25.0, 27.0] and j["roof_z_built"] == [25.0, 27.0] and j["roof_spread_m"] == 2.0
+
+
+def test_a_flat_stand_in_for_a_pitched_roof_fails():
+    for row, top in ((_gable(), 7.0), (_shed(), 6.0)):
+        j = _judge(row, flat_at=top)                       # the whole outline level at the fit's highest height
+        assert j["why"] and "flat stand-in" in j["why"] and "LEVEL roof stands over 100%" in j["why"], j
+        j = _judge(row, flat_at=row["wall_h_m"])           # ... or at its eave
+        assert j["why"] and "flat stand-in" in j["why"], j
+
+
+def test_a_roof_off_its_planes_fails():
+    j = _judge(_gable(), lift=0.5)                        # the right shape, half a metre high
+    assert j["why"] and "lies on its fitted planes" in j["why"] and "misses by 0.50 m" in j["why"], j
+    assert _judge(_gable(), lift=0.04)["why"] is None     # within the tolerance
+
+
+def test_a_roof_on_the_box_is_not_the_rings_roof():
+    ring = [(0, 0), (40, 0), (40, 20), (30, 20), (30, 17), (0, 17)]
+    row = _gable(footprint_lonlat=[list(TO_LL(p)) for p in ring])
+    assert _judge(row)["why"] is None
+    j = _judge(row, on_box=True)                          # the author's pitched_roof would have roofed the 40 x 20 box
+    assert j["why"] and "IoU" in j["why"] and j["iou"] < 0.98, j
+
+
+def test_nothing_built_is_said():
+    row = _gable()
+    ring = [TO_XY(p) for p in row["footprint_lonlat"]]
+    j = mr.judge_built(mm.check_row(row)[1], ring, [], 20.0, TO_XY, lambda r, polys: mm.iou(r, polys, 0.05), 0.98)
+    assert j["why"] == "no built roof over its outline"
+

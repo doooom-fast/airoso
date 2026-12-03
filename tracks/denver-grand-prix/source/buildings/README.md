@@ -162,8 +162,55 @@ Sherman) and five towers:
 DRCOG's ground for a building (`ground_ft`, whole feet, "the common lowest point") against the lidar's ground ring median
 over the 1,082 agreeing polygons: −2.19 / −0.44 / +0.04 m at p10 / p50 / p90, as a lowest point against a median should be.
 
-Not re-verified here: no lidar was re-read on 2026-12-02 (the numbers above are the 11-25 pass's own), the roofprint
-extract was not re-fetched or re-hashed against DRCOG, and the licence line (CC BY 3.0) is the 11-25 pass's record.
+Not re-verified on this Mac: no lidar was re-read here on 2026-12-02 (the numbers above are the 11-25 pass's own; the
+audit below is the independent re-measurement), the roofprint extract was not re-hashed against DRCOG here, and the
+licence line (CC BY 3.0) is the 11-25 pass's record.
+
+### An independent roof audit (PLAYBOX Codex, 2026-12-02)
+
+After this plan was carried, PLAYBOX Codex re-measured it on the PC against the FULL `CO_DRCOG_2_2020` lidar (234 EPT
+nodes, 66.2 MB, 4.72 M points; this Mac holds only the ±60 m corridor) and DRCOG's original 2024 polygons fetched by
+OBJECTID with their holes. Bridge request 45; receipt `playbox.windows_roof_audit_20261202` on codex-continuity. Its tables
+are not in this repository (another agent's work, and 301 kB): `roof-levels.csv`, sha256
+`9d830940e8378afdaf52fd8d10bf56f30754c4433bcd571aa2b7a6cd71f956f5`; `receipt.json`, sha256
+`ce84b248816ce7c9a72a6b89b5fda0aca0070a8130ea218acb2f88e7854a98cf`. It pinned this plan at `d2da1eab` and checked each
+polygon's building id, height and outer ring against `drcog.cache.json`.
+
+Scope: 874 roof-level polygons in 212 buildings: every roof of the 157 lap-fronting buildings, plus everything not held
+within 60 m of the lap.
+
+| | Polygons |
+|---|---|
+| Height agrees (p95 within the larger of 2.5 m and 12 %) | 636 |
+| Lidar high | 124 |
+| Lidar low | 47 |
+| No corresponding roof in 2020 | 28 |
+| Not covered (too few points or too little support) | 39 |
+| **Carrying a height, form or source hold** (its `roof-review-list.csv`) | **397** |
+
+| Roof form, by plane fit | Polygons | | Edge rim | Polygons |
+|---|---|---|---|---|
+| flat / low-slope (under 5°) | 606 | | no continuous rim resolved | 466 |
+| mixed / unresolved | 126 | | uncertain | 317 |
+| unresolved | 67 | | partial / uncertain | 84 |
+| pitched | 43 | | **supported raised rim** | **7** |
+| multi-facet pitched | 32 | | | |
+
+What that means for standing these buildings:
+- **No default parapet anywhere.** Seven polygons have a measured raised rim (0.25–0.46 m). The planner's 0.7 m parapet on
+  1,669 commercial polygons has no measurement behind it.
+- **A roof is flat only where it was measured flat.** 268 audited polygons are not: pitched, multi-facet, mixed or unresolved.
+  For a pitched roof DRCOG's height is the highest point, so a flat top there stands the walls too tall.
+- **397 of the 874 need a look before they stand**, and the other 1,332 planned polygons (2,206 less 874) have no audit at all.
+- The audit's heights are over a local ground ring (class-2 median, 1–15 m outside), not DRCOG's common lowest ground.
+  The ring's own spread (p90 − p10) is 0.63 m at the median and over 2 m on 83 polygons: on sloping ground, read the spread
+  before comparing a height.
+
+**Holes.** The cache carried here keeps OUTER RINGS ONLY (the cache schema). In the source extract, 156 of the 2,218
+polygons have holes (213 holes, 51,530 m² in all); 152 of those are in this cache without them. Most are a podium's cutout
+for the tower standing in it; the 11-25 pass counted 13 real courtyards (4,576 m²) that the cache roofs over. The audit
+measured with the holes in place; 62 of its 874 polygons have one. Before a polygon with a hole is stood, its hole has to
+come back (the author takes an outer ring only today).
 
 ### Reproduced on main
 

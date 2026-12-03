@@ -34,8 +34,13 @@ group that says ``"measured": true`` (track.config.json scenery.bespoke.blocks, 
                 a collider with no ground under a sample, or over a coarser triangle than the config allows, fails.
     PITCHED     (2026-12-03) a row carrying a measured pitched roof (its roof_fit: tools/measured_roofs.py) is not one level,
                 so FOOTPRINT and ROOF are read against its fitted planes instead: the built roof triangles over its outline
-                whose every vertex lies within roofs.PLANE_TOL_M of the fitted roof, their IoU with the row's polygon, and
-                the highest and lowest built point against the fit's ridge and eave. A LEVEL roof over such a row is said as
+                that lie in ONE fitted plane, their IoU with the row's polygon, and the highest and lowest built point
+                against the fit's ridge and eave. A triangle lies in a plane when its three corners are within
+                roofs.PLANE_TOL_M of that SAME plane and the plane is the fitted roof all over it: sampled on a
+                barycentric grid of roofs.GRID_N subdivisions (136 points) and read exactly where the fitted ridge cuts
+                it. Corners on two different planes, or a triangle running past a ridge, fails and is named with where
+                (after PLAYBOX Codex's control: a gable re-triangulated across its ridge, every vertex on the planes,
+                passed with a plane error of 0.000 and sagged 1.75 m inside). A LEVEL roof over such a row is said as
                 what it is, a flat stand-in, and fails.
     CAR HEIGHT  (2026-12-03, after PLAYBOX Codex's fifth control: the collider's lower vertices raised 2.8 m off the
                 ground with its top left in place passed, because the two checks above read the roof-level outline and

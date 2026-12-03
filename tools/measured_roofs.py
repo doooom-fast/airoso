@@ -51,6 +51,9 @@ PLANE_TOL_M = 0.05        # [invented] the gate: a built roof vertex this far of
                           # the planes; the exporter welds to 1 cm)
 LEVEL_M = 0.02            # tools/building_gate.py FLAT_M: a built roof whose vertices are within this of each other is level
 STAND_IN_IOU = 0.5        # [invented] a level roof over this share of a pitched row's outline is a flat stand-in for it
+GRID_N = 15               # the gate: every built roof triangle is sampled on a barycentric grid of this many subdivisions,
+                          # (GRID_N + 1)(GRID_N + 2) / 2 = 136 points: its corners, its edges and its interior. PLAYBOX
+                          # Codex's control (2026-12-03) read a sagging gable at this density; taken as given
 
 
 def _number(v):
@@ -262,6 +265,92 @@ def author_rows(row, base, to_xy, to_lonlat):
     return None, out
 
 
+def surface_planes(row, to_xy):
+    """the fitted roof of a CHECKED pitched row as its planes [(ref x, ref y, height there, gx, gy)], metres over its
+    ground: a shed is one, a gable two that meet at the ridge. The fitted SURFACE is their lower envelope: at any point the
+    roof is the plane that is lowest there (height_fn is the same surface)."""
+    fit = row["roof_fit"]
+    if row["roof_form"] == "shed":
+        rx, ry = to_xy(fit["ref_lonlat"])
+        return [(rx, ry, float(fit["h_m"]), float(fit["gx"]), float(fit["gy"]))]
+    c, _along, across, _half, _fill = _gable_frame(_ring_xy(row, to_xy), fit)
+    r, s = float(fit["ridge_m"]), float(fit["pitch"])
+    return [(c[0], c[1], r, -s * sign * across[0], -s * sign * across[1]) for sign in (1.0, -1.0)]
+
+
+def judge_surface(planes_, tris, ground_z, tol=PLANE_TOL_M, n=GRID_N):
+    """every built roof triangle against a fitted roof given as its planes, whose surface is their LOWER envelope (a shed:
+    one plane; a gable: two, meeting at the ridge; a hip: four, meeting at the ridge and the hips. None of these has a
+    valley; a form with one would need its own surface). ``tris`` as judge_built takes them.
+
+    A triangle is ON the roof only when BOTH hold:
+      one plane    its three corners lie within ``tol`` of the SAME fitted plane (a corner on a ridge is on both its planes)
+      all over it  that plane is the roof everywhere in the triangle, within ``tol`` of the envelope. Read two ways: on a
+                   barycentric grid of ``n`` subdivisions ((n + 1)(n + 2) / 2 points: corners, edges, interior), which
+                   gives the share of the surface that is off; and EXACTLY, at the corners of the pieces the fitted
+                   ridge and hip lines cut the triangle into (the error is linear on each piece, so its extreme is at
+                   one of those corners): the worst error does not depend on where a grid point happens to fall
+    Vertices alone are not enough (2026-12-03, PLAYBOX Codex's control): a gable re-triangulated with every corner on the
+    planes but diagonals across the ridge passed with a plane error of 0.000 and sagged 1.75 m inside.
+
+    Returns {"on", "crossing", "off": [(triangle, corner error, (worst sample error, x, y))...], "samples", "samples_off",
+    "worst": (error, x, y)}:
+      crossing   every corner is on the roof, but they are on DIFFERENT planes, or the triangle lies in one plane and
+                 runs past that plane's ridge or hip line: between its corners the surface is not the fitted roof
+      off        a corner is on no fitted plane at all
+    """
+    def h(k, x, y):
+        rx, ry, h0, gx, gy = planes_[k]
+        return h0 + gx * (x - rx) + gy * (y - ry)
+    ks = range(len(planes_))
+    grid = [(i / n, j / n, (n - i - j) / n) for i in range(n + 1) for j in range(n + 1 - i)]
+    out = {"on": [], "crossing": [], "off": [], "samples": 0, "samples_off": 0, "worst": (0.0, None, None)}
+    for t in tris:
+        plan, ys = t[0], t[1]
+        e = [[ys[v] - (ground_z + h(k, plan[v][0], plan[v][1])) for v in range(3)] for k in ks]
+        one = [k for k in ks if all(abs(x) <= tol for x in e[k])]
+        corners_on = all(any(abs(e[k][v]) <= tol for k in ks) for v in range(3))
+        corner_err = max(abs(ys[v] - (ground_z + min(h(k, plan[v][0], plan[v][1]) for k in ks))) for v in range(3))
+        worst, off_n = (0.0, plan[0][0], plan[0][1]), 0
+        for a, b, c in grid:
+            x = a * plan[0][0] + b * plan[1][0] + c * plan[2][0]
+            y = a * plan[0][1] + b * plan[1][1] + c * plan[2][1]
+            err = a * ys[0] + b * ys[1] + c * ys[2] - (ground_z + min(h(k, x, y) for k in ks))
+            if abs(err) > tol:
+                off_n += 1
+            if abs(err) > abs(worst[0]):
+                worst = (err, x, y)
+        # ... and exactly: the triangle cut along the fitted ridge / hip lines; on the piece where plane k is the roof the
+        # error is linear, so it peaks at a corner of that piece
+        (x0, y0), (x1, y1), (x2, y2) = plan
+        det = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)
+        if abs(det) > 1e-12:
+            ga = ((ys[1] - ys[0]) * (y2 - y0) - (ys[2] - ys[0]) * (y1 - y0)) / det        # the built triangle's own plane
+            gb = ((x1 - x0) * (ys[2] - ys[0]) - (x2 - x0) * (ys[1] - ys[0])) / det
+            for k in ks:
+                piece = list(plan)
+                for j in ks:
+                    if j == k or len(piece) < 3:
+                        continue
+                    nx, ny = planes_[j][3] - planes_[k][3], planes_[j][4] - planes_[k][4]
+                    c0 = h(j, 0.0, 0.0) - h(k, 0.0, 0.0)                                  # plane j - plane k = c0 + n . p
+                    if abs(nx) < 1e-12 and abs(ny) < 1e-12:
+                        piece = piece if c0 >= 0 else []
+                    else:
+                        piece = _clip(piece, (nx, ny), -c0)
+                for x, y in piece if len(piece) >= 3 else ():
+                    err = ys[0] + ga * (x - x0) + gb * (y - y0) - (ground_z + h(k, x, y))
+                    if abs(err) > abs(worst[0]) + 1e-9:
+                        worst = (err, x, y)
+        out["samples"] += len(grid)
+        out["samples_off"] += off_n
+        if abs(worst[0]) > abs(out["worst"][0]):
+            out["worst"] = worst
+        kind = "off" if not corners_on else "on" if one and abs(worst[0]) <= tol else "crossing"
+        out[kind].append((t, corner_err, worst))
+    return out
+
+
 def judge_built(row, ring, tris, ground_z, to_xy, iou, iou_min):
     """the built roof over a CHECKED pitched row against its fitted planes, for tools/building_gate.py (which owns the
     reading of the built mesh). ``ring`` is the row's outline in the local frame; ``tris`` the built roof triangles whose
@@ -269,7 +358,9 @@ def judge_built(row, ring, tris, ground_z, to_xy, iou, iou_min):
     scene height of the row's ground; ``iou`` the gate's own scanline measure. Returns the row's numbers and ``why`` (None =
     it stands as fitted):
 
-      on the planes   every vertex of a counted triangle within PLANE_TOL_M of the fitted roof at its own (x, z)
+      on the planes   every counted triangle lies in ONE fitted plane, and that plane is the roof all over it: corners,
+                      edges and interior on a barycentric grid of GRID_N subdivisions within PLANE_TOL_M (judge_surface).
+                      A triangle whose corners sit on different planes, or that runs past a ridge, is named and fails
       footprint       the triangles on the planes against the row's own polygon, intersection over union >= iou_min
       ridge, eave     the highest and lowest built roof vertex against the fit's highest and lowest over the ring
       flat stand-in   a LEVEL roof over STAND_IN_IOU of the outline is said as that: a pitched roof stood flat fails
@@ -281,21 +372,26 @@ def judge_built(row, ring, tris, ground_z, to_xy, iou, iou_min):
         want_hi = ground_z + float(row["roof_fit"]["ridge_m"])
     # roof_z_* are the EAVE (the gate's own fields: its walls and collider are read at that height); ridge_z_* the top
     out = {"roof_form": row["roof_form"], "roof_z_want": round(want_lo, 3), "ridge_z_want": round(want_hi, 3), "iou": 0.0,
-           "roof_z_built": None, "ridge_z_built": None, "roof_err_m": None, "roof_spread_m": None, "plane_err_m": None, "islands": []}
+           "roof_z_built": None, "ridge_z_built": None, "roof_err_m": None, "roof_spread_m": None, "plane_err_m": None, "islands": [],
+           "surface_err_m": None, "surface_err_at": None, "surface_samples": 0, "surface_samples_off": 0, "crossing_triangles": 0,
+           "surface_grid_n": GRID_N}
     if not tris:
         out["why"] = "no built roof over its outline"
         return out
-    on, off_err, level = [], 0.0, []
-    for plan, ys, isl in tris:
-        errs = [y - (ground_z + h(x, z)) for (x, z), y in zip(plan, ys)]
-        worst = max(abs(e) for e in errs)
-        if worst <= PLANE_TOL_M:
-            on.append((plan, ys, isl, worst))
-        else:
-            off_err = max(off_err, worst)
-        if max(ys) - min(ys) <= LEVEL_M:
-            level.append(plan)
+    judged = judge_surface(surface_planes(row, to_xy), tris, ground_z)
+    on = [(t[0], t[1], t[2], corner_err) for t, corner_err, _w in judged["on"]]
+    off_err = max((corner_err for _t, corner_err, _w in judged["off"]), default=0.0)
+    level = [t[0] for t in tris if max(t[1]) - min(t[1]) <= LEVEL_M]
+    w = judged["worst"]
+    out.update(surface_err_m=round(abs(w[0]), 3), surface_err_at=None if w[1] is None else [round(w[1], 3), round(w[2], 3)],
+               surface_samples=judged["samples"], surface_samples_off=judged["samples_off"], crossing_triangles=len(judged["crossing"]))
     why = []
+    if judged["crossing"]:
+        err, x, y = max((c[2] for c in judged["crossing"]), key=lambda c: abs(c[0]))
+        why.append(f"{row['key']}: {len(judged['crossing'])} built roof triangle(s) do not lie in one fitted plane of its {row['roof_form']} "
+                   f"(their corners sit on different planes, or one runs past its ridge line): at local E {x:.3f}, N {y:.3f} the built "
+                   f"surface is {err:+.3f} m off the fitted roof inside a triangle, and {judged['samples_off'] / judged['samples']:.1%} of the "
+                   f"{judged['samples']} points sampled on its roof triangles ({GRID_N} subdivisions each) are more than {PLANE_TOL_M} m off")
     if on:
         v = iou(ring, [t[0] for t in on])
         ys = [y for t in on for y in t[1]]
@@ -308,7 +404,7 @@ def judge_built(row, ring, tris, ground_z, to_xy, iou, iou_min):
             why.append(f"its highest built point is {hi - want_hi:+.2f} m off the fitted {'ridge' if row['roof_form'] == 'gable' else 'high edge'}")
         if abs(lo - want_lo) > PLANE_TOL_M:
             why.append(f"its lowest built point is {lo - want_lo:+.2f} m off the fitted eave")
-    else:
+    elif judged["off"] or not judged["crossing"]:
         why.append(f"no built roof triangle over its outline lies on its fitted planes (the nearest misses by {off_err:.2f} m)")
     if level and (not on or out["iou"] < iou_min):
         flat = iou(ring, level)

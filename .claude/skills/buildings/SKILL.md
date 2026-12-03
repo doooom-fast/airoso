@@ -137,7 +137,9 @@ nothing more (`tools/measured_massing.py`):
   rule gets a `roof_fit` (its planes), its wall at the eave and the lidar ground its heights are over, and stands as
   planar parts of its own outline (`tools/measured_roofs.py`); everything else is held with the fit's reason beside the
   audit's. A hip, a roof in parts or a ring round a court is not a form this stands: it is held. The gate reads a pitched
-  roof against its planes, and a flat box over a row measured pitched fails as a stand-in. Nothing by class, nothing
+  roof against its planes: every roof triangle must lie in ONE fitted plane, at its corners and sampled inside (a roof
+  re-triangulated across its ridge sags between corners that are each on the roof); a flat box over a row measured
+  pitched fails as a stand-in. Nothing by class, nothing
   written by hand: `roof_fit` on a row that the tables do not give is refused.
 - **It is gated against its source** by `tools/building_gate.py` (chain step `buildings_source`): the authority and the
   rows; footprint IoU and roof height per row; each building's own walls and its own collider round its outline, and built

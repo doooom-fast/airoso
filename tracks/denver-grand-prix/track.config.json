@@ -592,16 +592,16 @@
       },
       "plan": {
        "file": "source/bespoke/buildings.json",
-       "sha256": "0ecc7e45d06165ff237f1f555b1c31039f08cdf1ba146720ac1103e5a11302cc"
+       "sha256": "edad4af0ac3aa5f45f4871c160bec8fad245495cd8b2ccf63b9db25f9f05f023"
       },
       "cache": {
        "file": "source/buildings/drcog.cache.json",
-       "sha256": "ea259df6eb5334fdce8a6d0a753a2645cf71867185601e5de791904d797fd054"
+       "sha256": "9643905d6e5bc01bc7b9aee7d599205643d689dcd1b1d9aa4a38c400ffb8b88e"
       },
       "audit": {
        "file": "source/buildings/roof_audit.pilot.json",
-       "sha256": "6cd1b957bc2696dfad82fc664796ad966a3f2c7560eea79c7f3b754ad0680b0f",
-       "label": "roof audit (PLAYBOX Codex, bridge request 45)"
+       "sha256": "e03d401d4fef046c04c133a30f10b1aa98e0e6198f369b5bc7e7b3af50995b4b",
+       "label": "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"
       },
       "_doc": "The rows are not their own authority (2026-12-03, after PLAYBOX Codex's Windows review: a changed source id, a deleted held row, a duplicated row and a missing collider each passed the first gate). The block DECLARES its buildings, 173 and 96: every roofprint of both is a row, built or held. The rows are derived from these four tables (the roofprint table, the planned footprints, the source cache with its holes, the roof audit), joined on roofprint key and Building_ID (tools/measured_massing.py expected_rows), and source/bespoke/buildings.pilot.json must be exactly that set; the author and the gate refuse anything else. Each sha256 is the file's with CR LF read as LF (the same on a Windows checkout); a table changes only together with its pin here. The audit table is four rows of PLAYBOX Codex's own table (its file says so)."
      },

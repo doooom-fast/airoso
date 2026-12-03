@@ -121,9 +121,15 @@ nothing more (`tools/measured_massing.py`):
 - **Every texture is named by the track.** Walls and collider: the neutral concrete. A roof: its colour class's own diffuse
   (`ROOFTOP_TAN` -> `roof_tan_diffuse.jpg`). Each is in `texture_overrides` and in `ship.json` `sync_in.assets`, so a build
   without the file stops; it does not fall back on the engine's asset set.
+- **A row says what frame its footprint is in**, and takes it from the cache table: `"frame": {"served_as": "track-frame",
+  "how": "..."}`, or a source known to be displaced with the correction that was applied (`"served_as":
+  "drcog-map-service-wgs84", "shift_m": [east, north]`). No frame, an unknown one, or a displaced source with no correction
+  recorded is refused by the author and the gate.
 - **The gate cannot see registration.** It compares the build with the rows, and both carry the tables' lon/lat. Tables that
-  sit off the road's frame build a block that is off by the same vector and still reads IoU 1.0. Check a source's
-  registration to the road frame (its native CRS against the lon/lat it was served in) before pinning it.
+  sit off the road's frame build a block that is off by the same vector and still reads IoU 1.0: Denver's first pilot passed
+  with every wall 1.12 m off (roofprints from DRCOG's map service as WGS 84; the road is NAD83(2011) written as WGS 84).
+  Fetch a source in its NATIVE CRS and take it through the track's own path, and cross-check it against a second placement
+  (Denver: `source/buildings/native_roofprints.py`, `check_registration.py`) before pinning it.
 - **It is gated against its source** by `tools/building_gate.py` (chain step `buildings_source`): the authority and the
   rows; footprint IoU and roof height per row; each building's own walls and its own collider round its outline, and built
   ground no coarser than the group's `collider_tri_m` under that collider; no wall on a road or kerb; no roof no row

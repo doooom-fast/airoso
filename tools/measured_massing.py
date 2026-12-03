@@ -43,10 +43,27 @@ on roofprint key AND building id (expected_rows), and the rows file must be exac
 declared building, built or held, once, with the tables' own ids, footprint, height, ground and hold (compare_rows). The
 author and the gate both refuse anything else, and the gate judges the built scene against the derived rows.
 
+A ROW SAYS WHAT FRAME ITS FOOTPRINT IS IN (2026-12-03, after Denver's first roofprints turned out 1.12 m off the road:
+they had been taken from DRCOG's map service as WGS 84, which the server reaches through a datum shift, while the road,
+the aerial and the lidar are NAD83(2011) written as WGS 84). The gate compares the build with the rows, and both carry the
+same longitude and latitude, so it cannot SEE a block that is off the road by one vector: every roof still covers its
+outline. What it can do is refuse a row that does not say. ``footprint_lonlat`` is always in the TRACK frame (the one the
+build's projection takes), and ``frame`` says how it is known to be:
+
+    {"served_as": "track-frame", "how": "..."}                         fetched or measured in the track's own frame; how
+    {"served_as": "drcog-map-service-wgs84", "shift_m": [east, north]} from a source known to be displaced (FRAME_DISPLACED),
+                                                                       with the correction that was applied to put it there
+
+A row with no frame, a frame this module does not know, or a displaced source with no correction recorded is refused, by
+the author and by the gate. A measured group's rows take their frame from the cache table's rows (expected_rows), so it
+cannot be written by hand either. The proof that a recorded correction is the right one is the source's own cross-check
+(Denver: source/buildings/check_registration.py against natively fetched rings), not this module.
+
 This module is pure Python (no bpy, no numpy): tools/author_bespoke_blend.py calls it for a measured group, and
 tools/building_gate.py judges the built result against the same rows with it.
 
     row = {"key": "drcog190", "building": 173, "footprint_lonlat": [[lon, lat], ...], "wall_h_m": 16.76,
+           "frame": {"served_as": "track-frame", "how": "DRCOG native EPSG:6428, no datum shift"},
            "ground_navd88_m": 1608.12, "roof": "tan", "source": "DRCOG Building Roofprints 2024, roofprint 190 ...",
            "roof_form": "flat", "roof_form_source": "roof audit ...: flat/low-slope, 1.5 deg; no continuous rim"}
     held = {..., "roof_form": "mixed/unresolved", "roof_form_source": "...", "hold": "roof form unresolved ..."}
@@ -68,8 +85,15 @@ ROW = "TILTUP"                                   # the engine row a measured wal
 NEUTRAL_DIFFUSE = "concrete_plain_diffuse.jpg"   # tools/make_owned_surfaces.py, CC0, generated: plain cast concrete, no joints
 NEUTRAL_NORMAL = "concrete_plain_normal.jpg"
 ROOF_CLASSES = ("white", "tan", "dark")          # tools/plan_buildings.py's colour classes, read off the aerial
-ROW_KEYS = ("key", "building", "footprint_lonlat", "footprint_holes_lonlat", "wall_h_m", "ground_navd88_m", "roof", "source",
-            "roof_form", "roof_form_source", "roof_rim_m", "hold")
+ROW_KEYS = ("key", "building", "footprint_lonlat", "footprint_holes_lonlat", "frame", "wall_h_m", "ground_navd88_m", "roof",
+            "source", "roof_form", "roof_form_source", "roof_rim_m", "hold")
+FRAME_TRACK = "track-frame"                      # the source's coordinates are the track's own: no correction to record
+FRAME_DISPLACED = {                              # sources known to be served in another frame: a row from one records its correction
+    "drcog-map-service-wgs84": "DRCOG's map service returns WGS 84 through NAD83 to ITRF00 (epoch 1997.0), 0.866 m west and "
+                               "0.713 m north of the NAD83(2011) frame the Denver road, aerial and lidar are in",
+}
+FRAME_KEYS = ("served_as", "how", "shift_m")
+SHIFT_MAX_M = 5.0                                # [invented] a recorded correction past this is a mistake, not a datum registration
 COLLIDER_ROW = "1WALL_TILTUP"                    # the row a measured building's collider rides (the author's Batcher)
 COLLIDER_TRI_M = 8.0                             # tools/author_bespoke_blend.py COLLIDER_TRI_M: the longest ground-triangle edge a
                                                  # collider may stand over unless the group names its own collider_tri_m
@@ -133,6 +157,35 @@ def hold_of(row):
         why.append(f"its source roofprint has {n} hole{'s' if n != 1 else ''} (a courtyard, a light well or a tower's cutout) "
                    "that the author cannot build yet: it stands an outer ring only and would roof the hole over")
     return "; ".join(why) or None
+
+
+def check_frame(f):
+    """why a row's ``frame`` is refused, or None. The footprint is in the track frame; the frame says how it is known to be"""
+    known = f"{FRAME_TRACK!r}, or a displaced source with its correction: {', '.join(repr(k) for k in FRAME_DISPLACED)}"
+    if not isinstance(f, dict):
+        return ("no frame (what frame its footprint was served in, and the correction if that is not the track's: "
+                f"\"frame\": {{\"served_as\": ...}}; {known})")
+    extra = sorted(k for k in f if k not in FRAME_KEYS and not str(k).startswith("_"))
+    if extra:
+        return f"its frame carries {', '.join(extra)}: it takes {', '.join(FRAME_KEYS)}"
+    s, how, shift = f.get("served_as"), f.get("how"), f.get("shift_m")
+    if "how" in f and (not isinstance(how, str) or not how.strip()):
+        return "its frame's how is not a statement (a non-empty string)"
+    if s == FRAME_TRACK:
+        if "shift_m" in f:
+            return f"its frame says {FRAME_TRACK!r} and records a correction: a ring already in the track frame is not moved"
+        if not how:
+            return f"its frame says {FRAME_TRACK!r} and not how that is known (frame.how: the native fetch or the survey it came from)"
+        return None
+    if s in FRAME_DISPLACED:
+        ok = (isinstance(shift, list) and len(shift) == 2 and all(_number(v) and math.isfinite(v) and abs(v) <= SHIFT_MAX_M for v in shift)
+              and any(v != 0 for v in shift))
+        if not ok:
+            return (f"its footprint is from {s!r} ({FRAME_DISPLACED[s]}) and records no correction (frame.shift_m: [east, north] "
+                    f"metres, not both 0, each within {SHIFT_MAX_M:g}: the move that put the ring in the track frame). As served "
+                    "it stands off the road")
+        return None
+    return f"its frame's served_as is {s!r}: this module knows {known}"
 
 
 def stale_acceptances(rows, group):
@@ -199,7 +252,11 @@ def check_row(b):
     hold = b.get("hold")
     if "hold" in b and (not isinstance(hold, str) or not hold.strip()):
         return f"block {key}: hold {hold!r} is not a reason (a non-empty string); leave the key out where nothing holds it", None
-    row = {"key": key, "footprint_lonlat": [[float(p[0]), float(p[1])] for p in ring], "wall_h_m": float(h),
+    why = check_frame(b.get("frame"))
+    if why:
+        return f"block {key}: {why}", None
+    frame = {k: (list(v) if isinstance(v, list) else v) for k, v in b["frame"].items()}
+    row = {"key": key, "footprint_lonlat": [[float(p[0]), float(p[1])] for p in ring], "wall_h_m": float(h), "frame": frame,
            "ground_navd88_m": float(g), "roof": roof, "source": src, "roof_form": form.strip(), "roof_form_source": form_src}
     if rim:
         row["roof_rim_m"] = float(rim)
@@ -218,7 +275,7 @@ def author_row(b, elev0):
     why, row = check_row(b)
     if why:
         return why, None
-    for k in ("roof_form", "roof_form_source", "roof_rim_m", "hold", "footprint_holes_lonlat"):   # judged by hold_of; not the author's keys
+    for k in ("roof_form", "roof_form_source", "roof_rim_m", "hold", "footprint_holes_lonlat", "frame"):   # judged here; not the author's keys
         row.pop(k, None)
     g = row.pop("ground_navd88_m")
     row.update({"form": "flat", "skin": ROW.lower(),
@@ -393,7 +450,8 @@ def in_ring(ring, x, y):
 #                                                    lidar_2020 {p95_m, n_roof, ground_m}
 #     "plan":  {"file": ..., "sha256": ...},         the planned rows: key -> footprint_lonlat, roof (the colour class)
 #     "cache": {"file": ..., "sha256": ...},         the source footprints: key -> geom (the outer ring, which the plan's
-#                                                    footprint must be) and, where the source has them, holes (inner rings)
+#                                                    footprint must be), where the source has them holes (inner rings),
+#                                                    and frame (what frame the ring was served in: check_frame)
 #     "audit": {"file": ..., "sha256": ..., "label": ...}    {"rows": {key: {building_id, stereo_height_m, verdict,
 #                                                    roof_form, dominant_slope_deg, plane_inlier_share,
 #                                                    second_plane_slope_deg, second_plane_share, edge_rim, edge_rim_est_m,
@@ -556,6 +614,8 @@ def expected_rows(proj, spec):
             row = {"key": k, "building": bid, "footprint_lonlat": p["footprint_lonlat"], "wall_h_m": t["drcog_height_m"],
                    "ground_navd88_m": round(t["ground_ft"] * FT, 2), "roof": p["roof"], "roof_form": form,
                    "roof_form_source": form_src, "source": src + "; roof colour class off the plan's aerial"}
+            if "frame" in crow:                      # the frame is the cache's to say; a row without one is refused below
+                row["frame"] = crow["frame"]
             if rim:
                 row["roof_rim_m"] = rim
             if holds:
@@ -585,8 +645,8 @@ def _same_ring(a, b):
 
 def compare_rows(raw, expected):
     """refusals where a rows file is not exactly the expected set: a key twice, a roofprint of a declared building absent
-    (built or held, it must be there), a row no declared building has, or a row whose building, footprint, height, ground,
-    roof, form, rim, hold or source line is not the tables'. ``raw`` is the file as read; _notes are not compared."""
+    (built or held, it must be there), a row no declared building has, or a row whose building, footprint, frame, height,
+    ground, roof, form, rim, hold or source line is not the tables'. ``raw`` is the file as read; _notes are not compared."""
     out = []
     if not isinstance(raw, list):
         return ["the rows file is a list of rows"]
@@ -618,6 +678,9 @@ def compare_rows(raw, expected):
                                                                or not all(_same_ring(x, y) for x, y in zip(rh, eh)))):
             out.append(f"row {k}: its footprint's holes are not the source's ({0 if not isinstance(rh, list) else len(rh)} in the row, "
                        f"{0 if eh is None else len(eh)} in the tables): a hole is neither dropped nor redrawn in the rows")
+        if r.get("frame") != e.get("frame"):
+            out.append(f"row {k}: its frame is not the tables' (the row: {r.get('frame')!r}; the tables: {e.get('frame')!r}): what "
+                       "frame a footprint is in is the source's to say, not the rows'")
         if r.get("hold") != e.get("hold"):
             out.append(f"row {k}: its hold is not the tables' (the row: {r.get('hold')!r}; the tables: {e.get('hold')!r}): "
                        "a hold is neither dropped nor reworded in the rows")

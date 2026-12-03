@@ -3,6 +3,9 @@ authority tables and the rows derived from them, the neutral material's binding,
 on small built scenes; the opt-in's reach (Denver only) and Denver's own pilot rows. Plain ``test_*`` functions for
 tests/run_tests.py; bpy and mathutils are stubbed.
 
+A row says what frame its footprint is in (2026-12-03, after Denver's first roofprints stood 1.12 m off the road): the
+frame tests are under "the frame" below.
+
 The four controls PLAYBOX Codex ran on the first gate (2026-12-03, bridge request 70), each of which passed then and must
 fail: a row's source id changed (test_control_1_*), a held row deleted from the rows (test_control_2_*), a row twice
 (test_control_3_*), a collider missing (test_control_4_*).
@@ -30,13 +33,15 @@ import measured_massing as mm  # noqa: E402
 DENVER = ROOT / "tracks" / "denver-grand-prix"
 ORIGIN = {"lon": -104.9849, "lat": 39.7401, "elev_m": 1580.0}
 M_LON, M_LAT = mm.meters_per_degree(ORIGIN["lat"])
+TRACK = {"served_as": "track-frame", "how": "fetched in the track's own frame (a test)"}
+SERVED = "drcog-map-service-wgs84"
 
 
 def _row(**over):
     r = {"key": "a1", "building": 7, "footprint_lonlat": [[-104.9840, 39.7402], [-104.9838, 39.7402], [-104.9838, 39.7404],
                                                          [-104.9840, 39.7404]],
          "wall_h_m": 16.76, "ground_navd88_m": 1608.12, "roof": "tan", "source": "a roofprint, 55 ft over its ground",
-         "roof_form": "flat", "roof_form_source": "a roof audit: a plane at 1.5 deg, no continuous rim"}
+         "roof_form": "flat", "roof_form_source": "a roof audit: a plane at 1.5 deg, no continuous rim", "frame": dict(TRACK)}
     r.update(over)
     return r
 
@@ -117,7 +122,7 @@ def test_the_author_stands_it_flat_at_its_measured_elevation():
     assert abs(row["roof_z_m"] - (1608.12 - 1580.0 + 16.76)) < 1e-9
     assert abs(mm.roof_z(_row(), 1580.0) - row["roof_z_m"]) < 1e-9
     assert "ground_navd88_m" not in row and "parapet_m" not in row and "ridge_h_m" not in row
-    assert not {"roof_form", "roof_form_source", "roof_rim_m", "hold"} & set(row)       # judged before; not the author's keys
+    assert not {"roof_form", "roof_form_source", "roof_rim_m", "hold", "frame"} & set(row)   # judged before; not the author's keys
     assert mm.author_row(_row(wall_h_m="16"), 1580.0) == (mm.check_row(_row(wall_h_m="16"))[0], None)
 
 
@@ -154,13 +159,100 @@ def test_a_hold_and_a_rim_are_what_they_say_or_refused():
         assert row is None and "roof_rim_m" in why, rim
 
 
+# --- the frame: a row says what frame its footprint is in ---------------------------------------------------------------
+
+def test_a_row_says_what_frame_its_footprint_is_in():
+    assert mm.check_row(_row())[1]["frame"] == TRACK
+    for bad in (_less("frame"), _row(frame=None), _row(frame="track-frame"), _row(frame=[]), _row(frame={})):
+        why, row = mm.check_row(bad)
+        assert row is None and "frame" in why, bad.get("frame")
+    assert "no frame" in mm.check_row(_less("frame"))[0]
+    why, row = mm.check_row(_row(frame={"served_as": "wgs84"}))
+    assert row is None and "served_as is 'wgs84'" in why and "track-frame" in why and SERVED in why
+    why, row = mm.check_row(_row(frame=dict(TRACK, datum="NAD83")))
+    assert row is None and "its frame carries datum" in why
+    # in the track frame, and it says how that is known; a ring already there records no move
+    assert "not how that is known" in mm.check_row(_row(frame={"served_as": "track-frame"}))[0]
+    for how in ("", "  ", 7, None):
+        assert mm.check_row(_row(frame={"served_as": "track-frame", "how": how}))[1] is None, how
+    assert "is not moved" in mm.check_row(_row(frame=dict(TRACK, shift_m=[0.866, -0.713])))[0]
+    assert mm.FRAME_TRACK == "track-frame" and SERVED in mm.FRAME_DISPLACED
+
+
+def test_a_row_from_the_drcog_service_records_its_correction_or_is_refused():
+    """the DRCOG map service's WGS 84 stands 1.12 m off Denver's road: a row from it says what moved it into the track frame"""
+    why, row = mm.check_row(_row(frame={"served_as": SERVED, "shift_m": [0.866, -0.713]}))
+    assert why is None and row["frame"] == {"served_as": SERVED, "shift_m": [0.866, -0.713]}
+    for frame in ({"served_as": SERVED}, {"served_as": SERVED, "shift_m": None}, {"served_as": SERVED, "shift_m": [0, 0]},
+                  {"served_as": SERVED, "shift_m": [0.0, 0.0]}, {"served_as": SERVED, "shift_m": ["0.866", "-0.713"]},
+                  {"served_as": SERVED, "shift_m": [0.866]}, {"served_as": SERVED, "shift_m": 0.866},
+                  {"served_as": SERVED, "shift_m": [True, False]}, {"served_as": SERVED, "shift_m": [86.6, -71.3]},
+                  {"served_as": SERVED, "shift_m": [float("nan"), -0.713]}, {"served_as": SERVED, "how": "as served"}):
+        why, row = mm.check_row(_row(frame=frame))
+        assert row is None and "records no correction" in why and SERVED in why, frame
+    assert "stands off the road" in mm.check_row(_row(frame={"served_as": SERVED}))[0]
+    # the author takes neither: the refusal is check_row's, and a refused row is never stood
+    assert mm.author_row(_row(frame={"served_as": SERVED}), 1580.0)[1] is None
+    assert mm.author_row(_less("frame"), 1580.0)[1] is None
+
+
+def test_the_frame_is_the_caches_to_say_and_the_gate_refuses_a_block_that_does_not():
+    with tempfile.TemporaryDirectory() as d:
+        auth = _write_tables(Path(d), ONE)
+        rows, why = mm.expected_rows(Path(d), auth)
+        assert why == [] and rows[0]["frame"] == TRACK
+        # the rows file cannot say otherwise, drop it, or relabel it
+        for frame in (None, {"served_as": SERVED, "shift_m": [0.866, -0.713]}, dict(TRACK, how="by hand")):
+            bad = [dict(rows[0])]
+            if frame is None:
+                del bad[0]["frame"]
+            else:
+                bad[0]["frame"] = frame
+            assert any("row a1: its frame is not the tables'" in w for w in mm.compare_rows(bad, rows)), frame
+
+    def recached(frame):
+        """the block built as it should be; then its cache restated with another frame (or none) and re-pinned"""
+        with tempfile.TemporaryDirectory() as d:
+            tmp = _project(Path(d), ONE)
+            cp = tmp / "source/cache.json"
+            cache = json.loads(cp.read_text(encoding="utf-8"))
+            for r in cache:
+                r.pop("frame", None)
+                if frame is not None:
+                    r["frame"] = dict(frame)
+            cp.write_text(json.dumps(cache, indent=1) + "\n", encoding="utf-8")
+            cfg = json.loads((tmp / "track.config.json").read_text(encoding="utf-8"))
+            cfg["scenery"]["bespoke"]["blocks"][0]["authority"]["cache"]["sha256"] = mm.sha256_file(cp)
+            (tmp / "track.config.json").write_text(json.dumps(cfg), encoding="utf-8")
+            return gate.run(tmp)
+
+    assert recached(TRACK)["verdict"] == "PASS"
+    # a cache with no frame on its rows: no row can be derived, and the gate fails with the reason
+    _refused(recached(None), "block a1: no frame")
+    # a cache from the DRCOG service with no correction recorded: refused, though the building stands exactly on its row
+    _refused(recached({"served_as": SERVED}), "block a1: its footprint is from 'drcog-map-service-wgs84'", "records no correction")
+    _refused(recached({"served_as": "wgs84"}), "block a1: its frame's served_as is 'wgs84'")
+    # the same source with its correction on record is a row like any other, and the report says how the rows were served
+    rep = _run([_poly("a1", 11, 7, 80, 20, 100, 42, 16.76, frame={"served_as": SERVED, "shift_m": [0.866, -0.713]})])
+    assert rep["verdict"] == "PASS" and rep["frames"] == {SERVED: 1} and rep["rows"][0]["frame"]["shift_m"] == [0.866, -0.713]
+    assert _run(TWO)["frames"] == {"track-frame": 3}
+
+
+def test_the_gate_cannot_see_a_block_moved_with_its_rows():
+    """SAID, NOT FIXED: the build and the rows carry the same longitude and latitude, so a block whose tables are all off the
+    road by one vector still reads IoU 1.0. That is why the frame is declared and the source cross-checked elsewhere."""
+    there = _run(ONE)
+    moved = _run([_poly("a1", 11, 7, 80 - 0.866, 20 + 0.713, 100 - 0.866, 42 + 0.713, 16.76)])
+    assert there["verdict"] == moved["verdict"] == "PASS" and there["iou_min"] == moved["iou_min"] == 1.0
+
+
 # --- the scene: a project with pinned tables, the rows derived from them, and a built gate OBJ ---------------------------
 
 def _poly(key, oid, bid, e0, n0, e1, n1, h, *, ground_ft=5276, form="flat/low-slope", verdict="agree", hold=None, held=None,
-          rim=None, in_audit=True, in_plan=True, post_2020=False, hole=None):
+          rim=None, in_audit=True, in_plan=True, post_2020=False, hole=None, frame=TRACK):
     return {"key": key, "oid": oid, "bid": bid, "box": (e0, n0, e1, n1), "h": h, "ground_ft": ground_ft, "form": form,
             "verdict": verdict, "hold": hold, "held": held, "rim": rim, "in_audit": in_audit, "in_plan": in_plan,
-            "post_2020": post_2020, "hole": hole}
+            "post_2020": post_2020, "hole": hole, "frame": frame}
 
 
 ONE = [_poly("a1", 11, 7, 80, 20, 100, 42, 16.76)]
@@ -178,7 +270,7 @@ def _ring(p):
 
 
 def _write_tables(tmp: Path, polys):
-    """the three authority tables of a test block, and the authority spec that pins them"""
+    """the four authority tables of a test block, and the authority spec that pins them"""
     src = tmp / "source"
     src.mkdir(parents=True, exist_ok=True)
     table = [{"key": p["key"], "object_id": p["oid"], "building_id": p["bid"], "type": "Commercial", "drcog_height_m": p["h"],
@@ -194,7 +286,8 @@ def _write_tables(tmp: Path, polys):
         "edge_rim_est_m": p["rim"], "edge_sectors_usable": 10, "edge_sectors_raised": 9 if p["rim"] else 1, "source_hold": None,
         "hold_or_review": p["hold"]} for p in polys if p["in_audit"]}}
     cache = [dict({"key": p["key"], "geom": [_ll(e, n) for e, n in _ring(p)]},
-                  **({"holes": [[_ll(e, n) for e, n in _ring({"box": p["hole"]})]]} if p.get("hole") else {})) for p in polys if p["in_plan"]]
+                  **({"holes": [[_ll(e, n) for e, n in _ring({"box": p["hole"]})]]} if p.get("hole") else {}),
+                  **({"frame": dict(p["frame"])} if p.get("frame") is not None else {})) for p in polys if p["in_plan"]]
     for name, doc in (("table", table), ("plan", plan), ("cache", cache), ("audit", audit)):
         (src / f"{name}.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
     order = []
@@ -869,6 +962,9 @@ def test_the_author_reads_the_key_only_inside_its_guard():
     assert 'if r.get("set_in") and not r.get("measured")]' in src
 
 
+LABEL = "roof audit (PLAYBOX Codex, reissued in the native rings, bridge note 98)"
+
+
 def test_denvers_block_declares_its_buildings_and_pins_its_tables():
     cfg = json.loads((DENVER / "track.config.json").read_text(encoding="utf-8"))
     groups = cfg["scenery"]["bespoke"]["blocks"]
@@ -885,22 +981,42 @@ def test_denvers_block_declares_its_buildings_and_pins_its_tables():
     assert mm.compare_rows(rows, expected) == []
     assert [r["wall_h_m"] for r in rows] == [4.57, 11.58, 16.76, 22.56]
     # building 173's three roofs were MEASURED flat with no rim and are not held; building 96's roof form is unresolved
-    # (two planes at about 26 deg): it is held, the config accepts no reason, so it is not built
+    # (no single plane holds it): it is held, the config accepts no reason, so it is not built
     checked = [mm.check_row(r)[1] for r in rows]
     assert [r["roof_form"] for r in checked] == ["flat", "flat", "flat", "mixed/unresolved"]
     assert [mm.hold_of(r) is None for r in checked] == [True, True, True, False]
     assert "roof form unresolved" in mm.hold_of(checked[3]) and not any("roof_rim_m" in r for r in checked)
     assert not any("footprint_holes_lonlat" in r for r in rows)                       # none of the pilot's four has a hole
     assert mm.accepted(groups[0]) == {} and mm.stale_acceptances(checked, groups[0]) == []
-    # the cache carries the source's holes (PLAYBOX Codex's restoration): a block that declared such a building holds it
+    # the cache carries the source's holes (they come with the native rings): a block that declared such a building holds it
     held, why = mm.expected_rows(DENVER, dict(auth, buildings=[92]))
     assert why == [] and [len(r.get("footprint_holes_lonlat", [])) for r in held] == [0, 0, 1, 0] and "has 1 hole" in mm.hold_of(held[2])
     for r in rows:
-        assert "DRCOG Building Roofprints 2024 (CC BY 3.0): roofprint" in r["source"] and "roof audit (PLAYBOX Codex, bridge request 45)" in r["source"]
-        assert "roof audit (PLAYBOX Codex, bridge request 45), 2020 lidar:" in r["roof_form_source"] and "edge rim:" in r["roof_form_source"]
+        assert "DRCOG Building Roofprints 2024 (CC BY 3.0): roofprint" in r["source"] and LABEL in r["source"]
+        assert LABEL + ", 2020 lidar:" in r["roof_form_source"] and "edge rim:" in r["roof_form_source"]
+        # every footprint is DRCOG's native ring in the track frame, and the row says so (the cache's own words)
+        assert r["frame"] == {"served_as": "track-frame", "how": "DRCOG native EPSG:6428, no datum shift (drcog.native.provenance.json)"}
+    # the audit is PLAYBOX's REISSUE inside the native rings; the first run (9d830940...) read the lidar 1.12 m off
     audit = json.loads((DENVER / "source/buildings/roof_audit.pilot.json").read_text(encoding="utf-8"))
-    assert "PLAYBOX Codex" in audit["_whose"] and audit["_from"]["sha256"].startswith("9d830940e8378afd")
+    assert "PLAYBOX Codex" in audit["_whose"] and "REISSUED" in audit["_whose"]
+    assert audit["_from"]["sha256"] == "d8e4af89a616b4c1cf21a6e4bc6a79cc4c068fe1dc3689d1b3f6a525aa50eb83"
     assert all(v["verdict"] == "agree" for v in audit["rows"].values())
+    assert [audit["rows"][k]["roof_form"] for k in ("drcog188", "drcog189", "drcog190", "drcog103")] == ["flat/low-slope"] * 3 + ["mixed/unresolved"]
+    assert all(v["edge_rim"] != "supported raised rim" for v in audit["rows"].values())
+
+
+def test_denvers_footprints_stand_where_the_native_rings_do_not_where_the_service_put_them():
+    """the pilot's rows against the plan's two files: equal to the native cache, and 0.86 m east and 0.71-0.72 m south of
+    the as-served rings (which stood 1.12 m off the road)"""
+    rows = json.loads((DENVER / "source/bespoke/buildings.pilot.json").read_text(encoding="utf-8"))
+    cache = {r["key"]: r for r in json.loads((DENVER / "source/buildings/drcog.cache.json").read_text(encoding="utf-8"))}
+    served = {r["key"]: r for r in json.loads((DENVER / "source/buildings/drcog.cache.served.json").read_text(encoding="utf-8"))}
+    xy = mm.to_xy(ORIGIN)
+    for r in rows:
+        assert r["footprint_lonlat"] == cache[r["key"]]["geom"] and r["frame"] == cache[r["key"]]["frame"]
+        for p, q in zip(served[r["key"]]["geom"], r["footprint_lonlat"]):
+            (e0, n0), (e1, n1) = xy(p), xy(q)
+            assert 0.85 < e1 - e0 < 0.88 and -0.73 < n1 - n0 < -0.70, r["key"]
 
 
 def test_denvers_rows_reproduce_and_each_control_fails_on_them():

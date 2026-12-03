@@ -3,13 +3,16 @@
     python tracks/denver-grand-prix/source/buildings/measured_rows.py tracks/denver-grand-prix [<rows file of the group>]
 
 The block is a `"measured": true` group of track.config.json scenery.bespoke.blocks. Its "authority" names the buildings
-it declares and the three tables its rows come from, each pinned by sha256:
+it declares and the four tables its rows come from, each pinned by sha256:
 
   table   source/buildings/drcog.table.json: DRCOG's roofprints, one row per roof level (key, object id, Building_ID, the
           stereo height, the building's ground in feet, the 11-25 plan's own hold and lidar check)
   plan    source/bespoke/buildings.json: the planned footprint of each key and the roof colour class read off the aerial
-  audit   source/buildings/roof_audit.pilot.json: PLAYBOX Codex's roof audit of the same polygons (height verdict, the
-          MEASURED roof form and edge rim, its holds). Another agent's measurement; the file says whose
+  cache   source/buildings/drcog.cache.json: DRCOG's NATIVE rings in the track frame (native_roofprints.py): the outer ring
+          the plan's footprint must be, the holes, and the frame every row is in
+  audit   source/buildings/roof_audit.pilot.json: PLAYBOX Codex's roof audit of the same polygons, as reissued inside the
+          native rings (height verdict, the MEASURED roof form and edge rim, its holds). Another agent's measurement; the
+          file says whose
 
 Nothing is derived here: tools/measured_massing.py expected_rows does it (joined on key AND Building_ID; every roofprint of
 every declared building, built or held), and the author and the gate derive the same rows from the same pinned tables and

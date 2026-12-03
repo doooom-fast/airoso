@@ -51,6 +51,18 @@ group that says ``"measured": true`` (track.config.json scenery.bespoke.blocks, 
                 walls (BUILDING_* / FARBLOCK_*) wherever there is built ground under the sample: a wall that floats, or
                 has a band missing on one face, is the same defect to the eye. tools/house_seat_check.py reads a
                 building's lowest ring against the ground and does not see a gap at car height on one face.
+    NO OPENING  (2026-12-03, after PLAYBOX Codex's sixth control: a 2.60 m clear opening cut in one collider face of a
+                390-sample outline passed, because 98 % of a long outline can be there while a car-sized gap stands
+                open.) A share says nothing about where the missing part is, so beside it: the LONGEST RUN of
+                consecutive outline at which the mesh is missing at car height. Every face of the outline is walked on
+                its own every GAP_STEP_M; a sample finds the mesh within GAP_TOL_M at the built ground under it + each of
+                CAR_HEIGHTS_M; consecutive misses are one run, round a corner too. A run longer than GAP_MAX_M fails, and
+                the message names the building, the face, the run's length and where it is. For the collider: a car
+                could enter there. For the visible walls, by the same bound: measured massing stands closed prisms with
+                no doors or passages, so an opening in a wall at car height is a hole in the building whether or not
+                the collider behind it is whole. A sample past GAP_TOL_M of an opening's ends is what counts, so an
+                opening reads up to 2 x GAP_TOL_M shorter than it is: the bound refuses every opening a tyre's width
+                (0.2 m) or more, read as 0.1 m or more.
     FRAME       (2026-12-03) every row says what frame its footprint was served in (tools/measured_massing.py
                 check_frame), and the rows take it from the pinned cache table. A row with no frame, an unknown one, or a
                 source known to be displaced (DRCOG's map service as WGS 84: 1.12 m off Denver's road) with no correction
@@ -101,6 +113,18 @@ COLLIDER_REQUIRED_M = 50.0  # [invented] a built row this near the lap must have
                       # its COLLIDER_REACH_M 60 m by a coarser reading of the distance; between the two it is reported only)
 CAR_HEIGHTS_M = (0.50, 1.20)  # the heights over its own ground at which a collider, and a wall, must be there: a bumper
                       # and a roofline. PLAYBOX Codex's control read these two; the gate takes them as given
+GAP_MAX_M = 0.10      # [invented] the longest run of outline a collider, or a wall, may be READ missing from at car height.
+                      # From what a car needs, not from what passes today (a sound skirt reads 0): a car is about 1.8 m
+                      # wide and its tyre 0.2 to 0.3 m, so the narrowest opening that matters is a tyre's, 0.2 m: a wheel
+                      # or a car's corner could enter it. An opening reads up to 2 x GAP_TOL_M = 0.1 m shorter than it is,
+                      # so the bound on the read run is 0.2 - 0.1. Every opening of 0.23 m or more fails; none under
+                      # 0.15 m does; between them it depends on where the samples fall
+GAP_STEP_M = 0.025    # [invented] the gap rule's own sample spacing: a quarter of the bound (WALK_M 0.5 m cannot see it)
+GAP_TOL_M = 0.05      # [invented] a gap sample finds the mesh within this. The author stands every collider vertex 0.03 m
+                      # from its outline vertex (COLLIDER_INSET_M, toward the centroid), so a sound collider is within
+                      # 0.03 m of every point of the outline, whatever the corner; 0.05 leaves the exporter 2 cm. Tighter
+                      # than EDGE_TOL_M, so that an opening is not blurred shut
+GAPS_LISTED = 12      # the report lists this many runs per mesh, longest first
 COLLIDER = ("1WALL_TILTUP",)
 SHELL = ("BUILDING", "FARBLOCK")
 GRASS = ("1GRASS",)
@@ -354,7 +378,7 @@ class Slices:
                     for j in range(int(math.floor((z0 - EDGE_TOL_M) / CELL)), int(math.floor((z1 + EDGE_TOL_M) / CELL)) + 1):
                         self.b.setdefault((i, j), []).append(item)
 
-    def at(self, x, z, y):
+    def at(self, x, z, y, tol=EDGE_TOL_M):
         for t, y0, y1 in self.b.get((int(math.floor(x / CELL)), int(math.floor(z / CELL))), ()):
             if y < y0 or y > y1:
                 continue
@@ -369,9 +393,47 @@ class Slices:
                 dx, dz = bx - ax, bz - az
                 dd = dx * dx + dz * dz
                 u = 0.0 if dd < 1e-18 else max(0.0, min(1.0, ((x - ax) * dx + (z - az) * dz) / dd))
-                if math.hypot(x - (ax + u * dx), z - (az + u * dz)) <= EDGE_TOL_M:
+                if math.hypot(x - (ax + u * dx), z - (az + u * dz)) <= tol:
                     return True
         return False
+
+    def gaps(self, ring, fine, grounds):
+        """the runs of consecutive outline at which the mesh is missing at car height, longest first. ``fine`` is
+        face_samples(ring, GAP_STEP_M) and ``grounds`` the built ground under each. A sample is missing when the mesh is
+        not within GAP_TOL_M of it at its ground + a height of CAR_HEIGHTS_M; a sample with no ground is not judged and
+        ends a run. Runs go round the outline, so one may turn a corner; it is given to the face that holds most of it:
+        {"length_m", "height_m", "face", "face_m", "from_m", "to_m", "centre_en", "faces", "outline_m"}"""
+        out, n = [], len(fine)
+        outline = round(sum(ln for _f, _d, ln, _x, _z in fine), 3)
+        for h in CAR_HEIGHTS_M:
+            miss = [g is not None and not self.at(x, z, g[0] + h, GAP_TOL_M) for (_f, _d, _l, x, z), g in zip(fine, grounds)]
+            if not any(miss):
+                continue
+            start = 0 if all(miss) else next(k for k in range(n) if miss[k] and not miss[k - 1])
+            k = 0
+            while k < n:
+                i = (start + k) % n
+                if not miss[i]:
+                    k += 1
+                    continue
+                run = []
+                while k < n and miss[(start + k) % n]:
+                    run.append(fine[(start + k) % n])
+                    k += 1
+                per = {}
+                for f, d, ln, _x, _z in run:
+                    per.setdefault(f, []).append((d, ln))
+                face = max(per, key=lambda f: sum(ln for _d, ln in per[f]))
+                a = min(d - ln / 2 for d, ln in per[face])
+                b = max(d + ln / 2 for d, ln in per[face])
+                (x0, z0), (x1, z1) = ring[face], ring[(face + 1) % len(ring)]
+                fm = math.hypot(x1 - x0, z1 - z0)
+                u = (a + b) / 2 / fm if fm else 0.0
+                out.append({"length_m": round(sum(ln for _f, _d, ln, _x, _z in run), 3), "height_m": h, "face": face,
+                            "face_m": round(fm, 2), "from_m": round(a, 2), "to_m": round(b, 2),
+                            "centre_en": [round(x0 + u * (x1 - x0), 2), round(z0 + u * (z1 - z0), 2)], "faces": sorted(per),
+                            "outline_m": outline})
+        return sorted(out, key=lambda r: -r["length_m"])
 
     def cover(self, samples, grounds):
         """per height of CAR_HEIGHTS_M: (samples where the mesh is there at ground + that height, samples judged). A
@@ -381,6 +443,34 @@ class Slices:
             judged = [(x, z, g[0]) for (x, z), g in zip(samples, grounds) if g is not None]
             out.append((sum(1 for x, z, gy in judged if self.at(x, z, gy + h)), len(judged)))
         return out
+
+
+def face_samples(ring, step):
+    """every face of an outline walked on its own, in equal parts no longer than ``step``: [(face, the distance along
+    the face of the part's middle, the part's length, x, z)]. A run of these is a length of outline, in metres"""
+    out = []
+    for f, ((x0, z0), (x1, z1)) in enumerate(zip(ring, ring[1:] + ring[:1])):
+        length = math.hypot(x1 - x0, z1 - z0)
+        if length <= 0.0:
+            continue
+        n = max(1, int(math.ceil(length / step - 1e-9)))
+        for k in range(n):
+            u = (k + 0.5) / n
+            out.append((f, u * length, length / n, x0 + (x1 - x0) * u, z0 + (z1 - z0) * u))
+    return out
+
+
+def gap_said(key, what, g):
+    """a run of missing mesh, said: the building, the face, the run's length and where it is"""
+    head = f"the {what} of {key} is missing at car height (ground + {g['height_m']:g} m) along "
+    tail = f" (the longest run allowed is {GAP_MAX_M:g} m)"
+    if g["length_m"] >= g["outline_m"] - 1e-6:             # nothing of it is there: no face and no place to name
+        return head + f"the whole of its outline, all {len(g['faces'])} faces, {g['length_m']:.2f} m" + tail
+    turn = [f for f in g["faces"] if f != g["face"]]
+    more = ("" if not turn else f", and round the corner onto face {', '.join(str(f) for f in turn)}" if len(turn) <= 3
+            else f", and round the corners onto {len(turn)} more faces")
+    return (head + f"{g['length_m']:.2f} m of its outline: face {g['face']} ({g['face_m']:.2f} m long), from {g['from_m']:.2f} m to "
+            f"{g['to_m']:.2f} m along it{more}, centred at E {g['centre_en'][0]:.2f}, N {g['centre_en'][1]:.2f}" + tail)
 
 
 def lap_points(proj: Path):
@@ -394,7 +484,8 @@ def run(proj: Path, obj: Path | None = None):
            "limits": {"IOU_MIN": IOU_MIN, "ROOF_TOL_M": ROOF_TOL_M, "FLAT_M": FLAT_M, "SCAN_M": SCAN_M,
                       "MAX_ON_ROAD": MAX_ON_ROAD, "MAX_ON_KERB": MAX_ON_KERB, "EDGE_TOL_M": EDGE_TOL_M,
                       "WALL_COVER_MIN": WALL_COVER_MIN, "COLLIDER_REQUIRED_M": COLLIDER_REQUIRED_M,
-                      "HELD_BUILT_IOU": HELD_BUILT_IOU, "CAR_HEIGHTS_M": list(CAR_HEIGHTS_M)}}
+                      "HELD_BUILT_IOU": HELD_BUILT_IOU, "CAR_HEIGHTS_M": list(CAR_HEIGHTS_M), "GAP_MAX_M": GAP_MAX_M,
+                      "GAP_STEP_M": GAP_STEP_M, "GAP_TOL_M": GAP_TOL_M}}
     if not rows and not bad:
         rep.update({"verdict": "NOT ASKED", "rows": []})
         return rep
@@ -527,6 +618,18 @@ def run(proj: Path, obj: Path | None = None):
         if w_at[0][1] and any(a < WALL_COVER_MIN * n for a, n in w_at):
             why.append(f"its walls are there {said(w_at)} of its outline (< {WALL_COVER_MIN:.0%}): the wall floats over its "
                        "ground or has a gap at car height")
+        # NO OPENING: the longest run of outline each mesh is missing from at car height, every face walked finely
+        fine = face_samples(ring, GAP_STEP_M)
+        fine_g = [ground.edge(x, z) for _f, _d, _l, x, z in fine]
+        w_gaps = shell_at.gaps(ring, fine, fine_g)
+        row.update({"walls_gap_max_m": w_gaps[0]["length_m"] if w_gaps else 0.0, "walls_gaps": w_gaps[:GAPS_LISTED]})
+        if w_gaps and w_gaps[0]["length_m"] > GAP_MAX_M + 1e-9:
+            why.append(gap_said(row["key"], "wall", w_gaps[0]) + ": an opening in the wall, where measured massing has none")
+        if need or c > 0.0:
+            c_gaps = coll_at.gaps(ring, fine, fine_g)
+            row.update({"collider_gap_max_m": c_gaps[0]["length_m"] if c_gaps else 0.0, "collider_gaps": c_gaps[:GAPS_LISTED]})
+            if c_gaps and c_gaps[0]["length_m"] > GAP_MAX_M + 1e-9:
+                why.append(gap_said(row["key"], "collider", c_gaps[0]) + ": a car could enter the building there")
         if need or c > 0.0:
             # ... and the collider's ACTUAL triangles the same way: at the roof level and over ground is not enough, it
             # must be there where a car is
@@ -591,6 +694,8 @@ def run(proj: Path, obj: Path | None = None):
         "collider_cover_min": min((r["collider_cover"] for r in out if r.get("collider_required")), default=None),
         "colliders_required": sum(1 for r in out if r.get("collider_required")),
         "collider_samples": sum(r.get("collider_samples", 0) for r in out),
+        "collider_gap_max_m": max((r["collider_gap_max_m"] for r in out if "collider_gap_max_m" in r), default=None),
+        "walls_gap_max_m": max((r["walls_gap_max_m"] for r in out if "walls_gap_max_m" in r), default=None),
         "collider_car_cover_min": [min((r["collider_at_car_height"][k] for r in out if r.get("collider_at_car_height")
                                         and r["collider_at_car_height"][k] is not None), default=None) for k in range(len(CAR_HEIGHTS_M))],
         "walls_car_cover_min": [min((r["walls_at_car_height"][k] for r in out if r.get("walls_at_car_height")
@@ -627,7 +732,8 @@ def main(argv=None):
                    f"; walls round {r['walls_cover']:.0%} of its outline, collider round {r['collider_cover']:.0%} "
                    f"({'required' if r['collider_required'] else 'not required'}, {r['lap_m']} m from the lap); at ground + "
                    f"{' / '.join(f'{h:g}' for h in CAR_HEIGHTS_M)} m the collider is there on {car('collider_car_hits')} samples, "
-                   f"the walls on {car('walls_car_hits')}")
+                   f"the walls on {car('walls_car_hits')}; longest run missing there: collider "
+                   f"{r.get('collider_gap_max_m', 'not judged')} m, walls {r.get('walls_gap_max_m', 'not judged')} m")
             print(f"[buildings] {r['key']} (building {r['building']}): {r['area_m2']} m2, wall {r['wall_h_m']} m; IoU {r['iou']:.4f}; "
                   f"roof {err} m off its measured elevation{cov}; {r['wall_points']} wall points, {r['on_road']} on the road, "
                   f"{r['on_kerb']} on a kerb" + (f"  <-- {r['why']}" if r.get("why") else ""))
@@ -640,7 +746,8 @@ def main(argv=None):
               f"{massing.COLLIDER_TRI_M:g} m, the longest edge {rep['collider_ground_edge_max_m']} m; at ground + "
               f"{' / '.join(f'{h:g}' for h in CAR_HEIGHTS_M)} m the colliders are there on at least "
               f"{' / '.join(str(v) for v in rep['collider_car_cover_min'])} of each outline's samples and the walls on at least "
-              f"{' / '.join(str(v) for v in rep['walls_car_cover_min'])}; "
+              f"{' / '.join(str(v) for v in rep['walls_car_cover_min'])}; the longest run of outline missing at car height: "
+              f"collider {rep['collider_gap_max_m']} m, walls {rep['walls_gap_max_m']} m (at most {GAP_MAX_M:g}); "
               f"{rep['on_road']} wall point(s) on the road, {rep['on_kerb']} on a kerb, of {rep['wall_points_judged']}; "
               f"{rep['extra_roofs']} built roof(s) no row accounts for ({'gated' if rep['extra_roofs_gated'] else 'counted, not gated'}); "
               f"footprints served as: {', '.join(f'{n} {s}' for s, n in rep['frames'].items())}")

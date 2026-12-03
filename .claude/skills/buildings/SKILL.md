@@ -145,7 +145,8 @@ nothing more (`tools/measured_massing.py`):
   rows; footprint IoU and roof height per row; each building's own walls and its own collider round its outline, and built
   ground no coarser than the group's `collider_tri_m` under that collider; the collider's and the walls' actual triangles
   there at 0.50 m and 1.20 m over the built ground under every sample of the outline (a skirt that starts in the air, or a
-  band missing on one face, lets a car under or through); no wall on a road or kerb; no roof no row
+  band missing on one face, lets a car under or through), and no run of outline longer than 0.10 m where either is missing
+  there (a share of a long outline hides a car-sized opening; measured massing has no doors); no wall on a road or kerb; no roof no row
   accounts for; no held row built without an accepted reason.
 
 The planner is not in this path: its class, form and skin are exactly what a measured row may not carry. Denver's rows are

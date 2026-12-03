@@ -386,7 +386,9 @@ built ground, the neutral plain concrete. A held row is not stood unless the con
 - **The collider and the walls are checked where a car is.** At every sample of each outline the gate cuts the built
   collider and the built wall at 0.50 m and 1.20 m over the built ground under that sample. This block: 131 of 131, 345 of
   345 and 390 of 390 samples at both heights, collider and walls. (A collider whose lower vertices had been raised 2.8 m
-  off the ground passed the gate before this: PLAYBOX Codex's fifth control.)
+  off the ground passed the gate before this: PLAYBOX Codex's fifth control.) And no opening: walked every 0.025 m, the
+  longest run of outline where a collider or a wall is missing at those heights is 0.0 m on all three; the gate allows
+  0.10 m. (A 2.60 m opening in one face of `drcog190`'s collider passed on the share alone: its sixth control.)
 - **The gate cannot see registration; the frame check is what it can do.** It compares the build with the rows, and both
   carry the same lon/lat, so the first builds passed it with every wall 1.12 m off the road. The rings are native now
   ("The frame" above), the rows say so, and the cross-check that they are where they should be is the plan's

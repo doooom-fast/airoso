@@ -9,6 +9,8 @@
  ],
  "projection": "scripts.geometry.projection._meters_per_degree",
  "polygons": 2203,
+ "polygons_with_holes": 152,
+ "holes": 197,
  "versions": {
   "main": {
    "lap_points": 2184,
@@ -35,6 +37,7 @@
     }
    ],
    "on_a_side_street_stub_only": [],
+   "road_reaches_into_a_hole_of": [],
    "within_3_m_of_the_lap": 34,
    "within_60_m_of_the_lap": 513
   },
@@ -59,6 +62,7 @@
     }
    ],
    "on_a_side_street_stub_only": [],
+   "road_reaches_into_a_hole_of": [],
    "within_3_m_of_the_lap": 34,
    "within_60_m_of_the_lap": 513
   }

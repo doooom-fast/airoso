@@ -14,6 +14,32 @@ feel right (`fleet/reference/MEASURED.md`). Until that lands, the ⚠ items belo
 
 ---
 
+## 2026-12-03 — The measured-building gate hardened after four controls passed it (opt-in; Denver only)
+
+PLAYBOX Codex's Windows review of the 2026-12-02 gate below (bridge request 70, receipt continuity 2434) ran four controls
+on it. Each passed with IoU 1.0 and each had to fail: a row's building id and source string changed; the held row deleted
+from the rows; a row duplicated; the collider group removed from the gate's view. The gate compared the built scene with
+the rows it was given, so the rows were their own authority. No threshold of 2026-12-02 is loosened; these are added.
+
+| Check | Reads | Threshold | Basis |
+|---|---|---|---|
+| AUTHORITY | the group's `authority`: the buildings the block declares and four tables (roofprint table, planned footprints, source cache with its holes, roof audit), each pinned by sha256 (CR LF read as LF, so the same on a Windows checkout). The expected rows are derived from the tables, joined on roofprint key AND building id (`tools/measured_massing.py` `expected_rows`); the rows file must be exactly that set (`compare_rows`) | any difference fails: a table that is not its pinned file, a join that does not hold, a declared roofprint absent (built or held), a row twice, a row no declared building has, a row whose building, footprint, holes, height, ground, roof, form, rim, hold or source line is not the tables' | controls 1, 2 and 3. The built scene is judged against the DERIVED rows, not the file |
+| WALLS | each built row's visible walls: its outline walked every 0.5 m, each point within `EDGE_TOL_M` 0.10 m ⚠ invented of a level wall edge at its roof level | `WALL_COVER_MIN` 0.98 ⚠ invented of its outline | a roof with no walls under it passed before |
+| COLLIDER | the same for each built row's own collider (1WALL_TILTUP*), where its outline comes within `COLLIDER_REQUIRED_M` 50 m ⚠ invented of the lap (the author stands one within 60 m by a coarser reading; between the two it is reported only) | 0.98 of its outline | control 4. One building's collider never stands in for another's |
+| COLLIDER GROUND | the outline sampled every 0.5 m of its length, each sample over built ground (1GRASS* / 1ROAD* / 1KERB*) | 0 samples with no ground; no ground triangle under it longer than the group's `collider_tri_m` (default 8 m) | the author's own rule, read back off the artifact. Denver's three: 866 samples, 0 with no ground, longest edge 14.182 m against the config's 14.5 m; PLAYBOX's independent check read the same 866, 0 and 14.182 |
+| HOLES | a row carries its source roofprint's holes (`footprint_holes_lonlat`) and is held by them | held like any hold: not built unless `accept_holds` names it with a reason | the author stands an outer ring only and would roof a courtyard over. 152 of Denver's 2,206 cached roofprints have holes; none of the pilot's four |
+
+And at the author, not the gate: every row a measured building rides must be bound by the track's `texture_overrides` to a
+named file (walls and collider: the neutral concrete; a roof: its colour class's own diffuse). PLAYBOX's first Windows pass
+ran on an engine checkout without two stock textures; named by the track and synced in by its `ship.json`, a missing file
+stops the chain at the sync or at the `textures` gate instead of falling back.
+
+Proven: `tests/tools/test_measured_massing.py` (63 tests), with one test per control (`test_control_1_` .. `test_control_4_`)
+and one per new refusal. On Denver's rows each control now fails with its own message: "row drcog999 ... is not a roofprint
+of the declared buildings", "row drcog188: building 174, the tables say 173", "roofprint drcog103 of building 96 is not in
+the rows: every roofprint of a declared building is a row, built or held", "row 'drcog188' is there twice", "its collider
+stands round 0% of its outline ... a car would drive through it".
+
 ## 2026-12-02 — A new gate: a measured building against its source (opt-in; Denver Grand Prix only)
 
 Kevin, 2026-12-02: "quality over speed, realism over creating things". No gate compared a built building with the source it

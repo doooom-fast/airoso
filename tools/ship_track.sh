@@ -1057,11 +1057,14 @@ gate_houses() {
 gate_buildings_source() {
   # 2026-12-02 (opt-in: only a ship.json that names it runs it; Denver Grand Prix first; Kevin: "quality over speed, realism
   # over creating things"): on the gate OBJ of the BUILT road kn5, every row of a scenery.bespoke.blocks group that says
-  # "measured": true against its own source (tools/measured_massing.py): the built roof over its outline (IoU), its height
-  # against the measured roof elevation, no wall on a road or kerb, no roof no row accounts for. Thresholds:
-  # tools/building_gate.py (fleet/GATES-CHANGELOG.md 2026-12-02). Hard: exit 1 stops the chain. No measured group = it says
-  # so and passes
-  step "gate: the measured buildings against the rows they were measured in (tools/building_gate.py: footprint, roof height, nothing on the road — hard)"
+  # "measured": true (tools/measured_massing.py). Since 2026-12-03 the rows are not their own authority: the gate derives
+  # them from the group's pinned tables (roofprints, plan, cache with its holes, roof audit), joined on roofprint key and
+  # building id, and the rows file must be exactly that set. Then per row: the built roof over its outline (IoU), its height
+  # against the measured roof elevation, its own walls and its own collider round its outline, built ground under that
+  # collider, no wall on a road or kerb, no roof no row accounts for, no held row built. Thresholds:
+  # tools/building_gate.py (fleet/GATES-CHANGELOG.md 2026-12-02 and 2026-12-03). Hard: exit 1 stops the chain. No measured
+  # group = it says so and passes
+  step "gate: the measured buildings against their pinned tables (tools/building_gate.py: the rows, footprint, roof height, walls and collider, nothing on the road — hard)"
   rm -f "$PROJ/data/building_gate.json"
   (cd "$AIROSO" && python tools/building_gate.py "$PROJ" --json "$PROJ/data/building_gate.json")
 }

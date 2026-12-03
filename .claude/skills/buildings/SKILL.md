@@ -87,7 +87,12 @@ brief is the real place and no source shows a facade yet, a blocks group stands 
 nothing more (`tools/measured_massing.py`):
 
 ```json
-{"file": "source/bespoke/buildings.pilot.json", "measured": true, "building_clear_m": 0.0, "collider_tri_m": 14.5}
+{"file": "source/bespoke/buildings.pilot.json", "measured": true, "building_clear_m": 0.0, "collider_tri_m": 14.5,
+ "authority": {"buildings": [173, 96],
+               "table": {"file": "source/buildings/drcog.table.json", "sha256": "...", "label": "DRCOG Building Roofprints 2024 (CC BY 3.0)"},
+               "plan":  {"file": "source/bespoke/buildings.json", "sha256": "..."},
+               "cache": {"file": "source/buildings/drcog.cache.json", "sha256": "..."},
+               "audit": {"file": "source/buildings/roof_audit.pilot.json", "sha256": "...", "label": "roof audit (...)"}}}
 ```
 
 - **A row** is `key`, `footprint_lonlat`, `wall_h_m`, `ground_navd88_m`, `roof` (`white` / `tan` / `dark`, the class read off
@@ -106,11 +111,23 @@ nothing more (`tools/measured_massing.py`):
 - **Its walls** ride the `TILTUP` row, which the track's `texture_overrides` must bind to the neutral plain concrete
   (`concrete_plain_diffuse.jpg` / `_normal.jpg`, owned, CC0): "not surveyed", not a facade. Unbound, or shared with a block
   of another group, the author refuses.
-- **It is gated against its source** by `tools/building_gate.py` (chain step `buildings_source`): footprint IoU, roof height,
-  no wall on a road or kerb, no roof no row accounts for, and no held row built without an accepted reason.
+- **The rows are not their own authority.** The group names its `authority`: the buildings the block declares, and the tables
+  its rows come from (the roofprint table, the planned footprints, the source cache with its holes, the roof audit), each
+  pinned by sha256. `tools/measured_massing.py` `expected_rows` derives the rows from those tables, joined on roofprint key
+  and building id: every roofprint of every declared building, built or held. The rows file must be exactly that set, or
+  the author saves nothing and the gate fails. A table changes only together with its pin.
+- **A hole is held.** A row carries its source roofprint's holes as data; the author stands an outer ring only, so the row
+  is held until a hole can be built or `accept_holds` says why it may be roofed over (a cutout its tower's own row fills).
+- **Every texture is named by the track.** Walls and collider: the neutral concrete. A roof: its colour class's own diffuse
+  (`ROOFTOP_TAN` -> `roof_tan_diffuse.jpg`). Each is in `texture_overrides` and in `ship.json` `sync_in.assets`, so a build
+  without the file stops; it does not fall back on the engine's asset set.
+- **It is gated against its source** by `tools/building_gate.py` (chain step `buildings_source`): the authority and the
+  rows; footprint IoU and roof height per row; each building's own walls and its own collider round its outline, and built
+  ground no coarser than the group's `collider_tri_m` under that collider; no wall on a road or kerb; no roof no row
+  accounts for; no held row built without an accepted reason.
 
 The planner is not in this path: its class, form and skin are exactly what a measured row may not carry. Denver's rows are
-written straight from the DRCOG tables by `tracks/denver-grand-prix/source/buildings/measured_rows.py`.
+what `expected_rows` derives; `tracks/denver-grand-prix/source/buildings/measured_rows.py` only writes that set to the file.
 
 ## 4. Gate and show
 
